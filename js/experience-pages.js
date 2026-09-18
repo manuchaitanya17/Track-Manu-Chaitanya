@@ -50,13 +50,39 @@
     var startX = 0;
     var scrollLeft = 0;
     var autoTimer = null;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var manuallyPaused = false;
+    var controls = root.querySelector('.bravo-controls');
+    var pauseButton = null;
+
+    if (controls) {
+      pauseButton = document.createElement('button');
+      pauseButton.type = 'button';
+      pauseButton.className = 'bravo-motion-toggle';
+      controls.insertBefore(pauseButton, status || null);
+    }
+
+    function updateMotionButton() {
+      if (!pauseButton) return;
+      var systemPaused = reducedMotion.matches;
+      pauseButton.disabled = systemPaused;
+      pauseButton.dataset.paused = String(systemPaused || manuallyPaused);
+      pauseButton.textContent = systemPaused ? 'Motion off' : (manuallyPaused ? 'Resume' : 'Pause');
+      pauseButton.setAttribute('aria-label', systemPaused
+        ? 'Automatic carousel motion disabled by reduced motion preference'
+        : (manuallyPaused ? 'Resume automatic carousel' : 'Pause automatic carousel'));
+    }
 
     function updateUi() {
       cards.forEach(function (card, index) {
         card.classList.toggle('is-current', index === current);
       });
       dots.forEach(function (dot, index) {
-        dot.classList.toggle('is-active', index === current);
+        var isActive = index === current;
+        dot.classList.toggle('is-active', isActive);
+        dot.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        if (isActive) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
       });
       if (status) {
         status.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
@@ -94,9 +120,10 @@
       updateUi();
     }
 
-    function startAuto() {
+    function startAuto(force) {
       stopAuto();
-      if (cards.length < 2) return;
+      if (cards.length < 2 || reducedMotion.matches || document.hidden || manuallyPaused) return;
+      if (!force && (root.matches(':hover') || root.matches(':focus-within'))) return;
       autoTimer = window.setInterval(function () {
         current = (current + 1) % cards.length;
         scrollToCurrent('smooth');
@@ -107,6 +134,15 @@
       if (!autoTimer) return;
       window.clearInterval(autoTimer);
       autoTimer = null;
+    }
+
+    if (pauseButton) {
+      pauseButton.addEventListener('click', function () {
+        manuallyPaused = !manuallyPaused;
+        updateMotionButton();
+        if (manuallyPaused) stopAuto();
+        else startAuto(true);
+      });
     }
 
     if (prev) {
@@ -131,10 +167,14 @@
       window.requestAnimationFrame(syncCurrentFromScroll);
     }, { passive: true });
 
-    viewport.addEventListener('mouseenter', stopAuto);
-    viewport.addEventListener('mouseleave', startAuto);
-    viewport.addEventListener('focusin', stopAuto);
-    viewport.addEventListener('focusout', startAuto);
+    root.addEventListener('mouseenter', stopAuto);
+    root.addEventListener('mouseleave', function () { startAuto(); });
+    root.addEventListener('focusin', stopAuto);
+    root.addEventListener('focusout', function () {
+      window.setTimeout(function () {
+        if (!root.contains(document.activeElement)) startAuto();
+      }, 0);
+    });
 
     viewport.addEventListener('pointerdown', function (event) {
       pointerDown = true;
@@ -167,6 +207,20 @@
       scrollToCurrent('auto');
     });
 
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopAuto();
+      else startAuto();
+    });
+
+    if (typeof reducedMotion.addEventListener === 'function') {
+      reducedMotion.addEventListener('change', function () {
+        if (reducedMotion.matches) stopAuto();
+        else startAuto();
+        updateMotionButton();
+      });
+    }
+
+    updateMotionButton();
     setCurrent(0, 'auto');
     startAuto();
   }
@@ -179,6 +233,9 @@
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'code-tree-row';
+      var groupId = 'code-tree-group-' + String((buildTreeNode.uid = (buildTreeNode.uid || 0) + 1));
+      button.setAttribute('aria-expanded', node.expanded === false ? 'false' : 'true');
+      button.setAttribute('aria-controls', groupId);
       button.innerHTML =
         '<span class="tree-chevron icon-chevron-' + (node.expanded === false ? 'right' : 'down') + '" aria-hidden="true"></span>' +
         '<span class="tree-icon icon-folder2" aria-hidden="true"></span>' +
@@ -187,6 +244,7 @@
 
       var group = document.createElement('div');
       group.className = 'code-tree-group';
+      group.id = groupId;
       if (node.expanded === false) group.hidden = true;
       (node.children || []).forEach(function (child) {
         group.appendChild(buildTreeNode(child));
@@ -196,6 +254,7 @@
       button.addEventListener('click', function () {
         var isHidden = group.hidden;
         group.hidden = !isHidden;
+        button.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
         var chevron = button.querySelector('.tree-chevron');
         chevron.className = 'tree-chevron icon-chevron-' + (isHidden ? 'down' : 'right');
       });
@@ -267,7 +326,10 @@
       bodyEl.appendChild(table);
 
       Array.prototype.forEach.call(treeEl.querySelectorAll('[data-file-key]'), function (button) {
-        button.classList.toggle('is-active', button.dataset.fileKey === key);
+        var isActive = button.dataset.fileKey === key;
+        button.classList.toggle('is-active', isActive);
+        if (isActive) button.setAttribute('aria-current', 'true');
+        else button.removeAttribute('aria-current');
       });
 
       if (copyStatus) {

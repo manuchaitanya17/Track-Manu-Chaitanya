@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/mobile-responsive.css">
   <link rel="stylesheet" href="css/home-page-system.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
 </head>
 <body data-spy="scroll" data-target="#pb-navbar" data-offset="200" class="quiz-page">
   <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
@@ -73,15 +74,31 @@
     </div>
   </section>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="row mb-5">
-        <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
-        </p>
-      </div>
-    </div>
-  </footer>
+<footer class="site-footer">
+		<div class="container">
+
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
+
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+
+					</p>
+				</div>
+			</div>
+
+		</div>
+	</footer>
   <script src="js/vendor/jquery.min.js"></script>
   <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
   <script src="js/vendor/popper.min.js"></script>
@@ -98,7 +115,7 @@
       TopicPages.renderQuiz({ questions: [{"prompt": "What kind of elements does a Java array store?", "options": ["Any random mix with no type relation", "Only strings", "Elements of the same declared type", "Only primitive values"], "answer": 2, "explanation": "Arrays are defined to store similar typed elements under one declared array type.", "source": "Theory"}, {"prompt": "What is the first valid index of an array?", "options": ["1", "-1", "0", "Depends on the size"], "answer": 2, "explanation": "Java arrays are zero-indexed.", "source": "Theory"}, {"prompt": "Which property gives the length of an array?", "options": ["size()", "count", "length", "length()"], "answer": 2, "explanation": "For arrays in Java, `length` is a field-like property, not a method call.", "source": "Theory + Main.java"}, {"prompt": "Which statement is true about array size after creation?", "options": ["It grows automatically when full", "It is fixed after creation", "It changes every loop", "It depends on the data value"], "answer": 1, "explanation": "An array’s size is fixed once the array object is created.", "source": "Theory"}, {"prompt": "Which search is appropriate for a sorted array when you want better than linear scanning?", "options": ["Breadth-first search", "Binary search", "Hash search", "Selection search"], "answer": 1, "explanation": "Binary search uses the sorted property to cut the search space repeatedly.", "source": "Main.java + theory"}, {"prompt": "What does a 2D array represent in basic Java usage?", "options": ["A boolean flag", "A matrix-like row/column structure", "A string pool", "A method overload"], "answer": 1, "explanation": "A two-dimensional array models rows and columns with nested indexing.", "source": "Theory + Main.java"}, {"prompt": "Why is `length` important in array traversal?", "options": ["It creates the array", "It prevents out-of-bound loop limits when used correctly", "It changes values automatically", "It sorts the array"], "answer": 1, "explanation": "Looping up to `length` gives safe boundaries for valid index access.", "source": "Theory"}, {"prompt": "Which statement best matches the file structure of this topic?", "options": ["Only one PDF exists", "There are no exercises after theory", "Main.java is divided into Exercise-2, Exercise-3, and Exercise-4 blocks", "The topic has no Java source"], "answer": 2, "explanation": "The source file is explicitly partitioned into three larger coding exercise blocks.", "source": "Main.java"}] });
     })();
   </script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/home-page-system.js"></script>
   <script src="js/theme-toggle.js"></script>
 </body>

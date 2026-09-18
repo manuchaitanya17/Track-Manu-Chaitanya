@@ -290,8 +290,20 @@ function renderFooter(extraScripts = '') {
     <div class="container">
       <div class="row mb-5">
         <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+          <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+          <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
         </p>
+      </div>
+      <div class="row mb-5">
+        <div class="col-md-12 text-center">
+          <p>
+            <a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+            <a href="#" class="social-item"><span class="icon-twitter"></span></a>
+            <a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+            <a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+          </p>
+        </div>
       </div>
     </div>
   </footer>
@@ -305,7 +317,7 @@ function renderFooter(extraScripts = '') {
   <script src="js/vendor/jquery.waypoints.min.js"></script>
   <script src="js/custom.js"></script>
   <script src="js/experience-pages.js"></script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   ${extraScripts}
 </body>
 </html>`;
@@ -1899,8 +1911,7 @@ const trackPages = [
       meta: ['Feb 2025 - Initial Delivery Phase', 'Client-Facing Integration Work', 'NetSuite ↔ Salesforce'],
       lead: 'Internship Capstone-I is the first real client-delivery phase in the Crowe journey. It is centered on Krayden and shows the shift from learning the platform to shipping multi-enhancement NetSuite-Salesforce integration work with validation and approval controls.',
       actions: [
-        { href: '#section-capstone-i-projects', label: 'Open Projects' },
-        { href: 'experience.html#section-experience-bravo', label: 'View Bravo Badges' }
+        { href: '#section-capstone-i-projects', label: 'Open Projects' }
       ],
       nodes: [
         { label: 'Client', title: 'Krayden', sub: 'One billable client, five enhancement tracks' },
@@ -2208,8 +2219,11 @@ function renderExplorerPage(project) {
   write(page.file, pageLayout({ title: page.title, nav, body, extraScripts: `<script src="${page.dataFile}"></script>` }));
 }
 
+const dedicatedTrackOutputs = new Set(['experience-crw-i.html']);
+
 for (const track of trackPages) {
-  const nav = renderNav(`nav-${track.file.replace(/[^a-z0-9]/gi, '-')}`, 'experience.html', [
+  if (dedicatedTrackOutputs.has(track.file)) continue;
+  const nav = renderNav(`nav-${track.file.replace(/[^a-z0-9]/gi, '-')}`, 'experince.html', [
     { href: `#${track.hero.id}`, label: 'Overview' },
     ...track.sections.map((section) => ({ href: `#${section.id}`, label: `${section.title} ${section.strong}` })),
     { href: `#${track.surface.id}`, label: 'Snapshot' }

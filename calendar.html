@@ -9,10 +9,14 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="fonts/icomoon/style.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
-  <link rel="stylesheet" href="css/calendar-page.css">
+  <link rel="stylesheet" href="css/calendar-page.css?v=20260917-1">
   <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,700" rel="stylesheet">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
 </head>
 <body class="calendar-page">
+  <canvas class="calendar-cosmos-canvas" id="calendarCosmosCanvas" aria-hidden="true"></canvas>
+  <div class="calendar-cosmos-vignette" aria-hidden="true"></div>
+
   <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
     <div class="container">
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarsCalendar" aria-controls="navbarsCalendar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,11 +26,12 @@
       <div class="collapse navbar-collapse justify-content-md-center" id="navbarsCalendar">
         <ul class="navbar-nav">
           <li class="nav-item"><a class="nav-link" href="index.html">Back</a></li>
-          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-          <li class="nav-item active"><a class="nav-link" href="#section-overview">Overview</a></li>
-          <li class="nav-item"><a class="nav-link" href="#section-calendar">Calendar</a></li>
-          <li class="nav-item"><a class="nav-link" href="#section-holidays">Holidays</a></li>
-          <li class="nav-item"><a class="nav-link" href="#section-pto">PTO</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#section-home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="academic.html">Bennett University</a></li>
+          <li class="nav-item"><a class="nav-link" href="experince.html">Crowe Horwath</a></li>
+          <li class="nav-item"><a class="nav-link" href="tasks.html">Task</a></li>
+          <li class="nav-item"><a class="nav-link" href="trackmanu.html#overview">Track</a></li>
+          <li class="nav-item active"><a class="nav-link active" href="calendar.html" aria-current="page">Calendar</a></li>
         </ul>
       </div>
     </div>
@@ -37,17 +42,33 @@
       <div class="calendar-hero-grid">
         <div class="calendar-hero-copy">
           <span class="calendar-kicker">Office Holiday Calendar</span>
-          <h1>Month View for <strong>Office Holidays</strong></h1>
+          <span class="calendar-live-status"><i aria-hidden="true"></i> Time system online</span>
+          <h1>A clearer view of <strong>Office Time</strong></h1>
           <p class="calendar-lead">
-            A dedicated month calendar for the official office closures across 2026 and the first day of 2027.
+            Move between day, week, month, and year views for office holidays and personal leave.
           </p>
           <div class="calendar-hero-actions">
             <a href="#section-calendar" class="btn btn-primary px-4 py-3">Open Calendar</a>
             <a href="#section-holidays" class="btn btn-secondary px-4 py-3">Holiday Ledger</a>
+            <a href="#section-cosmic" class="btn btn-secondary calendar-orbit-cta px-4 py-3">Explore Time Orbit</a>
           </div>
         </div>
 
         <div class="calendar-hero-panel">
+          <div class="calendar-command-orbit" aria-hidden="true">
+            <div class="calendar-command-rings">
+              <i></i><i></i><i></i>
+            </div>
+            <div class="calendar-command-core">
+              <span>Holiday!</span>
+              <strong id="heroOrbitDay">02</strong>
+              <small id="heroOrbitMonth">Oct</small>
+            </div>
+            <span class="calendar-orbit-chip calendar-orbit-chip--year">2026</span>
+            <span class="calendar-orbit-chip calendar-orbit-chip--sync">Calendar synced</span>
+            <span class="calendar-orbit-chip calendar-orbit-chip--zone">IST +05:30</span>
+          </div>
+
           <div class="calendar-stat-grid">
             <article class="calendar-stat-card">
               <span class="calendar-stat-label">Total Holidays</span>
@@ -72,10 +93,10 @@
           </div>
 
           <div class="calendar-spotlight">
-            <span class="calendar-section-kicker">Jump To Holiday Months</span>
-            <h2>Fast access to the months that matter.</h2>
-            <div class="calendar-month-jumps" id="calendarMonthJumps"></div>
-            <p id="calendarSpotlightNote">Pick a month to move the calendar directly to that office holiday cluster.</p>
+            <span class="calendar-section-kicker">Next Holiday</span>
+            <h2 id="nextHolidayTitle">Loading next holiday</h2>
+            <p id="nextHolidayText">Calculating the nearest office holiday from today.</p>
+            <div class="calendar-countdown" id="nextHolidayCountdown">0 days away</div>
           </div>
         </div>
       </div>
@@ -87,22 +108,23 @@
       <div class="calendar-board-shell">
         <div class="calendar-board">
           <div class="calendar-toolbar">
-            <div class="calendar-view-switch" aria-label="Calendar view switch">
-              <button type="button" class="calendar-view-tab" aria-disabled="true" title="This page focuses on the month view">Day</button>
-              <button type="button" class="calendar-view-tab" aria-disabled="true" title="This page focuses on the month view">Week</button>
-              <button type="button" class="calendar-view-tab is-active" aria-current="true">Month</button>
-              <button type="button" class="calendar-view-tab" aria-disabled="true" title="This page focuses on the month view">Year</button>
+            <div class="calendar-view-switch" id="calendarViewSwitch" role="tablist" aria-label="Calendar view switch">
+              <button type="button" class="calendar-view-tab" id="calendarViewDayTab" role="tab" data-calendar-view="day" aria-selected="false" tabindex="-1">Day</button>
+              <button type="button" class="calendar-view-tab" id="calendarViewWeekTab" role="tab" data-calendar-view="week" aria-selected="false" tabindex="-1">Week</button>
+              <button type="button" class="calendar-view-tab is-active" id="calendarViewMonthTab" role="tab" data-calendar-view="month" aria-selected="true">Month</button>
+              <button type="button" class="calendar-view-tab" id="calendarViewYearTab" role="tab" data-calendar-view="year" aria-selected="false" tabindex="-1">Year</button>
             </div>
 
             <label class="calendar-search" for="holidaySearch">
+              <span class="sr-only">Search holidays and PTO</span>
               <span class="icon-search2" aria-hidden="true"></span>
-              <input id="holidaySearch" type="search" placeholder="Search holidays and PTO">
+              <input id="holidaySearch" type="search" placeholder="Search holidays and PTO" aria-label="Search holidays and PTO">
             </label>
           </div>
 
           <div class="calendar-board-head">
             <div>
-              <span class="calendar-section-kicker">Month View</span>
+              <span class="calendar-section-kicker" id="calendarViewKicker">Month View</span>
               <h2 id="calendarMonthLabel" aria-live="polite">March 2026</h2>
             </div>
 
@@ -117,17 +139,23 @@
             </div>
           </div>
 
-          <div class="calendar-weekdays" aria-hidden="true">
-            <div>Sun</div>
-            <div>Mon</div>
-            <div>Tue</div>
-            <div>Wed</div>
-            <div>Thu</div>
-            <div>Fri</div>
-            <div>Sat</div>
+          <div class="calendar-view-viewport" id="calendarViewViewport" role="tabpanel" aria-labelledby="calendarViewMonthTab">
+            <div class="calendar-month-view" id="calendarMonthView">
+              <div class="calendar-weekdays" aria-hidden="true">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+              </div>
+              <div class="calendar-grid" id="calendarGrid" aria-live="polite"></div>
+            </div>
+            <div class="calendar-day-view" id="calendarDayView" hidden aria-live="polite"></div>
+            <div class="calendar-week-view" id="calendarWeekView" hidden aria-live="polite"></div>
+            <div class="calendar-year-view" id="calendarYearView" hidden aria-live="polite"></div>
           </div>
-
-          <div class="calendar-grid" id="calendarGrid" aria-live="polite"></div>
 
           <div class="calendar-board-foot">
             <div class="calendar-legend">
@@ -143,57 +171,68 @@
     </div>
   </section>
 
+  <section class="site-section calendar-stage cosmic-year-section" id="section-cosmic">
+    <div class="calendar-shell">
+      <div class="cosmic-section-head" data-cosmic-reveal>
+        <div>
+          <span class="calendar-section-kicker">Office Time Universe</span>
+          <h2>Every month in one living orbit.</h2>
+          <p>Travel through 2026 as a connected system of closures, leave, and the next moment to recharge.</p>
+        </div>
+        <span class="cosmic-sync-state"><i aria-hidden="true"></i> Orbit synchronized</span>
+      </div>
+
+      <div class="cosmic-universe-panel" data-cosmic-reveal>
+        <div class="cosmic-orbit-stage" id="cosmicOrbitStage" aria-label="Interactive orbital map of the calendar year">
+          <div class="cosmic-orbit-ring cosmic-orbit-ring--outer" aria-hidden="true"></div>
+          <div class="cosmic-orbit-ring cosmic-orbit-ring--middle" aria-hidden="true"></div>
+          <div class="cosmic-orbit-ring cosmic-orbit-ring--inner" aria-hidden="true"></div>
+          <div class="cosmic-year-core" aria-hidden="true">
+            <span>Office time</span>
+            <strong>2026</strong>
+            <small>12 month cycle</small>
+          </div>
+          <div class="cosmic-month-orbit" id="cosmicMonthOrbit"></div>
+          <div class="cosmic-event-orbit" id="cosmicEventOrbit"></div>
+        </div>
+
+        <aside class="cosmic-flight-console">
+          <span class="calendar-section-kicker">Next transmission</span>
+          <h3 id="cosmicNextHoliday">Scanning calendar</h3>
+          <p id="cosmicNextDate">Locating the next office closure.</p>
+          <button type="button" class="cosmic-next-jump" id="cosmicNextJump">
+            <span>Open next holiday</span>
+            <i aria-hidden="true">&#8599;</i>
+          </button>
+
+          <div class="cosmic-console-metrics">
+            <div><span>Holiday signals</span><strong id="cosmicHolidayCount">0</strong></div>
+            <div><span>PTO satellites</span><strong id="cosmicPtoCount">0</strong></div>
+            <div><span>Active orbit</span><strong id="cosmicActiveMonth">Sep</strong></div>
+          </div>
+
+          <div class="cosmic-map-legend" aria-label="Orbit map legend">
+            <span><i class="is-holiday"></i>Holiday</span>
+            <span><i class="is-pto"></i>PTO</span>
+            <span><i class="is-next"></i>Next break</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <section class="site-section calendar-stage calendar-stage--ledger" id="section-holidays">
     <div class="calendar-shell">
-      <div class="calendar-ledger-grid">
+      <div class="calendar-ledger-grid calendar-ledger-grid--single">
         <div class="calendar-panel calendar-panel--wide">
           <span class="calendar-section-kicker">Holiday Ledger</span>
-          <h2>All office holidays in one place.</h2>
+          <h2>Holidays 2026</h2>
           <p class="calendar-panel-copy">
-            Every holiday below is hardcoded into the calendar and clicking any item jumps the month board directly to that date.
+            Plan ahead with every office holiday and meaningful observance in one place—select a date to see where it lands in your year.
           </p>
           <div class="holiday-list" id="holidayList"></div>
         </div>
 
-        <div class="calendar-side-stack">
-          <div class="calendar-panel">
-            <span class="calendar-section-kicker">Next Closure</span>
-            <h3 id="nextHolidayTitle">Loading next holiday</h3>
-            <p class="calendar-panel-copy" id="nextHolidayText">Calculating the nearest office holiday from today.</p>
-            <div class="calendar-countdown" id="nextHolidayCountdown">0 days away</div>
-          </div>
-
-          <div class="calendar-panel">
-            <span class="calendar-section-kicker">Coverage</span>
-            <div class="calendar-coverage">
-              <div class="calendar-coverage-row">
-                <span>Range</span>
-                <strong>Jan 2026 - Jan 2027</strong>
-              </div>
-              <div class="calendar-coverage-row">
-                <span>First Holiday</span>
-                <strong>Republic Day</strong>
-              </div>
-              <div class="calendar-coverage-row">
-                <span>Last Holiday</span>
-                <strong>New Year's Day</strong>
-              </div>
-              <div class="calendar-coverage-row">
-                <span>Search</span>
-                <strong id="searchStatus">Showing all holidays</strong>
-              </div>
-            </div>
-          </div>
-
-          <div class="calendar-panel">
-            <span class="calendar-section-kicker">Office Notes</span>
-            <ul class="calendar-note-list">
-              <li>The board is tuned for the month view because that is the clearest way to spot closures.</li>
-              <li>Overflow days from adjacent months stay visible so holidays near month boundaries are still easy to catch.</li>
-              <li>The page follows the same day and night theme state used across the rest of the website.</li>
-            </ul>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -218,10 +257,30 @@
               Choose a date, pick the leave bucket, and save it as a fixed single-day PTO entry.
             </p>
             <form class="calendar-pto-form" id="ptoForm">
-              <label class="calendar-field" for="ptoDate">
-                <span>Date</span>
-                <input id="ptoDate" type="date" min="2026-01-01" max="2027-01-01" required>
-              </label>
+              <div class="calendar-field">
+                <span id="ptoDateLabel">Date</span>
+                <div class="calendar-date-picker" id="ptoDatePicker">
+                  <input id="ptoDate" type="hidden" required>
+                  <button class="calendar-date-trigger" id="ptoDateTrigger" type="button" aria-labelledby="ptoDateLabel ptoDateDisplay" aria-haspopup="dialog" aria-expanded="false">
+                    <span id="ptoDateDisplay">16 September 2026</span>
+                    <span class="calendar-date-trigger-icon" aria-hidden="true"></span>
+                  </button>
+                  <div class="calendar-date-popover" id="ptoDatePopover" role="dialog" aria-label="Choose PTO date" hidden>
+                    <div class="calendar-date-popover-head">
+                      <button type="button" id="ptoPickerPrev" aria-label="Previous month">&lsaquo;</button>
+                      <strong id="ptoPickerTitle">September 2026</strong>
+                      <button type="button" id="ptoPickerNext" aria-label="Next month">&rsaquo;</button>
+                    </div>
+                    <div class="calendar-date-weekdays" aria-hidden="true">
+                      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                    </div>
+                    <div class="calendar-date-grid" id="ptoPickerGrid"></div>
+                    <div class="calendar-date-popover-foot">
+                      <button type="button" id="ptoPickerToday">Today</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <label class="calendar-field" for="ptoType">
                 <span>Leave Type</span>
@@ -269,46 +328,44 @@
             </div>
           </div>
 
-          <div class="calendar-panel">
-            <span class="calendar-section-kicker">PTO Notes</span>
-            <ul class="calendar-note-list">
-              <li>PTO entries appear on the month board with their own visual style so they do not get mixed up with office closures.</li>
-              <li>Clicking any PTO item jumps the calendar directly to that month.</li>
-              <li>New PTO entries created here are saved locally and treated as fixed single-day leave entries for that date.</li>
-            </ul>
-          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="row mb-5">
-        <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
-        </p>
-      </div>
+<footer class="site-footer">
+		<div class="container">
 
-      <div class="row mb-5">
-        <div class="col-md-12 text-center">
-          <p>
-            <a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
-            <a href="#" class="social-item"><span class="icon-twitter"></span></a>
-            <a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
-            <a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
-          </p>
-        </div>
-      </div>
-    </div>
-  </footer>
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
+
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+
+					</p>
+				</div>
+			</div>
+
+		</div>
+	</footer>
 
   <script src="js/vendor/jquery.min.js"></script>
   <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
   <script src="js/vendor/popper.min.js"></script>
   <script src="js/vendor/bootstrap.min.js"></script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/theme-toggle.js"></script>
-  <script src="js/calendar-page.js"></script>
+  <script src="js/calendar-page.js?v=20260917-1"></script>
+  <script src="js/calendar-cosmos.js?v=20260916-2"></script>
 </body>
 </html>

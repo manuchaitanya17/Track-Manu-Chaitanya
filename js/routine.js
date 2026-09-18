@@ -249,7 +249,7 @@
     }).join("");
 
     return [
-      '<div class="routine-flow" role="img" aria-label="Task order: ', escapeHtml(entry.steps.join(", then ")), '">',
+      '<div class="routine-flow" aria-hidden="true">',
         '<div class="routine-flow-orbit">',
           '<svg class="routine-flow-svg" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">',
             '<defs>',
@@ -274,11 +274,8 @@
       }).join("");
       const flow = renderRoutineFlow(entry);
 
-      const stackOffset = (entry.index - 1) * 14;
-      const mobileStackOffset = (entry.index - 1) * 8;
-
       return [
-        '<article class="routine-entry routine-entry--', escapeHtml(entry.badgeClass), hasFlow ? ' routine-entry--has-flow' : '', '" style="--routine-stack-offset:', stackOffset, 'px; --routine-stack-offset-mobile:', mobileStackOffset, 'px; --routine-stack-order:', entry.index, ';">',
+        '<article class="routine-entry routine-entry--', escapeHtml(entry.badgeClass), hasFlow ? ' routine-entry--has-flow' : '', '" style="--routine-stack-index:', String(entry.index - 1), ';">',
           '<div class="routine-time-block">',
             '<small>Block ', escapeHtml(pad(entry.index)), '</small>',
             '<span class="routine-window">', escapeHtml(entry.startLabel), '</span>',

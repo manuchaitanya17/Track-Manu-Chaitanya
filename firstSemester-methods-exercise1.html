@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/mobile-responsive.css">
   <link rel="stylesheet" href="css/home-page-system.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
 </head>
 <body data-spy="scroll" data-target="#pb-navbar" data-offset="200" class="quiz-page">
   <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
@@ -73,15 +74,31 @@
     </div>
   </section>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="row mb-5">
-        <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
-        </p>
-      </div>
-    </div>
-  </footer>
+<footer class="site-footer">
+		<div class="container">
+
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
+
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+
+					</p>
+				</div>
+			</div>
+
+		</div>
+	</footer>
   <script src="js/vendor/jquery.min.js"></script>
   <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
   <script src="js/vendor/popper.min.js"></script>
@@ -98,7 +115,7 @@
       TopicPages.renderQuiz({ questions: [{"prompt": "What is included in a Java method signature?", "options": ["Name, parameter list, and return type", "Only the method body", "Method name and parameter list", "Access modifier and return type only"], "answer": 2, "explanation": "The theory defines signature as only the identifier and parameter list.", "source": "Theory"}, {"prompt": "How do you call a static method?", "options": ["Only through an object", "By using the class name with dot operator", "Only from `main()`", "By casting it to void"], "answer": 1, "explanation": "Static methods belong to the class and are called with the class name.", "source": "Theory + Main.java"}, {"prompt": "What is required before calling an instance method?", "options": ["A switch statement", "An object of the class", "A second return type", "A loop variable"], "answer": 1, "explanation": "Instance methods require an object reference for invocation.", "source": "Theory + Main.java"}, {"prompt": "Which change can create a valid overloaded method?", "options": ["Changing only the return type", "Changing the parameter list", "Changing comments only", "Changing whitespace"], "answer": 1, "explanation": "Overloading depends on parameter-list differences, not return type alone.", "source": "Theory"}, {"prompt": "When is overloading bound according to the notes?", "options": ["At runtime only", "At compile time", "After garbage collection", "Only in recursion"], "answer": 1, "explanation": "Overloading uses static binding at compile time.", "source": "Theory"}, {"prompt": "How are arguments passed in Java?", "options": ["Always by reference", "Always by value", "Only primitives by value", "Only objects by reference"], "answer": 1, "explanation": "Java is strictly pass-by-value, even for object references.", "source": "Theory"}, {"prompt": "What stores method frames during execution?", "options": ["String pool", "Heap only", "Stack memory", "Unicode table"], "answer": 2, "explanation": "Method frames are stored in stack memory and follow LIFO order.", "source": "Theory"}, {"prompt": "Why is `main()` declared static?", "options": ["To force object creation", "So the JVM can invoke it without creating an instance", "To return strings", "To disable parameters"], "answer": 1, "explanation": "The JVM can start execution through `main()` without first creating an object.", "source": "Theory"}] });
     })();
   </script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/home-page-system.js"></script>
   <script src="js/theme-toggle.js"></script>
 </body>

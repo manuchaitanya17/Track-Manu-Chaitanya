@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Track daily focus, smoking records, fitness, and saving in one private personal-performance dashboard.">
+  <meta name="theme-color" content="#07111f">
+  <title>Track Manu | Manu Chaitanya</title>
+
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/animate.css">
+  <link rel="stylesheet" href="css/flexslider.css">
+  <link rel="stylesheet" href="fonts/icomoon/style.css">
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mobile-responsive.css">
+  <link rel="stylesheet" href="css/home-page-system.css">
+  <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/record-date-picker.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-4" data-tahoe-styles>
+  <link rel="stylesheet" href="css/trackmanu.css?v=20260918-12">
+  <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,700,800,900" rel="stylesheet">
+</head>
+<body class="trackmanu-page" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
+  <a class="tm-skip-link" href="#main-content">Skip to Dashboard</a>
+
+  <div class="ratings-average-stage" id="ratingsAverageStage" role="status" aria-live="assertive" aria-atomic="true" hidden>
+    <div class="ratings-average-display" id="ratingsAverageDisplay">
+      <span class="ratings-average-label">Daily Average</span>
+      <strong class="ratings-average-score"><span id="ratingsAverageValue">0.00</span><small>/5</small></strong>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar" aria-label="Primary navigation">
+    <div class="container">
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarsTrackManu" aria-controls="navbarsTrackManu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-md-center" id="navbarsTrackManu">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="index.html">Back</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#section-home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="academic.html">Bennett University</a></li>
+          <li class="nav-item"><a class="nav-link" href="experince.html">Crowe Horwath</a></li>
+          <li class="nav-item"><a class="nav-link" href="tasks.html">Task</a></li>
+          <li class="nav-item active"><a class="nav-link active" href="trackmanu.html#overview" aria-current="page">Track</a></li>
+          <li class="nav-item"><a class="nav-link" href="calendar.html">Calendar</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" data-tahoe-main tabindex="-1">
+    <header class="tm-hero" id="tmHero" aria-labelledby="tmHeroTitle">
+      <video
+        class="tm-hero-background-video"
+        data-track-background-video
+        muted
+        loop
+        playsinline
+        preload="none"
+        poster="images/home-loader-gradient-4k.jpg"
+        aria-hidden="true"
+        tabindex="-1"
+      ></video>
+      <div class="tm-hero-shell">
+        <div class="tm-hero-copy">
+          <p class="tm-eyebrow">Personal Performance Track</p>
+          <h1 id="tmHeroTitle">Race Against <strong>Yesterday</strong></h1>
+          <p class="tm-hero-line">Four Goals. One Finish Line.</p>
+          <p class="tm-hero-description">Track the habits, health, savings, and daily actions that move life forward.</p>
+          <div class="tm-hero-actions">
+            <a class="btn btn-primary px-4 py-3" href="#overview">See Today&rsquo;s Race</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="tm-section tm-overview" id="overview" data-track-section="overview" aria-labelledby="tmOverviewTitle">
+      <div class="tm-shell">
+        <div class="tm-section-heading">
+          <p class="tm-lap-label">Starting Grid &middot; Live Data</p>
+          <h2 id="tmOverviewTitle">Today&rsquo;s <strong>Race Board</strong></h2>
+          <p>One view of the records already stored in this browser. Missing records stay missing&mdash;the board never fills gaps with invented progress.</p>
+        </div>
+
+        <div class="tm-summary-grid">
+          <article class="tm-summary-card tm-summary-card--day" data-summary-card="my-day">
+            <div class="tm-summary-top"><span class="tm-summary-lane">Lane 01</span><span class="icon-calendar3" aria-hidden="true"></span></div>
+            <h3>My Day</h3>
+            <strong class="tm-summary-value" id="tmOverviewMyDayValue" data-summary-value="my-day">No Record Today</strong>
+            <p id="tmOverviewMyDayMeta" data-summary-detail="my-day">Four daily ratings, stored by date.</p>
+            <a href="#my-day">Open My Day <span aria-hidden="true">&rarr;</span></a>
+          </article>
+          <article class="tm-summary-card tm-summary-card--smoking" data-summary-card="smoking">
+            <div class="tm-summary-top"><span class="tm-summary-lane">Lane 02</span><span class="icon-ban" aria-hidden="true"></span></div>
+            <h3>Smoking Record</h3>
+            <strong class="tm-summary-value" id="tmOverviewSmokingValue" data-summary-value="smoking">No Record Today</strong>
+            <p id="tmOverviewSmokingMeta" data-summary-detail="smoking">A neutral daily count with its existing history.</p>
+            <a href="#smoking">Open Smoking Record <span aria-hidden="true">&rarr;</span></a>
+          </article>
+          <article class="tm-summary-card tm-summary-card--fitness" data-summary-card="fitness">
+            <div class="tm-summary-top"><span class="tm-summary-lane">Lane 03</span><span class="icon-heart" aria-hidden="true"></span></div>
+            <h3>Fitness Record</h3>
+            <strong class="tm-summary-value" id="tmOverviewFitnessValue" data-summary-value="fitness">No Record Today</strong>
+            <p id="tmOverviewFitnessMeta" data-summary-detail="fitness">Cardio, strength, diet, and water from the daily log.</p>
+            <a href="#fitness">Open Fitness Record <span aria-hidden="true">&rarr;</span></a>
+          </article>
+          <article class="tm-summary-card tm-summary-card--saving" data-summary-card="saving">
+            <div class="tm-summary-top"><span class="tm-summary-lane">Lane 04</span><span class="icon-wallet" aria-hidden="true"></span></div>
+            <h3>Saving Record</h3>
+            <strong class="tm-summary-value" id="tmOverviewSavingValue" data-summary-value="saving">No Record This Month</strong>
+            <p id="tmOverviewSavingMeta" data-summary-detail="saving">Actual month-end savings compared with the existing plan.</p>
+            <a href="#saving">Open Saving Record <span aria-hidden="true">&rarr;</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tm-section tm-tracker-section tm-tracker-section--day" id="my-day" data-track-section="my-day" aria-labelledby="tmMyDayTitle">
+      <div class="tm-lane-rail" aria-hidden="true"><span>01</span></div>
+      <div class="tm-shell">
+        <div class="tm-section-heading">
+          <div>
+            <p class="tm-lap-label">Checkpoint 01 &middot; My Day</p>
+            <h2 id="tmMyDayTitle">Rate the <strong>Work Behind Today.</strong></h2>
+            <p>Record consistency, discipline, determination, and interest on the same 1&ndash;5 scale used by the existing My Day tracker.</p>
+          </div>
+        </div>
+
+        <form id="dailyRatingsForm" class="ratings-form tm-form-card" novalidate>
+          <div class="tm-form-head">
+            <div><span class="tm-form-kicker">Daily Ratings</span><h3>Four Measures. One Daily Record.</h3></div>
+            <div class="tm-date-control">
+              <span class="tm-control-label">Record Date</span>
+              <div class="record-date-field" data-record-date-picker>
+                <input type="hidden" id="ratingsDate" name="ratingsDate">
+                <button type="button" class="record-date-trigger" aria-label="Choose My Day record date" aria-haspopup="dialog" aria-expanded="false">
+                  <span class="record-date-trigger-copy"><strong class="record-date-value">Choose a Date</strong><small>Fill or Correct a Daily Record.</small></span>
+                  <span class="record-date-trigger-glyph" aria-hidden="true"><span class="icon-calendar3"></span></span>
+                </button>
+                <div class="record-date-popover" hidden role="dialog" aria-modal="false">
+                  <div class="record-date-popover-head"><div><span class="record-date-popover-kicker">Record Date</span><h3 class="record-date-month-label">Month</h3></div><div class="record-date-nav"><button type="button" class="record-date-nav-btn record-date-prev" aria-label="Previous month"><span class="icon-chevron-left" aria-hidden="true"></span></button><button type="button" class="record-date-nav-btn record-date-next" aria-label="Next month"><span class="icon-chevron-right" aria-hidden="true"></span></button></div></div>
+                  <div class="record-date-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+                  <div class="record-date-grid record-date-calendar"></div>
+                  <div class="record-date-actions"><button type="button" class="record-date-inline-btn record-date-today">Today</button><button type="button" class="record-date-inline-btn record-date-close">Close</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tm-rating-grid">
+            <fieldset class="tm-rating-card">
+              <legend class="sr-only">Consistency Rating</legend>
+              <div class="tm-rating-card-head" aria-hidden="true"><span>01</span><small>1-5 Scale</small></div>
+              <h4>Consistency</h4>
+              <div class="rating-scale" role="radiogroup" aria-label="Consistency rating">
+              <input class="sr-only" type="radio" id="rating-consistency-1" name="rating_consistency" value="1"><label class="rating-label" for="rating-consistency-1">1</label>
+              <input class="sr-only" type="radio" id="rating-consistency-2" name="rating_consistency" value="2"><label class="rating-label" for="rating-consistency-2">2</label>
+              <input class="sr-only" type="radio" id="rating-consistency-3" name="rating_consistency" value="3"><label class="rating-label" for="rating-consistency-3">3</label>
+              <input class="sr-only" type="radio" id="rating-consistency-4" name="rating_consistency" value="4"><label class="rating-label" for="rating-consistency-4">4</label>
+              <input class="sr-only" type="radio" id="rating-consistency-5" name="rating_consistency" value="5"><label class="rating-label" for="rating-consistency-5">5</label>
+              </div>
+            </fieldset>
+            <fieldset class="tm-rating-card">
+              <legend class="sr-only">Discipline Rating</legend>
+              <div class="tm-rating-card-head" aria-hidden="true"><span>02</span><small>1-5 Scale</small></div>
+              <h4>Discipline</h4>
+              <div class="rating-scale" role="radiogroup" aria-label="Discipline rating">
+              <input class="sr-only" type="radio" id="rating-discipline-1" name="rating_discipline" value="1"><label class="rating-label" for="rating-discipline-1">1</label>
+              <input class="sr-only" type="radio" id="rating-discipline-2" name="rating_discipline" value="2"><label class="rating-label" for="rating-discipline-2">2</label>
+              <input class="sr-only" type="radio" id="rating-discipline-3" name="rating_discipline" value="3"><label class="rating-label" for="rating-discipline-3">3</label>
+              <input class="sr-only" type="radio" id="rating-discipline-4" name="rating_discipline" value="4"><label class="rating-label" for="rating-discipline-4">4</label>
+              <input class="sr-only" type="radio" id="rating-discipline-5" name="rating_discipline" value="5"><label class="rating-label" for="rating-discipline-5">5</label>
+              </div>
+            </fieldset>
+            <fieldset class="tm-rating-card">
+              <legend class="sr-only">Determination Rating</legend>
+              <div class="tm-rating-card-head" aria-hidden="true"><span>03</span><small>1-5 Scale</small></div>
+              <h4>Determination</h4>
+              <div class="rating-scale" role="radiogroup" aria-label="Determination rating">
+              <input class="sr-only" type="radio" id="rating-determination-1" name="rating_determination" value="1"><label class="rating-label" for="rating-determination-1">1</label>
+              <input class="sr-only" type="radio" id="rating-determination-2" name="rating_determination" value="2"><label class="rating-label" for="rating-determination-2">2</label>
+              <input class="sr-only" type="radio" id="rating-determination-3" name="rating_determination" value="3"><label class="rating-label" for="rating-determination-3">3</label>
+              <input class="sr-only" type="radio" id="rating-determination-4" name="rating_determination" value="4"><label class="rating-label" for="rating-determination-4">4</label>
+              <input class="sr-only" type="radio" id="rating-determination-5" name="rating_determination" value="5"><label class="rating-label" for="rating-determination-5">5</label>
+              </div>
+            </fieldset>
+            <fieldset class="tm-rating-card">
+              <legend class="sr-only">Interest Rating</legend>
+              <div class="tm-rating-card-head" aria-hidden="true"><span>04</span><small>1-5 Scale</small></div>
+              <h4>Interest</h4>
+              <div class="rating-scale" role="radiogroup" aria-label="Interest rating">
+              <input class="sr-only" type="radio" id="rating-interest-1" name="rating_interest" value="1"><label class="rating-label" for="rating-interest-1">1</label>
+              <input class="sr-only" type="radio" id="rating-interest-2" name="rating_interest" value="2"><label class="rating-label" for="rating-interest-2">2</label>
+              <input class="sr-only" type="radio" id="rating-interest-3" name="rating_interest" value="3"><label class="rating-label" for="rating-interest-3">3</label>
+              <input class="sr-only" type="radio" id="rating-interest-4" name="rating_interest" value="4"><label class="rating-label" for="rating-interest-4">4</label>
+              <input class="sr-only" type="radio" id="rating-interest-5" name="rating_interest" value="5"><label class="rating-label" for="rating-interest-5">5</label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="tm-form-actions"><button type="submit" class="btn btn-primary px-4 py-3">Save Ratings</button><p id="ratingsStatus" role="status" aria-live="polite"></p></div>
+        </form>
+
+        <div class="tm-history-panel" id="section-ratings-history">
+          <div class="tm-history-head ratings-history-summary">
+            <div><span class="tm-form-kicker">My Day History</span><h3>Ratings by Date</h3><p id="ratingsSummaryText">No ratings yet. Save a ratings record to start tracking.</p></div>
+            <div class="tm-filter-control"><label for="ratingsRange">Show</label><select id="ratingsRange" class="form-control"><option value="7" selected>Last 7 Days</option><option value="30">Last 30 Days</option><option value="365">Last 365 Days</option><option value="all">All</option></select></div>
+          </div>
+          <div class="table-responsive"><table class="table table-borderless tm-history-table" id="ratingsTable"><thead><tr><th scope="col">Date</th><th scope="col">Consistency</th><th scope="col">Discipline</th><th scope="col">Determination</th><th scope="col">Interest</th><th scope="col">Avg</th></tr></thead><tbody id="ratingsTableBody"><tr><td colspan="6">No ratings yet. Save a ratings record to start tracking.</td></tr></tbody></table></div>
+          <div class="tm-history-actions"><button type="button" class="btn btn-secondary btn-sm" id="ratingsExportBtn">Export CSV</button><button type="button" class="btn btn-secondary btn-sm" id="ratingsExportJsonBtn">Export JSON</button><button type="button" class="btn btn-outline-light btn-sm" id="ratingsClearBtn">Clear Saved Ratings</button></div>
+          <small class="tm-storage-note">Records remain private in this browser&rsquo;s local storage.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="tm-section tm-tracker-section tm-tracker-section--smoking" id="smoking" data-track-section="smoking" aria-labelledby="tmSmokingTitle">
+      <div class="tm-lane-rail" aria-hidden="true"><span>02</span></div>
+      <div class="tm-shell">
+        <div class="tm-section-heading"><div><p class="tm-lap-label">Checkpoint 02 &middot; Smoking Record</p><h2 id="tmSmokingTitle">A Calm, Factual <strong>Daily Record.</strong></h2><p>Log the supported daily count without judgment. Existing history remains available for corrections and comparison.</p></div></div>
+        <div class="tm-tool-grid">
+          <form class="tm-form-card" id="tmSmokeForm" novalidate>
+            <div class="tm-form-head"><div><span class="tm-form-kicker">Daily Log</span><h3>Record Cigarettes</h3></div></div>
+            <div class="tm-date-control"><span class="tm-control-label">Record Date</span><div class="record-date-field" data-record-date-picker>
+              <input type="hidden" id="tmSmokeDate" name="smokeDate"><button type="button" class="record-date-trigger" aria-label="Choose Smoking Record date" aria-haspopup="dialog" aria-expanded="false"><span class="record-date-trigger-copy"><strong class="record-date-value">Choose a Date</strong><small>Fill or Correct a Daily Count.</small></span><span class="record-date-trigger-glyph" aria-hidden="true"><span class="icon-calendar3"></span></span></button>
+              <div class="record-date-popover" hidden role="dialog" aria-modal="false"><div class="record-date-popover-head"><div><span class="record-date-popover-kicker">Record Date</span><h3 class="record-date-month-label">Month</h3></div><div class="record-date-nav"><button type="button" class="record-date-nav-btn record-date-prev" aria-label="Previous month"><span class="icon-chevron-left" aria-hidden="true"></span></button><button type="button" class="record-date-nav-btn record-date-next" aria-label="Next month"><span class="icon-chevron-right" aria-hidden="true"></span></button></div></div><div class="record-date-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="record-date-grid record-date-calendar"></div><div class="record-date-actions"><button type="button" class="record-date-inline-btn record-date-today">Today</button><button type="button" class="record-date-inline-btn record-date-close">Close</button></div></div>
+            </div></div>
+            <fieldset class="tm-count-field"><legend>Cigarettes Recorded</legend><div class="tm-count-scale">
+              <input class="sr-only" type="radio" id="tmSmoke0" name="tm_smoke_count" value="0"><label for="tmSmoke0">0</label>
+              <input class="sr-only" type="radio" id="tmSmoke1" name="tm_smoke_count" value="1"><label for="tmSmoke1">1</label>
+              <input class="sr-only" type="radio" id="tmSmoke2" name="tm_smoke_count" value="2"><label for="tmSmoke2">2</label>
+              <input class="sr-only" type="radio" id="tmSmoke3" name="tm_smoke_count" value="3"><label for="tmSmoke3">3</label>
+              <input class="sr-only" type="radio" id="tmSmoke4" name="tm_smoke_count" value="4"><label for="tmSmoke4">4</label>
+              <input class="sr-only" type="radio" id="tmSmoke5" name="tm_smoke_count" value="5"><label for="tmSmoke5">5</label>
+              <input class="sr-only" type="radio" id="tmSmoke6" name="tm_smoke_count" value="6"><label for="tmSmoke6">6</label>
+              <input class="sr-only" type="radio" id="tmSmoke7" name="tm_smoke_count" value="7"><label for="tmSmoke7">7</label>
+              <input class="sr-only" type="radio" id="tmSmoke8" name="tm_smoke_count" value="8"><label for="tmSmoke8">8</label>
+              <input class="sr-only" type="radio" id="tmSmoke9" name="tm_smoke_count" value="9"><label for="tmSmoke9">9</label>
+              <input class="sr-only" type="radio" id="tmSmoke10" name="tm_smoke_count" value="10"><label for="tmSmoke10">10</label>
+            </div></fieldset>
+            <div class="tm-form-actions"><button type="submit" class="btn btn-primary px-4 py-3">Save Record</button><p id="tmSmokeStatus" role="status" aria-live="polite"></p></div>
+          </form>
+          <aside class="tm-live-panel" aria-labelledby="tmSmokePulseTitle"><span class="tm-form-kicker">Current Pulse</span><h3 id="tmSmokePulseTitle">Recorded History</h3><p id="tmSmokeSummary">No records yet.</p><div class="tm-metric-grid"><div><small>Today</small><strong id="tmSmokeToday">&mdash;</strong></div><div><small>This Week</small><strong id="tmSmokeWeek">0</strong></div><div><small>This Month</small><strong id="tmSmokeMonth">0</strong></div><div><small>This Year</small><strong id="tmSmokeYear">0</strong></div></div><div class="tm-breakdowns"><div><span>Smoke-Free Days This Week</span><strong id="tmSmokeFreeWeekValue">0/7</strong><i><b id="tmSmokeFreeWeekBar"></b></i></div><div><span>Days at or Below 4 This Month</span><strong id="tmSmokeLowMonthValue">0</strong><i><b id="tmSmokeLowMonthBar"></b></i></div><div><span>Logging Consistency This Week</span><strong id="tmSmokeLoggingValue">0/7</strong><i><b id="tmSmokeLoggingBar"></b></i></div></div></aside>
+        </div>
+        <div class="tm-history-panel"><div class="tm-history-head"><div><span class="tm-form-kicker">Smoking History</span><h3>Daily Counts</h3><p id="tmSmokeRangeSummary">No records in this range yet.</p></div><div class="tm-filter-control"><label for="tmSmokeRange">Show</label><select id="tmSmokeRange" class="form-control"><option value="7" selected>Last 7 Days</option><option value="30">Last 30 Days</option><option value="365">Last 365 Days</option><option value="all">All</option></select></div></div><div class="table-responsive"><table class="table table-borderless tm-history-table"><thead><tr><th scope="col">Date</th><th scope="col">Number of Cigarettes</th></tr></thead><tbody id="tmSmokeTableBody"><tr><td colspan="2">No records yet.</td></tr></tbody></table></div><div class="tm-history-actions"><button type="button" class="btn btn-secondary btn-sm" id="tmSmokeExportCsv">Export CSV</button><button type="button" class="btn btn-secondary btn-sm" id="tmSmokeExportJson">Export JSON</button><button type="button" class="btn btn-outline-light btn-sm" id="tmSmokeClear">Clear Saved Records</button></div><small class="tm-storage-note">Records remain private in this browser&rsquo;s local storage.</small></div>
+      </div>
+    </section>
+
+    <section class="tm-section tm-tracker-section tm-tracker-section--fitness" id="fitness" data-track-section="fitness" aria-labelledby="tmFitnessTitle">
+      <div class="tm-lane-rail" aria-hidden="true"><span>03</span></div>
+      <div class="tm-shell">
+        <div class="tm-section-heading"><div><p class="tm-lap-label">Checkpoint 03 &middot; Fitness Record</p><h2 id="tmFitnessTitle">Build Today&rsquo;s <strong>Training Record.</strong></h2><p>Keep the exact existing fields: cardio, weight training, diet, and water.</p></div></div>
+        <div class="tm-tool-grid">
+          <form class="tm-form-card" id="tmFitnessForm" novalidate>
+            <div class="tm-form-head"><div><span class="tm-form-kicker">Workout and Diet</span><h3>Daily Fitness Log</h3></div></div>
+            <div class="tm-date-control"><span class="tm-control-label">Record Date</span><div class="record-date-field" data-record-date-picker><input type="hidden" id="tmFitnessDate" name="fitnessDate"><button type="button" class="record-date-trigger" aria-label="Choose Fitness Record date" aria-haspopup="dialog" aria-expanded="false"><span class="record-date-trigger-copy"><strong class="record-date-value">Choose a Date</strong><small>Fill or Correct a Daily Fitness Log.</small></span><span class="record-date-trigger-glyph" aria-hidden="true"><span class="icon-calendar3"></span></span></button><div class="record-date-popover" hidden role="dialog" aria-modal="false"><div class="record-date-popover-head"><div><span class="record-date-popover-kicker">Record Date</span><h3 class="record-date-month-label">Month</h3></div><div class="record-date-nav"><button type="button" class="record-date-nav-btn record-date-prev" aria-label="Previous month"><span class="icon-chevron-left" aria-hidden="true"></span></button><button type="button" class="record-date-nav-btn record-date-next" aria-label="Next month"><span class="icon-chevron-right" aria-hidden="true"></span></button></div></div><div class="record-date-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="record-date-grid record-date-calendar"></div><div class="record-date-actions"><button type="button" class="record-date-inline-btn record-date-today">Today</button><button type="button" class="record-date-inline-btn record-date-close">Close</button></div></div></div></div>
+            <div class="tm-fields-two"><div class="tm-field"><label for="tmCardioHours">Cardio Hours</label><input class="form-control" id="tmCardioHours" name="cardioHours" type="number" min="0" step="0.25" inputmode="decimal" placeholder="e.g. 1.5"></div><div class="tm-field"><label for="tmWeightHours">Weight Training Hours</label><input class="form-control" id="tmWeightHours" name="weightHours" type="number" min="0" step="0.25" inputmode="decimal" placeholder="e.g. 1.25"></div></div>
+            <div class="tm-fields-two"><fieldset class="tm-field tm-diet-field"><legend>Diet</legend><div class="tm-diet-choices"><input class="sr-only" type="radio" id="tmDietControlled" name="tm_diet_status" value="controlled"><label for="tmDietControlled">Controlled</label><input class="sr-only" type="radio" id="tmDietUncontrolled" name="tm_diet_status" value="uncontrolled"><label for="tmDietUncontrolled">Uncontrolled</label></div></fieldset><div class="tm-field"><label for="tmWaterLiters">Water Intake (Liters)</label><input class="form-control" id="tmWaterLiters" name="waterLiters" type="number" min="0" step="0.25" inputmode="decimal" placeholder="e.g. 3"></div></div>
+            <div class="tm-form-actions"><button type="submit" class="btn btn-primary px-4 py-3">Save Record</button><p id="tmFitnessStatus" role="status" aria-live="polite"></p></div>
+          </form>
+          <aside class="tm-live-panel" aria-labelledby="tmFitnessPulseTitle"><span class="tm-form-kicker">Current Pulse</span><h3 id="tmFitnessPulseTitle">Training Summary</h3><p id="tmFitnessSummary">No logs yet.</p><div class="tm-metric-grid"><div><small>Today Hours</small><strong id="tmFitnessTodayHours">0</strong></div><div><small>Week Hours</small><strong id="tmFitnessWeekHours">0</strong></div><div><small>Avg Water</small><strong id="tmFitnessAvgWater">0</strong></div><div><small>Streak</small><strong id="tmFitnessStreak">0</strong></div></div><div class="tm-breakdowns"><div><span>Cardio Load Share</span><strong id="tmFitnessCardioValue">0%</strong><i><b id="tmFitnessCardioBar"></b></i></div><div><span>Strength Load Share</span><strong id="tmFitnessStrengthValue">0%</strong><i><b id="tmFitnessStrengthBar"></b></i></div><div><span>Logging Consistency</span><strong id="tmFitnessLoggingValue">0/7</strong><i><b id="tmFitnessLoggingBar"></b></i></div></div></aside>
+        </div>
+        <div class="tm-history-panel"><div class="tm-history-head"><div><span class="tm-form-kicker">Fitness History</span><h3>Daily Logs</h3><p id="tmFitnessRangeSummary">No logs in this range yet.</p></div><div class="tm-filter-control"><label for="tmFitnessRange">Show</label><select id="tmFitnessRange" class="form-control"><option value="7" selected>Last 7 Days</option><option value="30">Last 30 Days</option><option value="90">Last 90 Days</option><option value="365">Last 365 Days</option><option value="all">All</option></select></div></div><div class="table-responsive"><table class="table table-borderless tm-history-table"><thead><tr><th scope="col">Date</th><th scope="col">Cardio</th><th scope="col">Weight Training</th><th scope="col">Total Hours</th><th scope="col">Diet</th><th scope="col">Water</th></tr></thead><tbody id="tmFitnessTableBody"><tr><td colspan="6">No logs yet.</td></tr></tbody></table></div><div class="tm-history-actions"><button type="button" class="btn btn-secondary btn-sm" id="tmFitnessExportCsv">Export CSV</button><button type="button" class="btn btn-secondary btn-sm" id="tmFitnessExportJson">Export JSON</button><button type="button" class="btn btn-outline-light btn-sm" id="tmFitnessClear">Clear Saved Records</button></div><small class="tm-storage-note">Records remain private in this browser&rsquo;s local storage.</small></div>
+      </div>
+    </section>
+
+    <section class="tm-section tm-tracker-section tm-tracker-section--saving" id="saving" data-track-section="saving" aria-labelledby="tmSavingTitle">
+      <div class="tm-lane-rail" aria-hidden="true"><span>04</span></div>
+      <div class="tm-shell">
+        <div class="tm-section-heading"><div><p class="tm-lap-label">Checkpoint 04 &middot; Saving Record</p><h2 id="tmSavingTitle">Close the Month With <strong>Clear Numbers.</strong></h2><p>Record actual month-end allocations against the existing plan. Planned values are never presented as saved money.</p></div></div>
+        <div class="tm-tool-grid tm-tool-grid--saving">
+          <form class="tm-form-card" id="tmSavingForm" novalidate>
+            <div class="tm-form-head">
+              <div><span class="tm-form-kicker">Month-End Entry</span><h3>Saving and Allocation Record</h3></div>
+              <div class="tm-field tm-field--month">
+                <label for="tmSavingMonth">Month</label>
+                <div class="tm-month-picker" data-saving-month-picker>
+                  <input id="tmSavingMonth" name="month" type="hidden" required>
+                  <button class="tm-month-trigger" type="button" aria-label="Choose Saving Record month" aria-haspopup="dialog" aria-expanded="false" aria-controls="tmSavingMonthPopover">
+                    <span><strong data-saving-month-value>Select a Month</strong><small>Choose a Month-End Period</small></span>
+                    <span class="tm-month-trigger-icon" aria-hidden="true"><span class="icon-calendar3"></span></span>
+                  </button>
+                  <div class="tm-month-popover" id="tmSavingMonthPopover" role="dialog" aria-label="Choose Saving Record month" hidden>
+                    <div class="tm-month-popover-head">
+                      <div><span>Saving Period</span><strong data-saving-month-year>Year</strong></div>
+                      <div class="tm-month-nav">
+                        <button type="button" data-saving-month-previous aria-label="Previous Year"><span class="icon-chevron-left" aria-hidden="true"></span></button>
+                        <button type="button" data-saving-month-next aria-label="Next Year"><span class="icon-chevron-right" aria-hidden="true"></span></button>
+                      </div>
+                    </div>
+                    <div class="tm-month-grid" data-saving-month-grid role="grid" aria-label="Months"></div>
+                    <div class="tm-month-actions">
+                      <button type="button" data-saving-month-current>This Month</button>
+                      <button type="button" data-saving-month-close>Close</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tm-saving-fields">
+              <div class="tm-field"><label for="tmSavingB1"><span>B1</span> Bill-1</label><div class="tm-money-input"><span>Rs.</span><input class="form-control" id="tmSavingB1" name="B1" data-saving-code="B1" type="number" min="0" step="1" inputmode="numeric" required></div><small>Plan: Rs. 6,000</small></div>
+              <div class="tm-field"><label for="tmSavingB2"><span>B2</span> Bill-2</label><div class="tm-money-input"><span>Rs.</span><input class="form-control" id="tmSavingB2" name="B2" data-saving-code="B2" type="number" min="0" step="1" inputmode="numeric" required></div><small>Plan: Rs. 4,000</small></div>
+              <div class="tm-field"><label for="tmSavingH"><span>H</span> Home</label><div class="tm-money-input"><span>Rs.</span><input class="form-control" id="tmSavingH" name="H" data-saving-code="H" type="number" min="0" step="1" inputmode="numeric" required></div><small>Plan: Rs. 10,000</small></div>
+              <div class="tm-field"><label for="tmSavingPM"><span>PM</span> Pocket Money</label><div class="tm-money-input"><span>Rs.</span><input class="form-control" id="tmSavingPM" name="PM" data-saving-code="PM" type="number" min="0" step="1" inputmode="numeric" required></div><small>Plan: Rs. 6,000</small></div>
+              <div class="tm-field tm-field--saving"><label for="tmSavingS"><span>S</span> Savings</label><div class="tm-money-input"><span>Rs.</span><input class="form-control" id="tmSavingS" name="S" data-saving-code="S" type="number" min="0" step="1" inputmode="numeric" required></div><small>Plan: Rs. 34,832</small></div>
+              <div class="tm-field tm-field--wide"><label for="tmSavingNote">Month-End Note</label><textarea class="form-control" id="tmSavingNote" name="note" rows="4" placeholder="Optional context for this month"></textarea></div>
+            </div>
+            <div class="tm-form-actions"><button type="submit" class="btn btn-primary px-4 py-3">Save Month-End Entry</button><button type="button" class="btn btn-secondary px-4 py-3" id="tmSavingReset">Reset Form</button><p id="tmSavingStatus" role="status" aria-live="polite"></p></div>
+          </form>
+          <aside class="tm-live-panel" aria-labelledby="tmSavingPulseTitle"><span class="tm-form-kicker">Current Pulse</span><h3 id="tmSavingPulseTitle">Latest Month-End Picture</h3><p id="tmSavingSummary">No month-end records saved yet.</p><div class="tm-metric-grid tm-metric-grid--saving"><div><small>Month</small><strong id="tmSavingLatestMonth">&mdash;</strong></div><div><small>Actual Savings</small><strong id="tmSavingActual">Rs. 0</strong></div><div><small>Plan</small><strong id="tmSavingPlan">Rs. 34,832</strong></div><div><small>Remaining</small><strong id="tmSavingRemaining">Rs. 34,832</strong></div></div><div class="tm-saving-progress"><span><b id="tmSavingProgressBar"></b></span><strong id="tmSavingProgressValue">No Saved Month</strong></div></aside>
+        </div>
+        <div class="tm-history-panel"><div class="tm-history-head"><div><span class="tm-form-kicker">Saving History</span><h3>Month-End Records</h3><p id="tmSavingHistoryMeta">No month-end records saved yet.</p></div></div><div class="tm-saving-history-list" id="tmSavingHistoryList"></div><div class="tm-empty-state" id="tmSavingHistoryEmpty"><span class="icon-wallet" aria-hidden="true"></span><strong>No Month-End Entries Yet</strong><p>Save the first month above to begin this history.</p></div><small class="tm-storage-note">Use Load to edit an existing month or Delete to remove it from this browser.</small></div>
+      </div>
+    </section>
+
+  </main>
+
+<footer class="site-footer">
+		<div class="container">
+
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
+
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+
+					</p>
+				</div>
+			</div>
+
+		</div>
+	</footer>
+
+  <script src="js/vendor/jquery.min.js"></script>
+  <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
+  <script src="js/vendor/popper.min.js"></script>
+  <script src="js/vendor/bootstrap.min.js"></script>
+  <script src="js/vendor/jquery.easing.1.3.js"></script>
+  <script src="js/vendor/jquery.stellar.min.js"></script>
+  <script src="js/vendor/jquery.waypoints.min.js"></script>
+  <script src="js/custom.js"></script>
+  <script src="js/record-date-picker.js"></script>
+  <script src="js/trackmanu-data.js?v=20260918-2"></script>
+  <script src="js/ratings.js?v=20260918-1"></script>
+  <script src="js/trackmanu.js?v=20260918-5"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
+  <script src="js/home-page-system.js"></script>
+  <script src="js/theme-toggle.js?v=20260915-2"></script>
+</body>
+</html>

@@ -8,8 +8,7 @@ const debugPort = process.env.CHROME_DEBUG_PORT || '9225';
 const baseUrl = process.env.CRWI_BASE_URL || 'http://127.0.0.1:8765';
 const browserUrl = `http://127.0.0.1:${debugPort}`;
 const pages = [
-  'experience.html',
-  'intensity.html',
+  'experince.html',
   'experience-crw-i.html',
   'experience-crwi-krayden.html',
   'experience-crwi-krayden-documentation.html',
@@ -146,6 +145,10 @@ async function validatePage(page, options = {}) {
       title: document.title,
       body: Boolean(document.body),
       navbar: Boolean(document.querySelector('#pb-navbar')),
+      navLabels: Array.from(document.querySelectorAll('#pb-navbar .navbar-nav .nav-link'), (link) => link.textContent.trim()),
+      navHrefs: Array.from(document.querySelectorAll('#pb-navbar .navbar-nav .nav-link'), (link) => link.getAttribute('href')),
+      croweCurrent: Boolean(document.querySelector('#pb-navbar a[href="experince.html"][aria-current="page"],#pb-navbar a[href="experince.html"].active')),
+      expeditionRoutes: Array.from(document.querySelectorAll('[data-course-action][href]'), (link) => link.getAttribute('href')),
       loadingExplorer: Boolean(document.querySelector('#experienceCodeTitle')) && document.querySelector('#experienceCodeTitle').textContent === 'Loading Explorer',
       codeTable: Boolean(document.querySelector('.code-table')),
       codeCharacters: document.querySelector('#experienceCodeBody') ? document.querySelector('#experienceCodeBody').textContent.trim().length : 0,
@@ -160,6 +163,16 @@ async function validatePage(page, options = {}) {
     const isCodePage = /-code\.html$/.test(page);
     const failures = [];
     if (!state || !state.body || !state.navbar) failures.push('missing rendered page structure');
+    if (state && JSON.stringify(state.navLabels) !== JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Track', 'Calendar'])) {
+      failures.push(`secondary navigation labels are incorrect: ${state.navLabels.join(', ')}`);
+    }
+    if (state && JSON.stringify(state.navHrefs.slice(1)) !== JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'trackmanu.html#overview', 'calendar.html'])) {
+      failures.push(`secondary navigation routes are incorrect: ${state.navHrefs.join(', ')}`);
+    }
+    if (state && !state.croweCurrent) failures.push('Crowe Horwath is not the active navigation item');
+    if (page === 'experince.html' && state && !['experience-capstone-i.html', 'experience-internship-program-ii.html', 'experience-crw-i.html'].every((href) => state.expeditionRoutes.includes(href))) {
+      failures.push(`expedition routes are incomplete: ${state.expeditionRoutes.join(', ')}`);
+    }
     if (isCodePage && (state.loadingExplorer || !state.codeTable || state.codeCharacters === 0 || !state.workbenchVisible || state.treeFiles === 0)) {
       failures.push('code explorer did not initialize');
     }

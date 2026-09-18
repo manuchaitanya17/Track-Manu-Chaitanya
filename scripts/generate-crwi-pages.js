@@ -237,6 +237,7 @@ const projects = [
     dataFile: 'js/experience-code-data-crwi-united-mining.js',
     lead: 'A consolidated NetSuite portfolio spanning inventory adjustments, approvals, purchase controls, transaction classification, revision tracking, VAT handling, and PDF output. Duplicate archive snapshots are collapsed into 11 distinct capability packages.',
     meta: ['11 Enhancements', '32 Runtime Modules', '5 PDF Templates', 'Deduplicated Source'],
+    trackMeta: ['11 Unique Packages', '32 Runtime Modules', '5 PDF Templates'],
     heroNodes: [
       ['Operations', 'Inventory + Purchasing', 'Adjustment workflows, WBS fields, costing, and budget controls'],
       ['Governance', 'Approvals + Revisions', 'Comments, lists, rejection detail, and PO revision tracking'],
@@ -336,6 +337,7 @@ const projects = [
       files: '116',
       scripts: '32',
       packages: '11',
+      packageLabel: '11 Enhancements',
       format: 'JS + XML',
       panelTitle: 'Canonical Packages Without Duplicate Workspace Copies',
       panelCopy: 'The tree is grouped by business capability instead of numbered archive folders. Exact duplicates are removed, and the selected inventory, approval, purchasing, PDF, VAT, mapping, and revision sources remain inspectable.',
@@ -367,11 +369,12 @@ function pageHead(title, description) {
   <link rel="stylesheet" href="fonts/icomoon/style.css">
   <link rel="stylesheet" href="css/bootstrap.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/experience-pages.css">
+  <link rel="stylesheet" href="css/experience-pages.css?v=20260918-5">
   <link rel="stylesheet" href="css/mobile-responsive.css">
   <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,700" rel="stylesheet">
   <link rel="stylesheet" href="css/home-page-system.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
 </head>`;
 }
 
@@ -401,8 +404,20 @@ function footer(extraScripts = []) {
     <div class="container">
       <div class="row mb-5">
         <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="index.html" class="text-primary">Manu Chaitanya</a>
+          <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+          <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
         </p>
+      </div>
+      <div class="row mb-5">
+        <div class="col-md-12 text-center">
+          <p>
+            <a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+            <a href="#" class="social-item"><span class="icon-twitter"></span></a>
+            <a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+            <a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+          </p>
+        </div>
       </div>
     </div>
   </footer>
@@ -415,7 +430,7 @@ function footer(extraScripts = []) {
   <script src="js/vendor/jquery.waypoints.min.js"></script>
   <script src="js/custom.js"></script>
 ${additionalScriptBlock}  <script src="js/experience-pages.js"></script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/home-page-system.js"></script>
   <script src="js/theme-toggle.js"></script>
 </body>
@@ -445,10 +460,10 @@ function projectCard(project) {
     <div class="experience-card-kicker">Billable Project</div>
     <h3>${project.name}</h3>
     <p class="experience-card-copy">${project.lead}</p>
-    <div class="experience-card-meta">${project.meta.slice(0, 3).map((item) => `<span class="experience-tag">${item}</span>`).join('')}</div>
+    <div class="experience-card-meta">${(project.trackMeta || project.meta).slice(0, 3).map((item) => `<span class="experience-tag">${item}</span>`).join('')}</div>
     <div class="experience-card-footer">
       <span>Documentation and source are organized beneath this project.</span>
-      <a href="${project.projectFile}" class="btn btn-outline-primary">Open Project</a>
+      <a href="${project.projectFile}" class="btn btn-outline-primary">View Project</a>
     </div>
   </article>`;
 }
@@ -456,17 +471,16 @@ function projectCard(project) {
 function renderTrack() {
   const title = 'CRW-I | Crowe Horwath';
   return `${pageHead(title, 'CRW-I billable delivery across Krayden, Spinel Europe, and United Mining Industries.')}
-<body class="experience-body" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
-  ${navigation('nav-experience-crw-i', 'experience.html', [
+<body class="experience-body experience-crwi-page" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
+  ${navigation('nav-experience-crw-i', 'experince.html', [
     ['#section-crwi-home', 'Overview'],
-    ['#section-crwi-projects', 'Billable Projects'],
-    ['#section-crwi-snapshot', 'Snapshot']
+    ['#section-crwi-projects', 'Billable Projects']
   ])}
   <section class="experience-hero" id="section-crwi-home">
     <div class="experience-shell">
       <div class="row align-items-center">
         <div class="col-xl-7 col-lg-7 mb-5 mb-lg-0">
-          <span class="experience-pill reveal">Crowe Horwath Journey Track</span>
+          <span class="experience-pill reveal">Ninth Semester - Crowe Horwath</span>
           <h1 class="experience-title reveal">CRW-I <strong>Billable Delivery</strong></h1>
           ${metaChips(['3 Billable Projects', 'SuiteCloud + SuiteScript', 'Document Engineering', 'Operational Controls'])}
           <p class="experience-lead reveal">CRW-I brings together three client portfolios: transaction-document engineering for Krayden and Spinel Europe, plus a broad operational-control implementation for United Mining Industries. Every project links to documentation generated from its supplied scripts and a read-only source explorer.</p>
@@ -475,7 +489,7 @@ function renderTrack() {
             ['Project 02', 'Spinel Europe', 'Sales, purchase, invoice, and packing-list PDFs'],
             ['Project 03', 'United Mining', 'Inventory, purchasing, approval, and finance controls']
           ])}
-          <div class="experience-actions reveal"><a href="#section-crwi-projects" class="btn btn-primary px-4 py-3">Open Billable Projects</a><a href="#section-crwi-snapshot" class="btn btn-secondary px-4 py-3">View Delivery Snapshot</a></div>
+          <div class="experience-actions reveal"><a href="#section-crwi-projects" class="btn btn-primary px-4 py-3">View Billable Projects</a></div>
         </div>
         <div class="col-xl-5 col-lg-5">
           <div class="experience-panel reveal">
@@ -499,34 +513,16 @@ function renderTrack() {
       <div class="track-grid">${projects.map(projectCard).join('\n')}</div>
     </div>
   </section>
-  <section class="experience-section pt-0" id="section-crwi-snapshot">
-    <div class="experience-shell">
-      <div class="experience-surface reveal">
-        <div class="surface-kicker">Delivery Snapshot</div>
-        <h3>Three Clients, One Traceable Project Hierarchy</h3>
-        <p class="surface-copy">Each client follows the same path: project context, source-derived documentation, and an inspectable code workspace.</p>
-        ${snapshots([
-          ['Document Engineering', 'Krayden and Spinel show how runtime data, transaction context, and Advanced PDF assets are packaged together.'],
-          ['Operational Controls', 'United Mining moves deeper into inventory, purchasing, approvals, classification, and accounting behavior.'],
-          ['Source Traceability', 'Documentation points back to real entry points, libraries, object XML, templates, and deployment files.'],
-          ['Duplicate Control', 'Repeated United Mining archive snapshots are collapsed into one canonical capability tree.'],
-          ['Independent Navigation', 'Every project has direct Documentation and Code Explorer children.'],
-          ['Preserved History', 'Earlier Internship Program pages remain separate and unchanged by this CRW-I hierarchy.']
-        ])}
-      </div>
-    </div>
-  </section>
   ${footer()}`;
 }
 
 function renderProject(project) {
   const logoClass = project.logo.endsWith('.svg') ? ' experience-card-logo--wide' : '';
   return `${pageHead(`${project.name} | CRW-I`, `${project.name} CRW-I project overview and deliverables.`)}
-<body class="experience-body" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
+<body class="experience-body experience-crwi-page" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
   ${navigation(`nav-${project.slug}`, 'experience-crw-i.html', [
     ['#section-project-overview', 'Overview'],
-    ['#section-project-deliverables', 'Deliverables'],
-    ['#section-project-snapshot', 'Project Snapshot']
+    ['#section-project-deliverables', 'Deliverables']
   ])}
   <section class="experience-hero" id="section-project-overview">
     <div class="experience-shell">
@@ -537,7 +533,7 @@ function renderProject(project) {
           ${metaChips(['CRW-I', ...project.meta.slice(0, 3)])}
           <p class="experience-lead reveal">${project.lead}</p>
           ${heroStrip(project.heroNodes)}
-          <div class="experience-actions reveal"><a href="${project.documentationFile}" class="btn btn-primary px-4 py-3">Open Documentation</a><a href="${project.codeFile}" class="btn btn-secondary px-4 py-3">Open Code Explorer</a></div>
+          <div class="experience-actions reveal"><a href="${project.documentationFile}" class="btn btn-primary px-4 py-3">View Documentation</a><a href="${project.codeFile}" class="btn btn-secondary px-4 py-3">Explore Code</a></div>
         </div>
         <div class="col-xl-5 col-lg-5">
           <div class="experience-panel reveal">
@@ -560,7 +556,7 @@ function renderProject(project) {
           <h3>Documentation</h3>
           <p class="experience-card-copy">${project.documentationSummary}</p>
           <div class="experience-card-meta"><span class="experience-tag">Source-Derived</span><span class="experience-tag">Architecture</span><span class="experience-tag">Workflow</span></div>
-          <div class="experience-card-footer"><span>Start here for the implementation narrative and source evidence.</span><a href="${project.documentationFile}" class="btn btn-outline-primary">Open Documentation</a></div>
+          <div class="experience-card-footer"><span>Start here for the implementation narrative and source evidence.</span><a href="${project.documentationFile}" class="btn btn-outline-primary">View Documentation</a></div>
         </article>
         <article class="experience-card reveal">
           <div class="experience-card-logo${logoClass}"><img src="${project.logo}" alt="${project.name}"></div>
@@ -568,18 +564,10 @@ function renderProject(project) {
           <h3>Code Explorer</h3>
           <p class="experience-card-copy">${project.codeSummary}</p>
           <div class="experience-card-meta"><span class="experience-tag">Read-Only</span><span class="experience-tag">Scripts + Objects</span><span class="experience-tag">SDF Source</span></div>
-          <div class="experience-card-footer"><span>Inspect the implementation file by file in its project hierarchy.</span><a href="${project.codeFile}" class="btn btn-outline-primary">Open Code</a></div>
+          <div class="experience-card-footer"><span>Inspect the implementation file by file in its project hierarchy.</span><a href="${project.codeFile}" class="btn btn-outline-primary">Explore Code</a></div>
         </article>
       </div>
     </div>
-  </section>
-  <section class="experience-section pt-0" id="section-project-snapshot">
-    <div class="experience-shell"><div class="experience-surface reveal">
-      <div class="surface-kicker">Implementation Surface</div>
-      <h3>What the ${project.shortName} Source Contains</h3>
-      <p class="surface-copy">The cards below summarize the implementation signals found in the supplied source package.</p>
-      ${snapshots(project.snapshots)}
-    </div></div>
   </section>
   ${footer()}`;
 }
@@ -587,7 +575,7 @@ function renderProject(project) {
 function renderDocumentation(project) {
   const documentation = project.documentation;
   return `${pageHead(`Documentation | ${project.name}`, `Source-derived documentation for the ${project.name} CRW-I project.`)}
-<body class="experience-body" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
+<body class="experience-body experience-crwi-page" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
   ${navigation(`nav-${project.slug}-documentation`, project.projectFile, [
     ['#section-documentation-home', 'Overview'],
     ['#section-documentation-content', 'Documentation']
@@ -600,7 +588,7 @@ function renderDocumentation(project) {
           <h1 class="experience-title reveal">${project.name} <strong>Implementation Documentation</strong></h1>
           ${metaChips(['CRW-I', 'Processed From Source', 'Runtime + Metadata', 'No Archive Instructions'])}
           <p class="experience-lead reveal">${documentation.lead}</p>
-          <div class="experience-actions reveal"><a href="${project.codeFile}" class="btn btn-primary px-4 py-3">Open Code Explorer</a><a href="${project.projectFile}" class="btn btn-secondary px-4 py-3">Open Project Page</a></div>
+          <div class="experience-actions reveal"><a href="${project.codeFile}" class="btn btn-primary px-4 py-3">Explore Code</a><a href="${project.projectFile}" class="btn btn-secondary px-4 py-3">Back to Project</a></div>
         </div>
         <div class="col-xl-5 col-lg-5">
           <div class="experience-panel reveal">
@@ -642,10 +630,9 @@ function renderDocumentation(project) {
 function renderExplorer(project) {
   const explorer = project.explorer;
   return `${pageHead(`Code Explorer | ${project.name}`, `Read-only code explorer for the ${project.name} CRW-I project.`)}
-<body class="experience-body" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
+<body class="experience-body experience-crwi-page" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
   ${navigation(`nav-${project.slug}-code`, project.projectFile, [
     ['#section-explorer-home', 'Overview'],
-    ['#section-explorer-summary', 'Summary'],
     ['#section-code-explorer', 'Explorer']
   ])}
   <section class="experience-hero" id="section-explorer-home">
@@ -654,9 +641,9 @@ function renderExplorer(project) {
         <div class="col-xl-7 col-lg-7 mb-5 mb-lg-0">
           <span class="experience-pill reveal">Read-Only Code Explorer</span>
           <h1 class="experience-title reveal">${project.name} <strong>Source Workspace</strong></h1>
-          ${metaChips(['CRW-I', `${explorer.files} Readable Files`, `${explorer.packages} Canonical Packages`, 'Copy Support'])}
+          ${metaChips(['CRW-I', `${explorer.files} Readable Files`, explorer.packageLabel || `${explorer.packages} Canonical Packages`, 'Copy Support'])}
           <p class="experience-lead reveal">${project.codeSummary}</p>
-          <div class="experience-actions reveal"><a href="${project.documentationFile}" class="btn btn-primary px-4 py-3">Open Documentation</a><a href="${project.projectFile}" class="btn btn-secondary px-4 py-3">Open Project Page</a></div>
+          <div class="experience-actions reveal"><a href="${project.documentationFile}" class="btn btn-primary px-4 py-3">View Documentation</a><a href="${project.projectFile}" class="btn btn-secondary px-4 py-3">Back to Project</a></div>
         </div>
         <div class="col-xl-5 col-lg-5">
           <div class="experience-panel reveal">
@@ -673,14 +660,6 @@ function renderExplorer(project) {
         </div>
       </div>
     </div>
-  </section>
-  <section class="experience-section pt-0" id="section-explorer-summary">
-    <div class="experience-shell"><div class="experience-surface reveal">
-      <div class="surface-kicker">Explorer Summary</div>
-      <h3>What to Inspect in the ${project.shortName} Workspace</h3>
-      <p class="surface-copy">Select any file in the hierarchy to read its supplied source. The explorer is intentionally read-only.</p>
-      ${snapshots(explorer.summary)}
-    </div></div>
   </section>
   <section class="experience-section" id="section-code-explorer">
     <div class="experience-shell">

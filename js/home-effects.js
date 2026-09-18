@@ -27,13 +27,9 @@
     "#section-bravo .section-heading",
     "#section-bravo .bravo-carousel-shell",
     "#section-bravo .bravo-controls",
-    "#section-services .section-heading",
     "#section-routine .section-heading",
     "#section-routine .routine-metric",
     "#section-routine .routine-stat-card",
-    "#section-ratings .rating-card",
-    "#section-ratings .ratings-submit-bar",
-    "#section-ratings-history .resume-item",
     "#section-blog .section-heading",
     "#section-blog .blog-entry",
     "#section-contact .section-heading",
@@ -120,207 +116,6 @@
         }
       });
     });
-  }
-
-  function initYearTimelinePullback() {
-    var section = document.getElementById("section-services");
-    var grid;
-    var cards;
-    var reducedMotion;
-    var observer;
-    var fallbackTrigger;
-    var lastScrollY;
-    var movingDown = true;
-    var approachedFromAbove;
-    var hasPlayed = false;
-    var cleanupTimer;
-    var totalDuration = 3600;
-
-    if (!section || section.dataset.yearPullbackReady === "1") return;
-
-    grid = section.querySelector(".year-phase-grid");
-    cards = Array.prototype.slice.call(section.querySelectorAll(".year-phase-card"));
-    reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!grid || !cards.length || reducedMotion) return;
-
-    section.dataset.yearPullbackReady = "1";
-    cards.forEach(function (card, index) {
-      card.style.setProperty("--year-card-index", index);
-    });
-
-    lastScrollY = window.scrollY || window.pageYOffset || 0;
-    approachedFromAbove = section.getBoundingClientRect().top > (window.innerHeight || 0) * 0.72;
-
-    function updateDirection() {
-      var currentScrollY = window.scrollY || window.pageYOffset || 0;
-      var sectionTop = section.getBoundingClientRect().top;
-
-      if (Math.abs(currentScrollY - lastScrollY) > 2) {
-        movingDown = currentScrollY > lastScrollY;
-      }
-
-      if (sectionTop > (window.innerHeight || 0) * 0.72) {
-        approachedFromAbove = true;
-      }
-
-      lastScrollY = currentScrollY;
-    }
-
-    function stopWatching() {
-      if (observer) observer.disconnect();
-      if (fallbackTrigger) window.removeEventListener("scroll", fallbackTrigger);
-      window.removeEventListener("scroll", updateDirection);
-    }
-
-    function playSequence() {
-      if (hasPlayed || !movingDown || !approachedFromAbove) return;
-
-      hasPlayed = true;
-      section.dataset.yearPullbackPlayed = "1";
-      stopWatching();
-      section.classList.add("is-year-pullback-playing");
-
-      cleanupTimer = window.setTimeout(function () {
-        section.classList.remove("is-year-pullback-playing");
-        section.classList.add("is-year-pullback-complete");
-        section.dataset.yearPullbackComplete = "1";
-        cards.forEach(function (card) {
-          card.style.removeProperty("--year-card-index");
-        });
-      }, totalDuration);
-    }
-
-    window.addEventListener("scroll", updateDirection, { passive: true });
-
-    if (!("IntersectionObserver" in window)) {
-      fallbackTrigger = function () {
-        var gridTop = grid.getBoundingClientRect().top;
-        var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-        if (gridTop >= viewportHeight * 0.16 && gridTop <= viewportHeight * 0.82) {
-          playSequence();
-        }
-      };
-      window.addEventListener("scroll", fallbackTrigger, { passive: true });
-      return;
-    }
-
-    observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) playSequence();
-      });
-    }, {
-      threshold: 0,
-      rootMargin: "-18% 0px -18% 0px"
-    });
-
-    observer.observe(grid);
-  }
-
-  function initRatingsDayTitle() {
-    var section = document.getElementById("section-ratings");
-    var title;
-    var word;
-    var reducedMotion;
-    var observer;
-    var fallbackTrigger;
-    var lastScrollY;
-    var movingDown = true;
-    var approachedFromAbove;
-    var hasPlayed = false;
-
-    if (!section || section.dataset.ratingsDayTitleReady === "1") return;
-
-    title = section.querySelector("[data-ratings-day-title]");
-    word = section.querySelector("[data-ratings-day-word]");
-    reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!title || !word || reducedMotion) return;
-
-    section.dataset.ratingsDayTitleReady = "1";
-    lastScrollY = window.scrollY || window.pageYOffset || 0;
-    approachedFromAbove = section.getBoundingClientRect().top > (window.innerHeight || 0) * 0.72;
-
-    function updateDirection() {
-      var currentScrollY = window.scrollY || window.pageYOffset || 0;
-      var sectionTop = section.getBoundingClientRect().top;
-
-      if (Math.abs(currentScrollY - lastScrollY) > 2) {
-        movingDown = currentScrollY > lastScrollY;
-      }
-
-      if (sectionTop > (window.innerHeight || 0) * 0.72) {
-        approachedFromAbove = true;
-      }
-
-      lastScrollY = currentScrollY;
-    }
-
-    function stopWatching() {
-      if (observer) observer.disconnect();
-      if (fallbackTrigger) window.removeEventListener("scroll", fallbackTrigger);
-      window.removeEventListener("scroll", updateDirection);
-    }
-
-    function finishSequence() {
-      word.textContent = "Day";
-      word.classList.remove("is-best", "is-leaving", "is-day");
-      title.classList.remove("is-playing");
-      section.dataset.ratingsDayTitleComplete = "1";
-    }
-
-    function playSequence() {
-      if (hasPlayed || !movingDown || !approachedFromAbove) return;
-
-      hasPlayed = true;
-      section.dataset.ratingsDayTitlePlayed = "1";
-      stopWatching();
-
-      word.textContent = "Best";
-      title.classList.add("is-playing");
-      word.classList.add("is-best");
-
-      window.setTimeout(function () {
-        word.classList.remove("is-best");
-        word.classList.add("is-leaving");
-      }, 1050);
-
-      window.setTimeout(function () {
-        word.textContent = "Day";
-        word.classList.remove("is-leaving");
-        void word.offsetWidth;
-        word.classList.add("is-day");
-      }, 1370);
-
-      window.setTimeout(finishSequence, 2150);
-    }
-
-    window.addEventListener("scroll", updateDirection, { passive: true });
-
-    if (!("IntersectionObserver" in window)) {
-      fallbackTrigger = function () {
-        var titleTop = title.getBoundingClientRect().top;
-        var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-        if (titleTop >= viewportHeight * 0.18 && titleTop <= viewportHeight * 0.78) {
-          playSequence();
-        }
-      };
-      window.addEventListener("scroll", fallbackTrigger, { passive: true });
-      return;
-    }
-
-    observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) playSequence();
-      });
-    }, {
-      threshold: 0,
-      rootMargin: "-22% 0px -22% 0px"
-    });
-
-    observer.observe(title);
   }
 
   function initCareerAffirmation() {
@@ -540,6 +335,7 @@
     var drag = null;
     var scrollTicking = false;
     var suppressClickUntil = 0;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     if (!viewport || !track || !cards.length) return;
 
@@ -616,7 +412,7 @@
       var safeIndex = clamp(index, 0, visibleCards.length - 1);
       viewport.scrollTo({
         left: getCardTarget(visibleCards[safeIndex]),
-        behavior: behavior || "smooth"
+        behavior: reducedMotion.matches ? "auto" : (behavior || "smooth")
       });
     }
 
@@ -759,10 +555,32 @@
     var scrollTicking = false;
     var suppressClickUntil = 0;
     var autoplayTimer = null;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var manuallyPaused = false;
+    var controls = section.querySelector('.bravo-controls');
+    var pauseButton = null;
 
     if (!viewport || !track || !cards.length) return;
 
     section.dataset.bravoCarouselReady = "1";
+
+    if (controls) {
+      pauseButton = document.createElement('button');
+      pauseButton.type = 'button';
+      pauseButton.className = 'bravo-motion-toggle';
+      controls.insertBefore(pauseButton, status || null);
+    }
+
+    function updateMotionButton() {
+      if (!pauseButton) return;
+      var systemPaused = reducedMotion.matches;
+      pauseButton.disabled = systemPaused;
+      pauseButton.dataset.paused = String(systemPaused || manuallyPaused);
+      pauseButton.textContent = systemPaused ? 'Motion off' : (manuallyPaused ? 'Resume' : 'Pause');
+      pauseButton.setAttribute('aria-label', systemPaused
+        ? 'Automatic carousel motion disabled by reduced motion preference'
+        : (manuallyPaused ? 'Resume automatic carousel' : 'Pause automatic carousel'));
+    }
 
     function clamp(value, min, max) {
       return Math.min(Math.max(value, min), max);
@@ -803,7 +621,11 @@
       });
 
       dots.forEach(function (dot, index) {
-        dot.classList.toggle("is-active", index === activeIndex);
+        var isActive = index === activeIndex;
+        dot.classList.toggle("is-active", isActive);
+        dot.setAttribute("aria-pressed", isActive ? "true" : "false");
+        if (isActive) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
       });
 
       if (status) {
@@ -818,7 +640,7 @@
       var safeIndex = clamp(index, 0, cards.length - 1);
       viewport.scrollTo({
         left: getCardTarget(cards[safeIndex]),
-        behavior: behavior || "smooth"
+        behavior: reducedMotion.matches ? "auto" : (behavior || "smooth")
       });
     }
 
@@ -837,17 +659,27 @@
       autoplayTimer = null;
     }
 
-    function startAutoplay() {
+    function startAutoplay(force) {
       stopAutoplay();
 
-      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (document.hidden || reducedMotion.matches || manuallyPaused) {
         return;
       }
+      if (!force && (section.matches(':hover') || section.matches(':focus-within'))) return;
 
       autoplayTimer = window.setInterval(function () {
         var activeIndex = getActiveIndex();
         scrollToIndex(activeIndex >= cards.length - 1 ? 0 : activeIndex + 1, "smooth");
       }, 5200);
+    }
+
+    if (pauseButton) {
+      pauseButton.addEventListener('click', function () {
+        manuallyPaused = !manuallyPaused;
+        updateMotionButton();
+        if (manuallyPaused) stopAutoplay();
+        else startAutoplay(true);
+      });
     }
 
     if (prevButton) {
@@ -934,7 +766,7 @@
     viewport.addEventListener("lostpointercapture", finishDrag);
 
     section.addEventListener("mouseenter", stopAutoplay);
-    section.addEventListener("mouseleave", startAutoplay);
+    section.addEventListener("mouseleave", function () { startAutoplay(); });
     section.addEventListener("focusin", stopAutoplay);
     section.addEventListener("focusout", function () {
       window.setTimeout(function () {
@@ -943,6 +775,19 @@
         }
       }, 0);
     });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stopAutoplay();
+      else startAutoplay();
+    });
+
+    if (typeof reducedMotion.addEventListener === 'function') {
+      reducedMotion.addEventListener('change', function () {
+        if (reducedMotion.matches) stopAutoplay();
+        else startAutoplay();
+        updateMotionButton();
+      });
+    }
 
     Array.prototype.forEach.call(viewport.querySelectorAll("a"), function (link) {
       link.addEventListener("click", function (event) {
@@ -962,6 +807,7 @@
     updateSidePadding();
     scrollToIndex(0, "auto");
     refreshCurrentCard();
+    updateMotionButton();
     startAutoplay();
   }
 
@@ -969,8 +815,6 @@
     renderHomeDayMessage();
     initPresenceMarquee();
     initCareerAffirmation();
-    initYearTimelinePullback();
-    initRatingsDayTitle();
     registerRevealElements();
     initPortfolioScrollReveal();
     initPortfolioCarousel();

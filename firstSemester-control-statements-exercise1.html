@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/mobile-responsive.css">
   <link rel="stylesheet" href="css/home-page-system.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
 </head>
 <body data-spy="scroll" data-target="#pb-navbar" data-offset="200" class="quiz-page">
   <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
@@ -73,15 +74,31 @@
     </div>
   </section>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="row mb-5">
-        <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
-        </p>
-      </div>
-    </div>
-  </footer>
+<footer class="site-footer">
+		<div class="container">
+
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
+
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+
+					</p>
+				</div>
+			</div>
+
+		</div>
+	</footer>
   <script src="js/vendor/jquery.min.js"></script>
   <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
   <script src="js/vendor/popper.min.js"></script>
@@ -98,7 +115,7 @@
       TopicPages.renderQuiz({ questions: [{"prompt": "Which group is NOT one of the three control-flow categories named in the theory?", "options": ["Selection statements", "Iterative statements", "Jump statements", "Allocation statements"], "answer": 3, "explanation": "The theory breaks control flow into selection, iteration, and jump statements.", "source": "Theory"}, {"prompt": "Which statement is best when exactly one of several fixed constant cases should run?", "options": ["if only", "switch", "continue", "return"], "answer": 1, "explanation": "`switch` is built for constant-case dispatch and improves readability in that pattern.", "source": "Theory"}, {"prompt": "What is true about the `default` block in `switch`?", "options": ["It is mandatory", "It runs before every case", "It is optional", "It can appear only at the top"], "answer": 2, "explanation": "The PDF explicitly notes that `default` is optional.", "source": "Theory"}, {"prompt": "Which loop is entry-controlled?", "options": ["while", "do-while", "Neither", "Both are exit-controlled"], "answer": 0, "explanation": "`while` checks the condition before executing the loop body.", "source": "Theory"}, {"prompt": "Which loop is guaranteed to execute its body at least once?", "options": ["for", "while", "do-while", "switch"], "answer": 2, "explanation": "`do-while` checks the condition after one body execution.", "source": "Theory"}, {"prompt": "What does `break` do inside nested loops?", "options": ["Exits all loops", "Exits only the innermost current loop", "Skips one iteration", "Returns from the method"], "answer": 1, "explanation": "`break` affects only the nearest enclosing loop or switch unless extra logic is used.", "source": "Theory"}, {"prompt": "What does `continue` do?", "options": ["Exits the method immediately", "Skips the rest of the current iteration", "Deletes the loop variable", "Starts the program again"], "answer": 1, "explanation": "`continue` skips the remaining statements in the current iteration and moves to the next cycle.", "source": "Theory"}, {"prompt": "When is a `for` loop usually preferred according to the notes?", "options": ["When no condition exists", "When the number of iterations is known", "Only for arrays", "Only for booleans"], "answer": 1, "explanation": "`for` is recommended when the iteration count is known or tightly controlled.", "source": "Theory"}] });
     })();
   </script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/home-page-system.js"></script>
   <script src="js/theme-toggle.js"></script>
 </body>

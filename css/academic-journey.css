@@ -1,0 +1,2240 @@
+/*
+ * Academic Journey — cinematic, dependency-free 2.5D route.
+ * This file is page-scoped and intentionally loads after the shared Tahoe layer.
+ */
+
+/* A blurred cross-document transition reads as a loading state on this long page. */
+@view-transition {
+  navigation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+body.academic-journey-page {
+  --journey-blue: var(--tahoe-blue-strong);
+  --journey-blue-bright: var(--tahoe-cyan);
+  --journey-violet: var(--tahoe-violet);
+  --journey-warm: var(--tahoe-red);
+  --journey-ink: var(--tahoe-text);
+  --journey-muted: var(--tahoe-text-muted);
+  --journey-soft: var(--tahoe-text-soft);
+  --journey-panel: color-mix(in srgb, var(--tahoe-canvas-raised) 74%, transparent);
+  --journey-panel-solid: color-mix(in srgb, var(--tahoe-canvas-raised) 94%, var(--tahoe-blue-soft));
+  --journey-line: color-mix(in srgb, var(--tahoe-blue) 30%, var(--tahoe-hairline));
+  --journey-road: color-mix(in srgb, var(--tahoe-canvas-raised) 82%, var(--tahoe-blue) 18%);
+  --journey-road-inner: color-mix(in srgb, var(--tahoe-canvas-deep) 72%, var(--tahoe-blue) 28%);
+  --journey-shadow: 0 34px 90px color-mix(in srgb, var(--tahoe-shadow-color, #000) 52%, transparent);
+  --academic-completed: var(--journey-blue-bright);
+  --academic-core: var(--journey-blue);
+  --academic-milestone: var(--journey-violet);
+  --academic-launch: var(--journey-blue-bright);
+  min-width: 0;
+  overflow-x: clip;
+  color: var(--journey-ink);
+  background:
+    radial-gradient(circle at 8% 14%, color-mix(in srgb, var(--journey-blue) 12%, transparent), transparent 28rem),
+    radial-gradient(circle at 88% 42%, color-mix(in srgb, var(--journey-violet) 8%, transparent), transparent 34rem),
+    var(--tahoe-canvas) !important;
+}
+
+body.academic-journey-page .academic-wide-shell {
+  width: min(92vw, 1680px) !important;
+}
+
+body.academic-journey-page .academic-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(9rem, 12vh, 12rem) 0 clamp(5rem, 8vh, 8rem) !important;
+  overflow: clip;
+  color: var(--journey-ink) !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--tahoe-canvas) 18%, transparent), var(--tahoe-canvas) 98%),
+    radial-gradient(ellipse at 76% 28%, color-mix(in srgb, var(--journey-blue) 19%, transparent), transparent 38%),
+    radial-gradient(ellipse at 12% 24%, color-mix(in srgb, var(--journey-violet) 10%, transparent), transparent 34%),
+    var(--tahoe-canvas-deep) !important;
+}
+
+body.academic-journey-page .academic-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.38;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--tahoe-blue) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tahoe-blue) 10%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, #000, transparent 76%);
+}
+
+body.academic-journey-page .academic-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -12%;
+  bottom: -35%;
+  width: 72%;
+  aspect-ratio: 1.8;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 18%, transparent);
+  box-shadow:
+    0 0 0 5vw color-mix(in srgb, var(--journey-blue) 3%, transparent),
+    0 0 0 10vw color-mix(in srgb, var(--journey-violet) 2%, transparent);
+  transform: perspective(700px) rotateX(68deg);
+}
+
+.academic-hero-orb {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(1px);
+}
+
+.academic-hero-orb--one {
+  top: 17%;
+  left: -5rem;
+  width: 18rem;
+  height: 18rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--journey-blue) 14%, transparent), transparent 70%);
+}
+
+.academic-hero-orb--two {
+  right: 8%;
+  bottom: 4%;
+  width: 24rem;
+  height: 24rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--journey-violet) 11%, transparent), transparent 68%);
+}
+
+body.academic-journey-page .academic-brand-mark--times {
+  top: clamp(7.2rem, 10vh, 9rem) !important;
+  right: 1.25rem !important;
+  width: 58px !important;
+  height: 58px !important;
+  padding: 8px !important;
+  border: 1px solid var(--tahoe-hairline) !important;
+  border-radius: 17px !important;
+  opacity: 0.78;
+  background: var(--journey-panel) !important;
+  box-shadow: inset 0 1px 0 var(--tahoe-specular), var(--tahoe-shadow-small) !important;
+}
+
+body.academic-journey-page .academic-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 38px;
+  padding: 0.58rem 0.88rem !important;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 25%, var(--tahoe-hairline)) !important;
+  border-radius: 999px !important;
+  color: var(--journey-blue-bright) !important;
+  background: color-mix(in srgb, var(--tahoe-blue-soft) 56%, transparent) !important;
+  font-size: 0.69rem !important;
+  font-weight: 760 !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 48%, transparent);
+}
+
+body.academic-journey-page .academic-pill > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--journey-blue-bright);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--journey-blue-bright) 12%, transparent), 0 0 18px var(--journey-blue-bright);
+}
+
+body.academic-journey-page .academic-hero h1 {
+  max-width: 920px;
+  margin: 1.5rem 0 1.65rem !important;
+  color: var(--journey-ink) !important;
+  font-size: clamp(4rem, 7vw, 8.7rem) !important;
+  font-weight: 240 !important;
+  line-height: 0.82 !important;
+  letter-spacing: -0.065em !important;
+}
+
+body.academic-journey-page .academic-hero h1 > span {
+  display: block;
+  color: var(--journey-ink);
+  font-size: 0.48em;
+  font-weight: 250;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+
+body.academic-journey-page .academic-hero h1 strong {
+  display: block;
+  color: transparent !important;
+  font-weight: 760 !important;
+  line-height: 0.92;
+  letter-spacing: -0.075em;
+  background: linear-gradient(100deg, #f7fbff 2%, color-mix(in srgb, var(--journey-blue-bright) 62%, white) 48%, color-mix(in srgb, var(--journey-violet) 68%, white) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+body.academic-journey-page .academic-meta {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 0.6rem !important;
+  margin: 0 0 1.5rem !important;
+}
+
+body.academic-journey-page .academic-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.56rem 0.82rem !important;
+  border: 1px solid var(--tahoe-hairline) !important;
+  border-radius: 999px !important;
+  color: var(--journey-muted) !important;
+  background: color-mix(in srgb, var(--journey-panel) 82%, transparent) !important;
+  font-size: clamp(0.72rem, 0.86vw, 0.84rem) !important;
+  font-weight: 620 !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 36%, transparent);
+}
+
+body.academic-journey-page .academic-hero .lead {
+  max-width: 700px !important;
+  margin: 0 0 1.8rem !important;
+  color: var(--journey-muted) !important;
+  font-size: clamp(1rem, 1.35vw, 1.3rem) !important;
+  line-height: 1.68 !important;
+}
+
+body.academic-journey-page .academic-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  gap: 1rem !important;
+}
+
+body.academic-journey-page .academic-actions .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.85rem;
+  min-width: 206px;
+  min-height: 54px;
+  padding: 0.65rem 0.82rem 0.65rem 1.35rem !important;
+  border: 1px solid color-mix(in srgb, white 26%, transparent) !important;
+  border-radius: 999px !important;
+  color: white !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--journey-blue) 86%, white 14%), var(--journey-blue)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.44),
+    inset 0 -1px 0 rgba(0,0,0,0.12),
+    0 12px 30px color-mix(in srgb, var(--journey-blue) 28%, transparent) !important;
+  font-size: 0.9rem !important;
+  font-weight: 720 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  letter-spacing: -0.01em !important;
+  text-transform: none !important;
+  transition: transform 360ms var(--tahoe-spring), box-shadow 360ms var(--tahoe-ease), filter 200ms ease !important;
+}
+
+body.academic-journey-page .academic-actions .btn:hover {
+  transform: translateY(-3px) scale(1.015);
+  filter: brightness(1.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 18px 42px color-mix(in srgb, var(--journey-blue) 36%, transparent) !important;
+}
+
+.academic-action-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.26);
+}
+
+/* Campus entrance scene */
+.academic-journey-page .journey-campus-panel {
+  --scene-x: 0;
+  --scene-y: 0;
+  position: relative;
+  min-height: 620px;
+  padding: 0.85rem !important;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 24%, var(--tahoe-hairline)) !important;
+  border-radius: 38px !important;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--journey-panel-solid) 96%, var(--journey-blue) 4%), var(--journey-panel-solid)) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 58%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--journey-blue) 6%, transparent),
+    var(--journey-shadow) !important;
+}
+
+.academic-journey-page .journey-campus-panel::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(112deg, rgba(255,255,255,0.13), transparent 22%, transparent 72%, color-mix(in srgb, var(--journey-blue) 8%, transparent)) !important;
+}
+
+.journey-campus-toolbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0.15rem 0.8rem;
+}
+
+.academic-journey-page .journey-campus-toolbar .panel-kicker {
+  display: inline-flex !important;
+  align-items: center;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 0.48rem 0.76rem !important;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 28%, var(--tahoe-hairline)) !important;
+  border-radius: 999px !important;
+  color: var(--journey-blue-bright) !important;
+  background: color-mix(in srgb, var(--tahoe-blue-soft) 58%, var(--journey-panel)) !important;
+  font-size: 0.63rem !important;
+  font-weight: 780 !important;
+  letter-spacing: 0.14em !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 44%, transparent);
+}
+
+.journey-campus-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  color: var(--journey-soft);
+  font-size: 0.63rem;
+  font-weight: 680;
+}
+
+.journey-campus-status > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--journey-blue-bright);
+  box-shadow: 0 0 12px var(--journey-blue-bright);
+}
+
+.journey-campus-scene {
+  position: relative;
+  z-index: 1;
+  height: 320px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 17%, var(--tahoe-hairline)) !important;
+  border-radius: 28px !important;
+  background:
+    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--journey-blue) 24%, transparent), transparent 38%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tahoe-canvas-deep) 78%, #16365d 22%), color-mix(in srgb, var(--tahoe-canvas) 92%, var(--journey-blue) 8%));
+  perspective: 760px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 18%, transparent), inset 0 -80px 120px color-mix(in srgb, black 28%, transparent);
+}
+
+.journey-campus-sky {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--scene-x) * -4px), calc(var(--scene-y) * -3px), -30px) scale(1.08);
+  transition: transform 500ms var(--tahoe-ease);
+}
+
+.campus-star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, white 80%, var(--journey-blue-bright));
+  box-shadow: 0 0 13px currentColor;
+}
+
+.campus-star--one { top: 18%; left: 15%; }
+.campus-star--two { top: 11%; right: 20%; width: 3px; height: 3px; }
+.campus-star--three { top: 34%; right: 10%; width: 2px; height: 2px; }
+
+.campus-horizon {
+  position: absolute;
+  bottom: 30%;
+  width: 48%;
+  height: 26%;
+  opacity: 0.38;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--tahoe-text) 9%, transparent) 0 18px, transparent 18px 28px);
+}
+
+.campus-horizon--left { left: -7%; clip-path: polygon(0 45%, 14% 45%, 14% 20%, 28% 20%, 28% 62%, 46% 62%, 46% 0, 67% 0, 67% 50%, 100% 50%, 100% 100%, 0 100%); }
+.campus-horizon--right { right: -7%; clip-path: polygon(0 55%, 18% 55%, 18% 0, 40% 0, 40% 44%, 63% 44%, 63% 22%, 80% 22%, 80% 64%, 100% 64%, 100% 100%, 0 100%); }
+
+.campus-building {
+  position: absolute;
+  z-index: 3;
+  top: 25%;
+  left: 50%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 74%;
+  height: 40%;
+  transform: translate3d(calc(-50% + var(--scene-x) * 4px), calc(var(--scene-y) * 2px), 25px);
+  transition: transform 500ms var(--tahoe-ease);
+}
+
+.campus-building-wing {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  width: 34%;
+  height: 55%;
+  border: 1px solid color-mix(in srgb, var(--journey-blue-bright) 30%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tahoe-canvas-raised) 88%, var(--journey-blue) 12%), color-mix(in srgb, var(--tahoe-canvas-deep) 86%, var(--journey-blue) 14%));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 18%, transparent);
+}
+
+.campus-building-wing--left { border-radius: 10px 0 0 3px; transform: perspective(300px) rotateY(7deg); transform-origin: right; }
+.campus-building-wing--right { border-radius: 0 10px 3px 0; transform: perspective(300px) rotateY(-7deg); transform-origin: left; }
+
+.campus-building-wing i {
+  display: block;
+  width: 14%;
+  height: 48%;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--journey-blue-bright) 18%, var(--tahoe-canvas-deep));
+  box-shadow: inset 0 0 8px color-mix(in srgb, var(--journey-blue-bright) 18%, transparent);
+}
+
+.campus-building-gate {
+  position: relative;
+  width: 32%;
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--journey-blue-bright) 38%, transparent);
+  border-bottom: 0;
+  border-radius: 68px 68px 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tahoe-canvas-raised) 88%, var(--journey-blue) 12%), color-mix(in srgb, var(--tahoe-canvas-deep) 78%, var(--journey-blue) 22%));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 20%, transparent), 0 0 28px color-mix(in srgb, var(--journey-blue) 16%, transparent);
+}
+
+.campus-building-label {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  width: 100%;
+  transform: translateX(-50%);
+  color: color-mix(in srgb, white 72%, var(--journey-blue-bright));
+  font-size: clamp(0.35rem, 0.58vw, 0.54rem);
+  font-weight: 760;
+  letter-spacing: 0.12em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.campus-gate-opening {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 43%;
+  height: 48%;
+  transform: translateX(-50%);
+  border-radius: 30px 30px 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--journey-blue) 18%, #02040a), #02040a);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--journey-blue) 14%, transparent), 0 0 18px color-mix(in srgb, var(--journey-blue-bright) 12%, transparent);
+}
+
+.campus-road {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: -7%;
+  width: 72%;
+  height: 64%;
+  transform: translate3d(calc(-50% + var(--scene-x) * 7px), calc(var(--scene-y) * 4px), 6px) perspective(380px) rotateX(58deg);
+  transform-origin: bottom center;
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(90deg, transparent 49.4%, color-mix(in srgb, var(--journey-blue-bright) 72%, white) 49.4% 50.6%, transparent 50.6%),
+    linear-gradient(180deg, color-mix(in srgb, var(--journey-blue) 18%, var(--tahoe-canvas-deep)), var(--tahoe-canvas-deep));
+  box-shadow: 0 0 50px color-mix(in srgb, var(--journey-blue) 18%, transparent);
+  transition: transform 500ms var(--tahoe-ease);
+}
+
+.campus-road::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 15%, color-mix(in srgb, var(--journey-blue-bright) 13%, transparent) 42%, transparent 66%);
+  animation: campusRoadSheen 7s ease-in-out infinite;
+}
+
+.campus-student {
+  position: absolute;
+  z-index: 5;
+  left: calc(50% + var(--scene-x) * 10px);
+  bottom: 10%;
+  width: 34px;
+  height: 76px;
+  transform: translate3d(-50%, calc(var(--scene-y) * 5px), 48px);
+  transition: transform 500ms var(--tahoe-ease);
+  animation: studentArrival 1.05s 350ms both var(--tahoe-ease);
+}
+
+.campus-student-head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e6b08b, #9b644b);
+}
+
+.campus-student-body {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 27px;
+  height: 53px;
+  transform: translateX(-50%);
+  border-radius: 11px 11px 7px 7px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--journey-blue) 82%, white), color-mix(in srgb, var(--journey-violet) 62%, #15213a));
+  box-shadow: inset 4px 0 9px rgba(255,255,255,0.12);
+}
+
+.campus-student-bag {
+  position: absolute;
+  z-index: -1;
+  top: 24px;
+  right: -4px;
+  width: 18px;
+  height: 30px;
+  border-radius: 7px;
+  background: #111827;
+  box-shadow: inset 1px 0 0 rgba(255,255,255,0.16);
+}
+
+.campus-light {
+  position: absolute;
+  z-index: 4;
+  bottom: 24%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--journey-blue-bright);
+  box-shadow: 0 0 8px 2px var(--journey-blue-bright), 0 0 30px 8px color-mix(in srgb, var(--journey-blue-bright) 46%, transparent);
+}
+
+.campus-light--left { left: 26%; }
+.campus-light--right { right: 26%; }
+
+.campus-scene-caption {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.68rem 0.45rem 0.25rem;
+  color: var(--journey-soft);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.campus-scene-caption strong {
+  color: var(--journey-muted);
+  font-size: 0.6rem;
+}
+
+@keyframes campusRoadSheen {
+  0%, 72%, 100% { transform: translateX(-80%); opacity: 0; }
+  82% { opacity: 1; }
+  94% { transform: translateX(80%); opacity: 0; }
+}
+
+@keyframes studentArrival {
+  from { opacity: 0; transform: translate3d(-50%, 24px, 48px) scale(0.94); }
+  to { opacity: 1; transform: translate3d(-50%, calc(var(--scene-y) * 5px), 48px) scale(1); }
+}
+
+/* Semester preview and hero telemetry */
+.academic-journey-page .hero-strip {
+  position: relative;
+  z-index: 4;
+  display: grid !important;
+  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  gap: 0.28rem !important;
+  margin: 0.45rem 0 0.65rem !important;
+  padding: 0.48rem !important;
+  border: 1px solid var(--tahoe-hairline-soft) !important;
+  border-radius: 17px !important;
+  background: color-mix(in srgb, var(--tahoe-canvas-deep) 44%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 30%, transparent);
+}
+
+.academic-journey-page .hero-strip::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--journey-blue), var(--journey-blue-bright), var(--journey-violet), var(--journey-warm));
+  opacity: 0.52;
+}
+
+.academic-journey-page .hero-strip-node {
+  position: relative;
+  z-index: 1;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  color: var(--journey-soft) !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  transition: transform 280ms var(--tahoe-spring), background 200ms ease !important;
+}
+
+.academic-journey-page .hero-strip-node:hover,
+.academic-journey-page .hero-strip-node:focus-visible {
+  transform: translateY(-3px);
+  color: var(--journey-ink) !important;
+  background: color-mix(in srgb, var(--journey-blue) 10%, transparent) !important;
+}
+
+.academic-journey-page .hero-strip-label {
+  color: inherit !important;
+  font-size: 0.52rem !important;
+  font-weight: 760 !important;
+  letter-spacing: 0.05em !important;
+}
+
+.academic-journey-page .hero-strip-dot {
+  width: 7px !important;
+  height: 7px !important;
+  margin: 0.2rem 0 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--journey-blue-bright) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--journey-blue-bright) 12%, transparent) !important;
+}
+
+.academic-journey-page .hero-strip-dot.completed,
+body.academic-journey-page #heroStrip .hero-strip-dot.completed { background: var(--tahoe-green) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tahoe-green) 15%, transparent) !important; }
+.academic-journey-page .hero-strip-dot.milestone { background: var(--journey-violet) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--journey-violet) 14%, transparent) !important; }
+.academic-journey-page .hero-strip-dot.launch { background: var(--journey-blue) !important; }
+.academic-journey-page .hero-strip-dot.incomplete,
+body.academic-journey-page #heroStrip .hero-strip-dot.incomplete { background: var(--journey-warm) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--journey-warm) 15%, transparent) !important; }
+.academic-journey-page .hero-strip-title { display: none !important; }
+
+.academic-journey-page .journey-stats {
+  position: relative;
+  z-index: 3;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0.42rem !important;
+  margin: 0 !important;
+}
+
+.academic-journey-page .journey-stat {
+  min-width: 0;
+  min-height: 82px !important;
+  padding: 0.7rem !important;
+  border: 1px solid var(--tahoe-hairline-soft) !important;
+  border-radius: 16px !important;
+  background: color-mix(in srgb, var(--journey-panel-solid) 68%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 30%, transparent) !important;
+}
+
+.academic-journey-page .journey-stat-label {
+  color: var(--journey-soft) !important;
+  font-size: 0.5rem !important;
+  letter-spacing: 0.09em !important;
+}
+
+.academic-journey-page .journey-stat-value {
+  margin: 0.2rem 0 0 !important;
+  color: var(--journey-ink) !important;
+  font-size: clamp(1.15rem, 1.7vw, 1.55rem) !important;
+  line-height: 1 !important;
+}
+
+.academic-journey-page .journey-stat-sub { display: none !important; }
+
+/* Journey introduction and route HUD */
+body.academic-journey-page #section-timeline.academic-section {
+  position: relative;
+  z-index: 1;
+  margin: 0 !important;
+  padding: clamp(5rem, 8vw, 9rem) 0 clamp(6rem, 10vw, 11rem) !important;
+  overflow: visible !important;
+  color: var(--journey-ink) !important;
+  background:
+    radial-gradient(ellipse at 50% 4%, color-mix(in srgb, var(--journey-blue) 12%, transparent), transparent 30rem),
+    linear-gradient(180deg, var(--tahoe-canvas), color-mix(in srgb, var(--tahoe-canvas-deep) 94%, var(--journey-blue) 6%)) !important;
+}
+
+.academic-journey {
+  position: relative;
+  overflow: visible;
+}
+
+.journey-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.75fr);
+  gap: clamp(2rem, 6vw, 7rem);
+  align-items: end;
+  max-width: 1420px;
+  margin: 0 auto clamp(2rem, 5vw, 4.8rem);
+}
+
+.journey-intro-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  margin-bottom: 1rem;
+  color: var(--journey-blue-bright);
+  font-size: 0.7rem;
+  font-weight: 780;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.journey-intro-kicker > span {
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--journey-blue), var(--journey-blue-bright));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--journey-blue-bright) 50%, transparent);
+}
+
+.journey-intro-title {
+  margin: 0 !important;
+  color: var(--journey-ink) !important;
+  font-size: clamp(3rem, 5.9vw, 7rem) !important;
+  font-weight: 220 !important;
+  line-height: 0.9 !important;
+  letter-spacing: -0.065em !important;
+}
+
+.journey-intro-title strong {
+  color: transparent;
+  font-weight: 720;
+  background: linear-gradient(95deg, var(--journey-blue-bright), var(--journey-blue), var(--journey-violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.journey-intro-copy {
+  max-width: 710px;
+  margin: 1.6rem 0 0 !important;
+  color: var(--journey-muted) !important;
+  font-size: clamp(0.95rem, 1.2vw, 1.18rem) !important;
+  line-height: 1.7 !important;
+}
+
+.journey-intro-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.58rem;
+}
+
+.journey-intro-stats > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 112px;
+  padding: 1rem;
+  border: 1px solid var(--tahoe-hairline);
+  border-radius: 21px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--journey-panel) 90%, var(--journey-blue) 4%), color-mix(in srgb, var(--journey-panel) 70%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 42%, transparent), var(--tahoe-shadow-small);
+}
+
+.journey-intro-stats strong {
+  color: var(--journey-ink);
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.journey-intro-stats small {
+  color: var(--journey-soft);
+  font-size: 0.63rem;
+  font-weight: 720;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body.academic-journey-page #section-timeline .journey-route-nav {
+  position: sticky !important;
+  z-index: 40 !important;
+  top: 86px !important;
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  max-width: 1220px;
+  min-height: 68px;
+  margin: 0 auto 3rem !important;
+  padding: 0.55rem 0.68rem !important;
+  overflow: visible !important;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 19%, var(--tahoe-hairline)) !important;
+  border-radius: 22px !important;
+  background: color-mix(in srgb, var(--tahoe-canvas-raised) 96%, var(--journey-blue) 4%) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 52%, transparent), 0 18px 42px color-mix(in srgb, var(--tahoe-shadow-color, #000) 28%, transparent) !important;
+}
+
+body.academic-journey-page #section-timeline .semester-jumpbar-label {
+  padding: 0 0.5rem !important;
+  color: var(--journey-soft) !important;
+  font-size: 0.61rem !important;
+  font-weight: 760 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+}
+
+body.academic-journey-page #section-timeline .semester-jumpbar-links {
+  display: grid !important;
+  grid-template-columns: repeat(8, minmax(38px, 1fr)) !important;
+  gap: 0.28rem !important;
+  min-width: 0;
+}
+
+body.academic-journey-page #section-timeline .semester-jumpbar-links a {
+  position: relative;
+  display: grid !important;
+  place-items: center !important;
+  min-width: 38px !important;
+  min-height: 44px !important;
+  padding: 0.4rem !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  color: var(--journey-soft) !important;
+  background: transparent !important;
+  font-size: 0.7rem !important;
+  font-weight: 720 !important;
+  text-decoration: none !important;
+  transition: transform 280ms var(--tahoe-spring), color 200ms ease, background 200ms ease, border-color 200ms ease !important;
+}
+
+body.academic-journey-page #section-timeline .semester-jumpbar-links a::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateX(-50%) scale(0);
+  transition: transform 240ms var(--tahoe-spring);
+}
+
+body.academic-journey-page #section-timeline .semester-jumpbar-links a:hover,
+body.academic-journey-page #section-timeline .semester-jumpbar-links a:focus-visible {
+  transform: translateY(-2px);
+  color: var(--journey-ink) !important;
+  background: color-mix(in srgb, var(--journey-blue) 10%, transparent) !important;
+}
+
+body.academic-journey-page #section-timeline .semester-jumpbar-links a[aria-current="step"] {
+  color: white !important;
+  border-color: color-mix(in srgb, white 20%, transparent) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--journey-blue) 88%, white 12%), var(--journey-blue)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 7px 18px color-mix(in srgb, var(--journey-blue) 25%, transparent) !important;
+}
+
+body.academic-journey-page #section-timeline .semester-jumpbar-links a[aria-current="step"]::after { transform: translateX(-50%) scale(1); }
+
+body.academic-journey-page #section-timeline .timeline-legend {
+  display: flex !important;
+  gap: 0.35rem !important;
+  margin: 0 !important;
+}
+
+body.academic-journey-page #section-timeline .timeline-legend-item {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.42rem !important;
+  min-height: 36px !important;
+  padding: 0.38rem 0.62rem !important;
+  border: 1px solid var(--tahoe-hairline-soft) !important;
+  border-radius: 999px !important;
+  color: var(--journey-soft) !important;
+  background: color-mix(in srgb, var(--tahoe-glass-soft) 65%, transparent) !important;
+  font-size: 0.58rem !important;
+  font-weight: 650 !important;
+  white-space: nowrap;
+}
+
+body.academic-journey-page #section-timeline .timeline-legend-dot {
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 50%;
+}
+
+body.academic-journey-page #section-timeline .timeline-legend-dot.completed { background: var(--journey-blue-bright) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--journey-blue-bright) 12%, transparent); }
+body.academic-journey-page #section-timeline .timeline-legend-dot.incomplete { background: var(--journey-warm) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--journey-warm) 12%, transparent); }
+
+.journey-progress-a11y {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The road */
+.journey-map {
+  --journey-progress: 0;
+  position: relative;
+  isolation: isolate;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 2rem 0 0;
+  overflow: visible;
+}
+
+.journey-origin {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(90%, 520px);
+  margin: 0 auto 1rem;
+  padding: 1rem;
+  color: var(--journey-soft);
+  text-align: center;
+}
+
+.journey-origin-pulse {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 0.85rem;
+  border: 7px solid color-mix(in srgb, var(--journey-blue) 22%, var(--tahoe-canvas-raised));
+  border-radius: 50%;
+  background: var(--journey-blue-bright);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--journey-blue) 8%, transparent), 0 0 28px color-mix(in srgb, var(--journey-blue-bright) 38%, transparent);
+}
+
+.journey-origin-eyebrow {
+  color: var(--journey-blue-bright);
+  font-size: 0.62rem;
+  font-weight: 760;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.journey-origin strong {
+  margin: 0.24rem 0;
+  color: var(--journey-ink);
+  font-size: clamp(1.45rem, 2.5vw, 2.35rem);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+}
+
+.journey-origin > span:last-child {
+  font-size: 0.76rem;
+}
+
+.journey-road-scene {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.journey-road {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+
+.journey-road path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.journey-road-shadow {
+  stroke: color-mix(in srgb, var(--tahoe-shadow-color, #000) 50%, transparent);
+  stroke-width: 86px;
+  transform: translateY(20px);
+  opacity: 0.54;
+}
+
+.journey-road-base {
+  stroke: var(--journey-road);
+  stroke-width: 70px;
+}
+
+.journey-road-edge {
+  stroke: var(--journey-road-inner);
+  stroke-width: 54px;
+}
+
+.journey-road-progress {
+  stroke: var(--journey-blue-bright);
+  stroke-width: 7px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.journey-road-dashes {
+  stroke: color-mix(in srgb, var(--tahoe-text) 32%, transparent);
+  stroke-width: 2px;
+  stroke-dasharray: 3 15;
+  opacity: 0.7;
+}
+
+.journey-traveler {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 52px;
+}
+
+.journey-traveler-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 36px;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--journey-blue-bright) 32%, transparent);
+  opacity: 0.42;
+}
+
+.journey-traveler-head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e9b78f, #9c674f);
+}
+
+.journey-traveler-body {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 21px;
+  height: 37px;
+  transform: translateX(-50%);
+  border-radius: 8px 8px 5px 5px;
+  background: linear-gradient(135deg, var(--journey-blue-bright), var(--journey-violet));
+  box-shadow: inset 3px 0 6px rgba(255,255,255,0.18);
+}
+
+.journey-traveler-bag {
+  position: absolute;
+  z-index: -1;
+  top: 17px;
+  right: -2px;
+  width: 13px;
+  height: 23px;
+  border-radius: 5px;
+  background: #111827;
+}
+
+.journey-track {
+  position: relative;
+  z-index: 4;
+  display: block !important;
+  width: 100%;
+  margin: 0 !important;
+  padding: 1rem 0 3rem !important;
+  list-style: none !important;
+  transform: none !important;
+}
+
+body.academic-journey-page #section-timeline #timelineTrack.journey-track {
+  display: block !important;
+  grid-template-columns: none !important;
+  gap: 0 !important;
+}
+
+.journey-stop {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) minmax(0, 1fr) !important;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(570px, 66svh, 720px);
+  margin: 0 !important;
+  padding: clamp(2.5rem, 5vw, 5rem) 0 !important;
+  scroll-margin-top: 180px;
+  list-style: none !important;
+}
+
+body.academic-journey-page #section-timeline .journey-stop.timeline-semester-unit {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) minmax(0, 1fr) !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: clamp(570px, 66svh, 720px) !important;
+  margin: 0 !important;
+  padding: clamp(2.5rem, 5vw, 5rem) 0 !important;
+  border-radius: 0 !important;
+}
+
+.journey-stop::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 15%;
+  width: 42%;
+  height: 64%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--journey-blue) 10%, transparent), transparent 68%);
+  transition: opacity 600ms ease;
+}
+
+.journey-stop.is-left::before { left: -4%; }
+.journey-stop.is-right::before { right: -4%; }
+.journey-stop.is-active::before { opacity: 1; }
+
+.journey-stop-panel {
+  position: relative;
+  z-index: 5;
+  width: min(100%, 560px);
+  height: auto !important;
+  min-height: 0 !important;
+  min-width: 0;
+  padding: clamp(1.25rem, 2.2vw, 2rem) !important;
+  overflow: visible !important;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 14%, var(--tahoe-hairline)) !important;
+  color: var(--journey-ink) !important;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--journey-panel-solid) 96%, var(--journey-blue) 4%), var(--journey-panel-solid)) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 52%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--journey-blue) 4%, transparent),
+    0 28px 74px color-mix(in srgb, var(--tahoe-shadow-color, #000) 42%, transparent) !important;
+  transition: border-color 300ms ease, box-shadow 420ms var(--tahoe-ease), background 300ms ease !important;
+}
+
+.journey-stop-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(120deg, color-mix(in srgb, white 9%, transparent), transparent 26%, transparent 72%, color-mix(in srgb, var(--journey-blue) 5%, transparent));
+}
+
+body.academic-journey-page #section-timeline .journey-stop-panel.timeline-semester-card::before {
+  content: none !important;
+}
+
+.journey-stop.is-left .journey-stop-panel {
+  grid-column: 1;
+  justify-self: end;
+  border-radius: 30px 30px 14px 30px !important;
+  transform: none;
+}
+
+.journey-stop.is-right .journey-stop-panel {
+  grid-column: 3;
+  justify-self: start;
+  border-radius: 30px 30px 30px 14px !important;
+  transform: none;
+}
+
+.journey-stop.is-active .journey-stop-panel,
+.journey-stop:focus-within .journey-stop-panel {
+  border-color: color-mix(in srgb, var(--journey-blue) 42%, var(--tahoe-hairline)) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 68%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--journey-blue) 8%, transparent),
+    0 34px 88px color-mix(in srgb, var(--tahoe-shadow-color, #000) 48%, transparent),
+    0 0 46px color-mix(in srgb, var(--journey-blue) 10%, transparent) !important;
+}
+
+.journey-stop.is-left.is-active .journey-stop-panel,
+.journey-stop.is-left:focus-within .journey-stop-panel { transform: none; }
+.journey-stop.is-right.is-active .journey-stop-panel,
+.journey-stop.is-right:focus-within .journey-stop-panel { transform: none; }
+
+.journey-stop-topline {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.journey-stop-index {
+  color: var(--journey-soft);
+  font-size: 0.62rem;
+  font-weight: 760;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.journey-stop-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 31px;
+  padding: 0.38rem 0.68rem;
+  border: 1px solid var(--tahoe-hairline-soft);
+  border-radius: 999px;
+  color: var(--journey-muted);
+  background: color-mix(in srgb, var(--tahoe-glass-soft) 70%, transparent);
+  font-size: 0.59rem;
+  font-weight: 690;
+}
+
+.journey-stop-status i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--journey-blue-bright);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--journey-blue-bright) 12%, transparent);
+}
+
+.journey-stop-status.incomplete i {
+  background: var(--journey-warm);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--journey-warm) 13%, transparent);
+}
+
+.journey-stop-heading {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.journey-stop-phase {
+  display: inline-block;
+  margin-bottom: 0.48rem;
+  color: var(--journey-blue-bright);
+  font-size: 0.62rem;
+  font-weight: 760;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.journey-stop-phase.milestone { color: var(--journey-violet); }
+.journey-stop-phase.launch { color: var(--journey-blue); }
+
+.journey-stop-title {
+  margin: 0 !important;
+  color: var(--journey-ink) !important;
+  font-size: clamp(1.75rem, 2.9vw, 3rem) !important;
+  font-weight: 390 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.055em !important;
+  writing-mode: horizontal-tb !important;
+}
+
+.journey-stop-toggle {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.4rem 0.45rem 0.4rem 0.78rem;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 18%, var(--tahoe-hairline));
+  border-radius: 999px;
+  color: var(--journey-blue-bright);
+  background: color-mix(in srgb, var(--tahoe-blue-soft) 46%, transparent);
+  font-family: inherit;
+  font-size: 0.63rem;
+  font-weight: 720;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 38%, transparent);
+  transition: transform 280ms var(--tahoe-spring), background 200ms ease, border-color 200ms ease;
+}
+
+.journey-stop-toggle:hover {
+  transform: none;
+  border-color: color-mix(in srgb, var(--journey-blue) 36%, var(--tahoe-hairline));
+  background: color-mix(in srgb, var(--tahoe-blue-soft) 82%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 46%, transparent), 0 8px 18px color-mix(in srgb, var(--journey-blue) 12%, transparent);
+}
+
+.journey-stop-toggle:active { transform: scale(0.98); }
+
+.journey-stop-toggle:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--journey-blue-bright) 72%, white);
+  outline-offset: 3px;
+}
+
+.journey-stop-toggle-icon {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--journey-blue) 16%, transparent);
+}
+
+.journey-stop-toggle-icon::before,
+.journey-stop-toggle-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  transition: transform 300ms var(--tahoe-spring);
+}
+
+.journey-stop-toggle-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.journey-stop-toggle[aria-expanded="true"] .journey-stop-toggle-icon::after { transform: translate(-50%, -50%) rotate(0); }
+
+.journey-stop-theme {
+  position: relative;
+  margin: 1.2rem 0 0 !important;
+  color: var(--journey-muted) !important;
+  font-size: clamp(0.92rem, 1.12vw, 1.06rem) !important;
+  font-weight: 650 !important;
+  line-height: 1.45 !important;
+}
+
+.journey-stop-details {
+  position: relative;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 460ms var(--tahoe-ease), opacity 260ms ease, margin 460ms var(--tahoe-ease) !important;
+}
+
+.journey-stop.is-expanded .journey-stop-details {
+  grid-template-rows: 1fr;
+  margin-top: 1.2rem;
+  opacity: 1;
+}
+
+.journey-stop-details-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.journey-stop-copy {
+  margin: 0 0 1.2rem !important;
+  color: var(--journey-muted) !important;
+  font-size: 0.83rem !important;
+  line-height: 1.68 !important;
+}
+
+.journey-stop-copy strong {
+  color: var(--journey-ink);
+  font-weight: 690;
+}
+
+.journey-course-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0 0.65rem;
+  border-top: 1px solid var(--tahoe-hairline-soft);
+  color: var(--journey-soft);
+  font-size: 0.58rem;
+  font-weight: 740;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body.academic-journey-page #section-timeline .journey-course-list {
+  display: grid !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+body.academic-journey-page #section-timeline .journey-course-list > li {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-bottom: 1px solid var(--tahoe-hairline-soft);
+  list-style: none !important;
+}
+
+body.academic-journey-page #section-timeline .journey-course-list > li:last-child { border-bottom: 0; }
+
+body.academic-journey-page #section-timeline .journey-course.timeline-subject {
+  display: grid !important;
+  grid-template-columns: 8px auto minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 0.7rem !important;
+  width: 100% !important;
+  min-height: 54px !important;
+  margin: 0 !important;
+  padding: 0.62rem 0.2rem !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--journey-muted) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  transition: transform 260ms var(--tahoe-spring), color 200ms ease, background 200ms ease !important;
+}
+
+body.academic-journey-page #section-timeline a.journey-course:hover,
+body.academic-journey-page #section-timeline a.journey-course:focus-visible {
+  transform: translateX(4px) !important;
+  color: var(--journey-ink) !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--journey-blue) 9%, transparent), transparent) !important;
+}
+
+body.academic-journey-page #section-timeline a.journey-course.timeline-subject-route:hover,
+body.academic-journey-page #section-timeline a.journey-course.timeline-subject-route:focus-visible {
+  border-radius: 12px !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--journey-blue) 7%, transparent), transparent 82%) !important;
+  box-shadow: none !important;
+}
+
+body.academic-journey-page #section-timeline .journey-course-status.timeline-subject-status {
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 50% !important;
+  background: var(--journey-blue-bright) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--journey-blue-bright) 12%, transparent) !important;
+}
+
+body.academic-journey-page #section-timeline .journey-course.incomplete .journey-course-status {
+  background: var(--journey-warm) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--journey-warm) 13%, transparent) !important;
+}
+
+body.academic-journey-page #section-timeline .journey-course-code.timeline-subject-code {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 38px !important;
+  min-height: 30px !important;
+  padding: 0.3rem 0.42rem !important;
+  border: 1px solid var(--tahoe-hairline-soft) !important;
+  border-radius: 10px !important;
+  color: var(--journey-blue-bright) !important;
+  background: color-mix(in srgb, var(--tahoe-blue-soft) 40%, transparent) !important;
+  font-size: 0.65rem !important;
+  font-weight: 760 !important;
+}
+
+.journey-course-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+body.academic-journey-page #section-timeline .journey-course-title.timeline-subject-label {
+  position: static !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  transform: none !important;
+  overflow: visible !important;
+  color: var(--journey-ink) !important;
+  font-size: 0.76rem !important;
+  font-weight: 640 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
+  white-space: normal !important;
+  writing-mode: horizontal-tb !important;
+  overflow-wrap: anywhere;
+}
+
+.journey-course-status-label {
+  margin-top: 0.14rem;
+  color: var(--journey-soft);
+  font-size: 0.57rem;
+  font-weight: 590;
+}
+
+body.academic-journey-page #section-timeline .journey-course.incomplete .journey-course-status-label { color: color-mix(in srgb, var(--journey-warm) 82%, var(--journey-muted)); }
+
+body.academic-journey-page #section-timeline .journey-course-state.timeline-subject-state {
+  color: var(--journey-soft) !important;
+  font-size: 0.61rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+body.academic-journey-page #section-timeline a.journey-course .journey-course-state { color: var(--journey-blue-bright) !important; }
+
+.journey-pin {
+  position: absolute;
+  z-index: 8;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(70px, 6.5vw, 92px);
+  height: clamp(70px, 6.5vw, 92px);
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 42%, var(--tahoe-hairline));
+  border-radius: 50% 50% 50% 13px;
+  color: var(--journey-ink);
+  background:
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, white 18%, transparent), transparent 33%),
+    linear-gradient(145deg, color-mix(in srgb, var(--journey-panel-solid) 86%, var(--journey-blue) 14%), var(--tahoe-canvas-raised));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 58%, transparent), 0 18px 40px color-mix(in srgb, var(--tahoe-shadow-color, #000) 45%, transparent);
+  transform: translate(-50%, -50%) rotate(-45deg);
+  transition: transform 480ms var(--tahoe-spring), border-color 300ms ease, box-shadow 350ms ease;
+}
+
+.journey-stop.is-left .journey-pin { left: calc(50% + clamp(48px, 6vw, 96px)); }
+.journey-stop.is-right .journey-pin { left: calc(50% - clamp(48px, 6vw, 96px)); }
+
+.journey-pin-halo {
+  position: absolute;
+  inset: -16px;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 18%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 350ms ease, transform 480ms var(--tahoe-spring);
+}
+
+.journey-pin-icon,
+.journey-pin strong {
+  position: absolute;
+  transform: rotate(45deg);
+}
+
+.journey-pin-icon {
+  top: 19%;
+  left: 20%;
+  color: var(--journey-blue-bright);
+  font-size: clamp(0.5rem, 0.7vw, 0.66rem);
+  font-weight: 760;
+  letter-spacing: -0.04em;
+}
+
+.journey-pin strong {
+  right: 16%;
+  bottom: 19%;
+  color: var(--journey-ink);
+  font-size: clamp(0.72rem, 1vw, 0.9rem);
+  font-weight: 740;
+  letter-spacing: -0.03em;
+}
+
+.journey-stop.milestone .journey-pin { border-color: color-mix(in srgb, var(--journey-violet) 52%, var(--tahoe-hairline)); }
+.journey-stop.milestone .journey-pin-icon { color: var(--journey-violet); }
+.journey-stop.launch .journey-pin { border-color: color-mix(in srgb, var(--journey-warm) 48%, var(--tahoe-hairline)); }
+.journey-stop.launch .journey-pin-icon { color: var(--journey-warm); }
+
+.journey-stop.is-active .journey-pin {
+  border-color: var(--journey-blue-bright);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 65%, transparent), 0 0 0 7px color-mix(in srgb, var(--journey-blue) 10%, transparent), 0 0 42px color-mix(in srgb, var(--journey-blue-bright) 32%, transparent), 0 22px 48px color-mix(in srgb, var(--tahoe-shadow-color, #000) 45%, transparent);
+  transform: translate(-50%, -50%) rotate(-45deg) scale(1.08);
+}
+
+.journey-stop.is-active .journey-pin-halo {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.journey-landmark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  pointer-events: none;
+  opacity: 0.12;
+  transform: perspective(700px) rotateX(64deg);
+  transition: opacity 500ms ease, transform 600ms var(--tahoe-ease);
+}
+
+.journey-stop.is-left .journey-landmark { grid-column: 3; }
+.journey-stop.is-right .journey-landmark { grid-column: 1; grid-row: 1; }
+
+.journey-landmark::before,
+.journey-landmark::after {
+  content: "";
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 32%, transparent);
+  border-radius: 50%;
+}
+
+.journey-landmark::before { width: 220px; height: 220px; }
+.journey-landmark::after { width: 150px; height: 150px; }
+
+.journey-landmark span {
+  color: var(--journey-blue-bright);
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 200;
+  letter-spacing: -0.08em;
+}
+
+.journey-stop.is-active .journey-landmark { opacity: 0.24; transform: perspective(700px) rotateX(59deg) scale(1.04); }
+
+/* Destination */
+.journey-destination {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(2rem, 7vw, 8rem);
+  min-height: clamp(610px, 74svh, 790px);
+  margin: 2rem auto 0;
+  padding: clamp(2rem, 5vw, 5rem);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 22%, var(--tahoe-hairline));
+  border-radius: 44px;
+  background:
+    radial-gradient(circle at 22% 44%, color-mix(in srgb, var(--journey-blue-bright) 14%, transparent), transparent 26%),
+    radial-gradient(circle at 84% 20%, color-mix(in srgb, var(--journey-violet) 12%, transparent), transparent 30%),
+    linear-gradient(145deg, color-mix(in srgb, var(--journey-panel-solid) 88%, var(--journey-blue) 6%), color-mix(in srgb, var(--tahoe-canvas-deep) 90%, var(--journey-violet) 10%));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tahoe-specular) 56%, transparent), var(--journey-shadow);
+}
+
+.journey-destination::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  background-image: radial-gradient(circle, var(--journey-blue-bright) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(90deg, #000, transparent 60%);
+}
+
+.journey-destination-light {
+  position: absolute;
+  top: -24%;
+  left: 2%;
+  width: 48%;
+  height: 110%;
+  opacity: 0.34;
+  transform: skewX(-15deg);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--journey-blue-bright) 26%, transparent), transparent);
+}
+
+.journey-destination-art {
+  position: relative;
+  z-index: 2;
+  min-height: 330px;
+  transform: none;
+}
+
+.graduation-cap-top {
+  position: absolute;
+  z-index: 3;
+  top: 30%;
+  left: 50%;
+  width: min(80%, 310px);
+  aspect-ratio: 2.1;
+  transform: translate(-50%, -50%) rotate(-7deg) skewY(2deg);
+  clip-path: polygon(50% 0, 100% 45%, 50% 100%, 0 45%);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--journey-blue) 70%, white), color-mix(in srgb, var(--journey-violet) 46%, #17223b));
+  box-shadow: 0 20px 40px rgba(0,0,0,0.34);
+}
+
+.graduation-cap-base {
+  position: absolute;
+  z-index: 2;
+  top: 39%;
+  left: 50%;
+  width: min(48%, 185px);
+  height: 88px;
+  transform: translateX(-50%);
+  border-radius: 0 0 80px 80px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--journey-violet) 58%, #17223b), #111827);
+}
+
+.graduation-cap-tassel {
+  position: absolute;
+  z-index: 4;
+  top: 28%;
+  right: 16%;
+  width: 2px;
+  height: 105px;
+  transform: rotate(-7deg);
+  transform-origin: top;
+  background: linear-gradient(var(--journey-blue-bright), var(--journey-violet));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--journey-blue-bright) 42%, transparent);
+}
+
+.graduation-cap-tassel::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  bottom: -5px;
+  width: 12px;
+  height: 18px;
+  border-radius: 7px 7px 10px 10px;
+  background: var(--journey-blue-bright);
+}
+
+.destination-horizon {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: 8%;
+  height: 22%;
+  border-top: 1px solid color-mix(in srgb, var(--journey-blue-bright) 44%, transparent);
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(ellipse at center top, color-mix(in srgb, var(--journey-blue) 18%, transparent), transparent 64%);
+  transform: perspective(420px) rotateX(64deg);
+  box-shadow: 0 -12px 40px color-mix(in srgb, var(--journey-blue) 12%, transparent);
+}
+
+.journey-destination-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.journey-destination-kicker {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0.48rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--journey-blue) 26%, var(--tahoe-hairline));
+  border-radius: 999px;
+  color: var(--journey-blue-bright);
+  background: color-mix(in srgb, var(--tahoe-blue-soft) 54%, transparent);
+  font-size: 0.61rem;
+  font-weight: 760;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.journey-destination h2 {
+  max-width: 720px;
+  margin: 1.35rem 0 1.2rem !important;
+  color: var(--journey-ink) !important;
+  font-size: clamp(3.1rem, 6vw, 7.2rem) !important;
+  font-weight: 250 !important;
+  line-height: 0.88 !important;
+  letter-spacing: -0.07em !important;
+}
+
+.journey-destination p {
+  max-width: 690px;
+  margin: 0 !important;
+  color: var(--journey-muted) !important;
+  font-size: clamp(0.94rem, 1.25vw, 1.15rem) !important;
+  line-height: 1.7 !important;
+}
+
+/* Reveal choreography */
+.academic-journey-page .journey-stop.will-reveal {
+  --journey-reveal-delay: 0ms;
+  opacity: 1;
+  transform: none;
+}
+
+body.academic-journey-page #section-timeline .journey-stop.will-reveal .journey-pin {
+  opacity: 0.52;
+  transition:
+    opacity 240ms ease,
+    transform 420ms var(--tahoe-spring) !important;
+}
+
+body.academic-journey-page #section-timeline .journey-stop.will-reveal.is-visible .journey-pin {
+  opacity: 1;
+}
+
+body.academic-journey-page #section-timeline .journey-stop.will-reveal .journey-pin::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--journey-blue-bright) 52%, transparent);
+  border-radius: inherit;
+  opacity: 0;
+}
+
+body.academic-journey-page #section-timeline .journey-stop.will-reveal.is-visible .journey-pin::before {
+  animation: journey-pin-release 560ms var(--tahoe-ease) both;
+}
+
+body.academic-journey-page #section-timeline .journey-stop.will-reveal .journey-stop-panel {
+  --journey-panel-launch: clamp(30px, 5vw, 58px);
+  opacity: 0;
+  translate: calc(0px - var(--journey-panel-launch)) 8px;
+  scale: 0.96;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition:
+    transform 420ms var(--tahoe-spring),
+    opacity 220ms ease,
+    translate 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    scale 560ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+body.academic-journey-page #section-timeline .journey-stop.is-revealing .journey-stop-panel {
+  will-change: transform, opacity;
+}
+
+body.academic-journey-page #section-timeline .journey-stop.will-reveal.is-visible .journey-stop-panel {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+@keyframes journey-pin-release {
+  0% { opacity: 0; transform: scale(0.68); }
+  28% { opacity: 0.78; }
+  100% { opacity: 0; transform: scale(1.52); }
+}
+
+@media (min-width: 992px) {
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal::after {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    top: 50%;
+    width: clamp(110px, 16vw, 250px);
+    height: 2px;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0 1;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--journey-blue-bright) 80%, white), transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--journey-blue-bright) 36%, transparent);
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal.is-left::after {
+    right: calc(50% - clamp(48px, 6vw, 96px));
+    transform-origin: right center;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal.is-right::after {
+    left: calc(50% - clamp(48px, 6vw, 96px));
+    transform-origin: left center;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal.is-visible::after {
+    animation: journey-bridge-release 560ms var(--tahoe-ease) both;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.is-left.will-reveal .journey-stop-panel {
+    --journey-panel-launch: clamp(76px, 10vw, 150px);
+    translate: var(--journey-panel-launch) 8px;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.is-right.will-reveal .journey-stop-panel {
+    --journey-panel-launch: clamp(76px, 10vw, 150px);
+    translate: calc(0px - var(--journey-panel-launch)) 8px;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.is-left.will-reveal.is-visible .journey-stop-panel,
+  body.academic-journey-page #section-timeline .journey-stop.is-right.will-reveal.is-visible .journey-stop-panel {
+    translate: 0 0;
+  }
+}
+
+@keyframes journey-bridge-release {
+  0% { opacity: 0; scale: 0 1; }
+  38% { opacity: 0.7; scale: 1 1; }
+  100% { opacity: 0; scale: 1 1; }
+}
+
+/* Light mode keeps the scene cinematic without washing out labels. */
+html[data-theme="light"] body.academic-journey-page {
+  --journey-panel: rgba(244, 249, 255, 0.78);
+  --journey-panel-solid: rgba(250, 252, 255, 0.96);
+  --journey-road: color-mix(in srgb, #dceaff 78%, var(--journey-blue) 22%);
+  --journey-road-inner: color-mix(in srgb, #edf5ff 80%, var(--journey-blue) 20%);
+  --journey-shadow: 0 32px 80px rgba(52, 79, 116, 0.16);
+}
+
+html[data-theme="light"] body.academic-journey-page .academic-hero h1 strong {
+  background-image: linear-gradient(100deg, #17243a, #1677e8 54%, #7564d7);
+}
+
+html[data-theme="light"] .journey-campus-scene {
+  background:
+    radial-gradient(circle at 50% 28%, rgba(72, 163, 255, 0.25), transparent 40%),
+    linear-gradient(180deg, #bcdcff 0%, #eaf4ff 60%, #c9ddf3 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -70px 100px rgba(61, 105, 156, 0.14);
+}
+
+html[data-theme="light"] .campus-star { background: #fff; }
+html[data-theme="light"] .campus-building-wing,
+html[data-theme="light"] .campus-building-gate { background: linear-gradient(180deg, #eaf3ff, #b7cce3); }
+html[data-theme="light"] .campus-gate-opening { background: linear-gradient(180deg, #53779d, #1d3552); }
+html[data-theme="light"] .campus-road { background: linear-gradient(90deg, transparent 49.4%, #fff 49.4% 50.6%, transparent 50.6%), linear-gradient(180deg, #8baccd, #496784); }
+
+/* Keep the long journey crisp while scrolling. Large fixed blur layers and
+   backdrop filters force Safari to re-rasterize text during every scroll. */
+body.academic-journey-page .tahoe-ambient i {
+  display: none !important;
+  animation: none !important;
+  filter: none !important;
+  will-change: auto !important;
+}
+
+body.academic-journey-page .academic-hero::after {
+  animation: none !important;
+}
+
+body.academic-journey-page :is(
+  .academic-meta-chip,
+  .journey-campus-panel,
+  .journey-route-nav,
+  .journey-stop-panel
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body.academic-journey-page :is(.reveal, .reveal-up, .will-reveal, .hs-reveal, .journey-stop) {
+  filter: none !important;
+}
+
+body.academic-journey-page .campus-road::after,
+body.academic-journey-page .campus-student {
+  animation: none !important;
+}
+
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .academic-journey-page .journey-campus-panel,
+  .academic-journey-page .journey-stop-panel,
+  body.academic-journey-page #section-timeline .journey-route-nav {
+    background: var(--tahoe-canvas-raised) !important;
+  }
+}
+
+@media (min-width: 992px) {
+  body.academic-journey-page #section-timeline .journey-stop.is-left .journey-stop-panel {
+    grid-column: 1 !important;
+    justify-self: end !important;
+    padding: clamp(1.25rem, 2.2vw, 2rem) !important;
+    border-radius: 30px 30px 14px 30px !important;
+    transform: none;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.is-right .journey-stop-panel {
+    grid-column: 3 !important;
+    justify-self: start !important;
+    padding: clamp(1.25rem, 2.2vw, 2rem) !important;
+    border-radius: 30px 30px 30px 14px !important;
+    transform: none;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.is-left.is-active .journey-stop-panel,
+  body.academic-journey-page #section-timeline .journey-stop.is-left:focus-within .journey-stop-panel,
+  body.academic-journey-page #section-timeline .journey-stop.is-right.is-active .journey-stop-panel,
+  body.academic-journey-page #section-timeline .journey-stop.is-right:focus-within .journey-stop-panel {
+    transform: none;
+  }
+
+  .journey-stop.is-left .journey-landmark { grid-column: 3; }
+  .journey-stop.is-right .journey-landmark { grid-column: 1; }
+
+  body.academic-journey-page #section-timeline .journey-stop.is-left.will-reveal .journey-stop-panel {
+    transform-origin: right center;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.is-right.will-reveal .journey-stop-panel {
+    transform-origin: left center;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  body.academic-journey-page .academic-hero h1 { font-size: clamp(4rem, 7.7vw, 6.6rem) !important; }
+  .academic-journey-page .journey-campus-panel { min-height: 590px; }
+  .journey-campus-scene { height: 300px; }
+  .journey-stop,
+  body.academic-journey-page #section-timeline .journey-stop.timeline-semester-unit {
+    grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr) !important;
+  }
+  .journey-stop-toggle-label { display: none; }
+  .journey-stop-toggle { padding: 0.38rem !important; }
+  .journey-intro { grid-template-columns: minmax(0, 1fr) 360px; }
+}
+
+@media (max-width: 991.98px) {
+  body.academic-journey-page .academic-hero { min-height: auto; padding-top: 9.5rem !important; }
+  body.academic-journey-page .academic-hero h1 { max-width: 780px; font-size: clamp(4rem, 12vw, 7.2rem) !important; }
+  .academic-journey-page .journey-campus-panel { min-height: 0; margin-top: 1.5rem; }
+  .journey-campus-scene { height: 360px; }
+  .journey-intro { grid-template-columns: 1fr; }
+  .journey-intro-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .journey-intro-stats > span { min-height: 96px; }
+
+  body.academic-journey-page #section-timeline .journey-route-nav {
+    top: 78px !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+  }
+
+  body.academic-journey-page #section-timeline .timeline-legend { grid-column: 1 / -1; justify-content: flex-end; }
+
+  .journey-stop {
+    display: block !important;
+    min-height: 0;
+    margin-bottom: 7rem !important;
+    padding: 2rem 2rem 2rem 150px !important;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.timeline-semester-unit {
+    display: block !important;
+    grid-template-columns: none !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    padding: 2rem 2rem 2rem 150px !important;
+  }
+
+  .journey-stop-panel,
+  .journey-stop.is-left .journey-stop-panel,
+  .journey-stop.is-right .journey-stop-panel {
+    width: min(100%, 680px);
+    margin: 0 !important;
+    border-radius: 29px 29px 29px 13px !important;
+    transform: none;
+  }
+
+  .journey-stop.is-active .journey-stop-panel,
+  .journey-stop.is-left.is-active .journey-stop-panel,
+  .journey-stop.is-right.is-active .journey-stop-panel { transform: none; }
+
+  .journey-stop.is-left .journey-pin,
+  .journey-stop.is-right .journey-pin { left: 74px; }
+  .journey-landmark { display: none; }
+  .journey-stop::before { left: 4rem !important; right: auto !important; width: 74%; }
+}
+
+@media (max-width: 767.98px) {
+  body.academic-journey-page .academic-wide-shell { width: min(100% - 1.1rem, 1680px) !important; }
+  body.academic-journey-page .academic-hero { padding: 8.5rem 0 4.5rem !important; }
+  body.academic-journey-page .academic-brand-mark--times { top: 6.6rem !important; right: 0.5rem !important; width: 48px !important; height: 48px !important; }
+  body.academic-journey-page .academic-pill { max-width: calc(100% - 64px); font-size: 0.6rem !important; }
+  body.academic-journey-page .academic-hero h1 { margin-top: 1.25rem !important; font-size: clamp(3.2rem, 17vw, 5.6rem) !important; line-height: 0.88 !important; }
+  body.academic-journey-page .academic-hero h1 > span { font-size: 0.44em; }
+  body.academic-journey-page .academic-meta { gap: 0.42rem !important; }
+  body.academic-journey-page .academic-meta-chip { min-height: 34px; padding: 0.48rem 0.68rem !important; font-size: 0.65rem !important; }
+  body.academic-journey-page .academic-actions { align-items: flex-start !important; flex-direction: column; }
+  body.academic-journey-page .academic-actions .btn { width: 100%; }
+  .academic-journey-page .journey-campus-panel { padding: 0.6rem !important; border-radius: 29px !important; }
+  .journey-campus-scene { height: 270px; border-radius: 22px !important; }
+  .campus-building { width: 92%; }
+  .campus-building-label { font-size: 0.34rem; }
+  .campus-student { transform: translate3d(-50%, 0, 48px) scale(0.88); }
+  .campus-scene-caption { padding-inline: 0.3rem; }
+  .academic-journey-page .journey-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .academic-journey-page .journey-stat { min-height: 66px !important; }
+
+  body.academic-journey-page #section-timeline.academic-section { padding: 4.5rem 0 6rem !important; }
+  .journey-intro { margin-bottom: 2rem; padding-inline: 0.5rem; }
+  .journey-intro-title { font-size: clamp(3rem, 15vw, 5rem) !important; }
+  .journey-intro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.42rem; }
+  .journey-intro-stats > span { min-height: 84px; padding: 0.8rem; border-radius: 18px; }
+
+  body.academic-journey-page #section-timeline .journey-route-nav {
+    top: 72px !important;
+    display: block !important;
+    margin-bottom: 2rem !important;
+    padding: 0.42rem !important;
+    border-radius: 18px !important;
+  }
+
+  body.academic-journey-page #section-timeline .semester-jumpbar-label { display: block; padding: 0.32rem 0.42rem 0.42rem !important; }
+  body.academic-journey-page #section-timeline .semester-jumpbar-links { grid-template-columns: repeat(8, minmax(32px, 1fr)) !important; gap: 0.16rem !important; }
+  body.academic-journey-page #section-timeline .semester-jumpbar-links a { min-width: 32px !important; min-height: 42px !important; border-radius: 12px !important; font-size: 0.63rem !important; }
+  body.academic-journey-page #section-timeline .timeline-legend { display: none !important; }
+
+  .journey-map { padding-top: 1rem; }
+  .journey-origin { align-items: flex-start; margin: 0 0 3rem; padding-left: 78px; text-align: left; }
+  .journey-origin-pulse { position: absolute; left: 28px; top: 1.1rem; width: 24px; height: 24px; border-width: 6px; }
+  .journey-origin strong { font-size: 1.55rem; }
+
+  .journey-road-shadow { stroke-width: 52px; transform: translateY(10px); }
+  .journey-road-base { stroke-width: 42px; }
+  .journey-road-edge { stroke-width: 32px; }
+  .journey-road-progress { stroke-width: 5px; }
+  .journey-road-dashes { stroke-width: 1.5px; stroke-dasharray: 2 11; }
+  .journey-traveler { display: none; }
+
+  .journey-track { padding-bottom: 1rem !important; }
+  .journey-stop {
+    margin-bottom: 5.5rem !important;
+    padding: 1rem 0.25rem 1rem 72px !important;
+    scroll-margin-top: 160px;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.timeline-semester-unit {
+    padding: 1rem 0.25rem 1rem 72px !important;
+  }
+
+  .journey-stop.is-left .journey-pin,
+  .journey-stop.is-right .journey-pin {
+    top: 62px;
+    left: 28px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .journey-pin-icon { top: 16%; left: 16%; font-size: 0.42rem; }
+  .journey-pin strong { right: 12%; bottom: 16%; font-size: 0.62rem; }
+  .journey-pin-halo { inset: -10px; }
+
+  .journey-stop-panel,
+  .journey-stop.is-left .journey-stop-panel,
+  .journey-stop.is-right .journey-stop-panel {
+    width: 100%;
+    padding: 1rem !important;
+    border-radius: 23px 23px 23px 10px !important;
+  }
+
+  .journey-stop-topline { margin-bottom: 0.9rem; }
+  .journey-stop-status { min-height: 28px; padding: 0.32rem 0.48rem; font-size: 0.52rem; }
+  .journey-stop-heading { gap: 0.6rem; }
+  .journey-stop-title { font-size: clamp(1.55rem, 8.5vw, 2.25rem) !important; }
+  .journey-stop-theme { margin-top: 0.9rem !important; font-size: 0.82rem !important; }
+  .journey-stop-toggle { min-width: 44px; min-height: 44px; }
+  .journey-stop-toggle-icon { width: 32px; height: 32px; }
+  .journey-stop-copy { font-size: 0.75rem !important; line-height: 1.58 !important; }
+
+  body.academic-journey-page #section-timeline .journey-course.timeline-subject {
+    grid-template-columns: 7px auto minmax(0, 1fr) !important;
+    gap: 0.55rem !important;
+    min-height: 58px !important;
+  }
+
+  body.academic-journey-page #section-timeline .journey-course-state { display: none; }
+  body.academic-journey-page #section-timeline .journey-course-title.timeline-subject-label { font-size: 0.7rem !important; }
+  .journey-course-status-label { font-size: 0.54rem; }
+
+  .journey-destination {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    min-height: 0;
+    margin-top: 0;
+    padding: 1.1rem 1.1rem 2.4rem;
+    border-radius: 30px;
+  }
+
+  .journey-destination-art { min-height: 245px; transform: none; }
+  .graduation-cap-top { width: min(70%, 250px); }
+  .graduation-cap-base { width: min(43%, 155px); height: 66px; }
+  .graduation-cap-tassel { right: 22%; height: 80px; }
+  .journey-destination h2 { font-size: clamp(3rem, 15vw, 5.4rem) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+
+  body.academic-journey-page *,
+  body.academic-journey-page *::before,
+  body.academic-journey-page *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  html body.academic-journey-page #section-academic a,
+  html body.academic-journey-page #section-timeline a,
+  html body.academic-journey-page #section-timeline .semester-jumpbar-links a,
+  html body.academic-journey-page #pb-navbar a,
+  html body.academic-journey-page #section-timeline button {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .academic-journey-page .reveal,
+  .academic-journey-page .will-reveal,
+  .academic-journey-page .journey-stop,
+  .academic-journey-page .journey-stop-panel,
+  .academic-journey-page .journey-pin,
+  .academic-journey-page .journey-pin-halo,
+  .academic-journey-page .journey-landmark,
+  .academic-journey-page .journey-stop-details,
+  .academic-journey-page .journey-road-progress,
+  .academic-journey-page .campus-road::after,
+  .academic-journey-page .campus-student,
+  .academic-journey-page .journey-campus-sky,
+  .academic-journey-page .campus-building,
+  .academic-journey-page .campus-road {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .academic-journey-page .reveal,
+  .academic-journey-page .will-reveal,
+  .academic-journey-page .journey-stop {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .academic-journey-page .journey-stop-panel,
+  .academic-journey-page .journey-stop.is-active .journey-stop-panel,
+  .academic-journey-page .journey-pin,
+  .academic-journey-page .journey-stop.is-active .journey-pin,
+  .academic-journey-page .journey-landmark {
+    transform: none !important;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal .journey-stop-panel,
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal.is-visible .journey-stop-panel {
+    opacity: 1 !important;
+    translate: 0 0 !important;
+    scale: 1 !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal .journey-pin,
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal.is-visible .journey-pin {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal::after,
+  body.academic-journey-page #section-timeline .journey-stop.will-reveal .journey-pin::before {
+    display: none !important;
+  }
+
+  .academic-journey-page .journey-traveler { display: none !important; }
+}

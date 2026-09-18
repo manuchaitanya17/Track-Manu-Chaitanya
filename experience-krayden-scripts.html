@@ -10,13 +10,14 @@
   <link rel="stylesheet" href="fonts/icomoon/style.css">
   <link rel="stylesheet" href="css/bootstrap.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/experience-pages.css">
+  <link rel="stylesheet" href="css/experience-pages.css?v=20260918-2">
   <link rel="stylesheet" href="css/mobile-responsive.css">
   <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,700" rel="stylesheet">
   <link rel="stylesheet" href="css/home-page-system.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
 </head>
-<body class="experience-body" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
+<body class="experience-body experience-program-i-page" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
   <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
     <div class="container">
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#nav-krayden-explorer" aria-controls="nav-krayden-explorer" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,7 +27,7 @@
         <ul class="navbar-nav">
           <li class="nav-item"><a class="nav-link" href="experience-krayden.html">Back</a></li>
           <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="#section-explorer-home">Overview</a></li><li class="nav-item"><a class="nav-link" href="#section-krayden-explorer-summary">Summary</a></li><li class="nav-item"><a class="nav-link" href="#section-krayden-explorer">Explorer</a></li>
+          <li class="nav-item"><a class="nav-link" href="#section-explorer-home">Overview</a></li><li class="nav-item"><a class="nav-link" href="#section-krayden-explorer">Explorer</a></li>
         </ul>
       </div>
     </div>
@@ -40,7 +41,7 @@
           <div class="experience-meta reveal"><div class="experience-meta-chip">Read-Only Explorer</div><div class="experience-meta-chip">Enhancement-Led Source Tree</div><div class="experience-meta-chip">SuiteScript + Object XML</div></div>
           <p class="experience-lead reveal">The Krayden explorer is structured like a VS Code workspace. The files come from the actual enhancement packages and focus on the main integration library, record-level sync scripts, and the export-control protection layer.</p>
           
-          <div class="experience-actions reveal"><a href="experience-krayden-fdd.html" class="btn btn-primary px-4 py-3">Open FDD Overview</a><a href="experience-krayden.html" class="btn btn-secondary px-4 py-3">Open Project Page</a></div>
+          <div class="experience-actions reveal"><a href="experience-krayden-fdd.html" class="btn btn-primary px-4 py-3">View FDD Overview</a><a href="experience-krayden.html" class="btn btn-secondary px-4 py-3">Back to Project</a></div>
         </div>
         <div class="col-xl-5 col-lg-5">
           <div class="experience-panel reveal">
@@ -53,17 +54,6 @@
       </div>
     </div>
   </section>
-<section class="experience-section pt-0" id="section-krayden-explorer-summary">
-    <div class="experience-shell">
-      <div class="experience-surface reveal">
-        <div class="surface-kicker">Explorer Summary</div>
-        <h3>What is Included in This Explorer</h3>
-        <p class="surface-copy">The folder tree is generated from the real project directories, so the explorer reflects the source archive instead of a hand-picked subset.</p>
-        <div class="snapshot-grid"><div class="snapshot-card"><strong>Shared Library</strong><p>Crowe_library_sf_ns.js shows the helper layer that makes Salesforce authentication and record lookup reusable.</p></div><div class="snapshot-card"><strong>Record Sync</strong><p>Customer, Item, Invoice, and Credit Memo scripts capture the different record-specific integration routes.</p></div><div class="snapshot-card"><strong>Control Layer</strong><p>Export Control scripts show how client business rules were enforced before fulfillment and shipment.</p></div></div>
-      </div>
-    </div>
-  </section>
-
   <section class="experience-section" id="section-krayden-explorer">
     <div class="experience-shell">
       <div class="explorer-layout reveal" data-code-workbench>
@@ -90,15 +80,31 @@
       </div>
     </div>
   </section>
-  <footer class="site-footer">
-    <div class="container">
-      <div class="row mb-5">
-        <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
-        </p>
-      </div>
-    </div>
-  </footer>
+<footer class="site-footer">
+		<div class="container">
+
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
+
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+
+					</p>
+				</div>
+			</div>
+
+		</div>
+	</footer>
 
   <script src="js/vendor/jquery.min.js"></script>
   <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
@@ -109,7 +115,7 @@
   <script src="js/vendor/jquery.waypoints.min.js"></script>
   <script src="js/custom.js"></script>
   <script src="js/experience-pages.js"></script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/experience-code-data-krayden.js"></script>
   <script src="js/home-page-system.js"></script>
   <script src="js/theme-toggle.js"></script>

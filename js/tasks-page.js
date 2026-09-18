@@ -11,6 +11,15 @@
   var DEFAULT_CUSTOM_REPEAT_UNIT = "days";
   var UPCOMING_OCCURRENCE_LIMIT = 8;
   var UPCOMING_OCCURRENCE_HORIZON_DAYS = 180;
+  var CELESTIAL_SCHEDULE_START = 5 * 60;
+  var CELESTIAL_SCHEDULE_END = 21 * 60;
+  var CELESTIAL_TIMEZONE = (Intl.DateTimeFormat().resolvedOptions().timeZone || "local");
+  var CELESTIAL_TIME_RANGES = Object.freeze([
+    Object.freeze({ name: "dawn", start: 5 * 60, end: 8 * 60, label: "Dawn" }),
+    Object.freeze({ name: "morning", start: 8 * 60, end: 12 * 60, label: "Morning ascent" }),
+    Object.freeze({ name: "afternoon", start: 12 * 60, end: 16 * 60, label: "High sun" }),
+    Object.freeze({ name: "sunset", start: 16 * 60, end: 19 * 60, label: "Sunset descent" })
+  ]);
 
   var LANE_META = {
     "crw-ii": {
@@ -114,6 +123,7 @@
   var state = {
     tasks: [],
     dayTypes: {},
+    view: "week",
     anchorDate: stripTime(new Date()),
     selectedDate: stripTime(new Date()),
     editingTaskId: null,
@@ -133,7 +143,13 @@
       monthAnchor: stripTime(new Date()),
       returnFocus: null
     },
-    timelineScrollInitialized: false
+    timelineScrollInitialized: false,
+    forgeHighlightTimer: null,
+    completionFeedbackTimer: null,
+    celestialPointerFrame: null,
+    celestialPointerTarget: null,
+    celestialPointerEvent: null,
+    celestialCardObserver: null
   };
 
   var refs = {};
@@ -414,6 +430,149 @@
     return parts[0] * 60 + parts[1];
   }
 
+  function parseCelestialTime(timeString){
+    var match = /^(\d{2}):(\d{2})$/.exec(String(timeString || "").trim());
+    var hour;
+    var minute;
+
+    if(!match){
+      return null;
+    }
+
+    hour = Number(match[1]);
+    minute = Number(match[2]);
+    if(hour < 0 || hour > 23 || minute < 0 || minute > 59){
+      return null;
+    }
+
+    return (hour * 60) + minute;
+  }
+
+  function getCelestialTheme(startTime, timezone, options){
+    var settings = typeof options === "boolean" ? { allDay: options } : (options || {});
+    var resolvedTimezone = timezone || CELESTIAL_TIMEZONE;
+    var minutes;
+    var range;
+    var progress;
+    var nightMinutes;
+    var x;
+    var y;
+
+    if(settings.allDay){
+      return {
+        name: "cycle",
+        label: "Full-day sky",
+        body: "cycle",
+        minutes: null,
+        progress: 0.5,
+        x: 50,
+        y: 20,
+        timezone: resolvedTimezone
+      };
+    }
+
+    minutes = parseCelestialTime(startTime);
+    if(minutes === null){
+      return {
+        name: "neutral",
+        label: "Unscheduled sky",
+        body: "orb",
+        minutes: null,
+        progress: 0.5,
+        x: 50,
+        y: 34,
+        timezone: resolvedTimezone
+      };
+    }
+
+    range = CELESTIAL_TIME_RANGES.find(function(candidate){
+      return minutes >= candidate.start && minutes < candidate.end;
+    });
+
+    if(minutes >= CELESTIAL_SCHEDULE_START && minutes <= CELESTIAL_SCHEDULE_END){
+      progress = Math.min(Math.max((minutes - CELESTIAL_SCHEDULE_START) / (CELESTIAL_SCHEDULE_END - CELESTIAL_SCHEDULE_START), 0), 1);
+      x = 9 + (82 * progress);
+      y = 78 - (60 * Math.sin(Math.PI * progress));
+      return {
+        name: range ? range.name : "night",
+        label: range ? range.label : "Evening moon",
+        body: range ? "sun" : "moon",
+        minutes: minutes,
+        progress: progress,
+        x: Number(x.toFixed(3)),
+        y: Number(y.toFixed(3)),
+        timezone: resolvedTimezone
+      };
+    }
+
+    nightMinutes = minutes > CELESTIAL_SCHEDULE_END ? minutes - CELESTIAL_SCHEDULE_END : minutes + ((24 * 60) - CELESTIAL_SCHEDULE_END);
+    progress = Math.min(Math.max(nightMinutes / (((24 * 60) - CELESTIAL_SCHEDULE_END) + CELESTIAL_SCHEDULE_START), 0), 1);
+    x = 9 + (82 * progress);
+    y = 78 - (60 * Math.sin(Math.PI * progress));
+    return {
+      name: "night",
+      label: minutes < 5 * 60 ? "Pre-dawn moon" : "Night sky",
+      body: "moon",
+      minutes: minutes,
+      progress: progress,
+      x: Number(x.toFixed(3)),
+      y: Number(y.toFixed(3)),
+      timezone: resolvedTimezone
+    };
+  }
+
+  function getCurrentCelestialScene(currentDate){
+    var now = currentDate instanceof Date && !isNaN(currentDate.getTime()) ? currentDate : new Date();
+    var time = formatTimeInput(now);
+    var theme = getCelestialTheme(time, CELESTIAL_TIMEZONE);
+
+    return {
+      time: time,
+      theme: theme,
+      x: Number((12 + (76 * theme.progress)).toFixed(3)),
+      y: Number((58 - (39 * Math.sin(Math.PI * theme.progress))).toFixed(3)),
+      timezone: CELESTIAL_TIMEZONE
+    };
+  }
+
+  function getCelestialMarkerSize(taskCount){
+    var count = Math.max(0, Number(taskCount) || 0);
+
+    if(!count){
+      return 116;
+    }
+
+    /* Three tasks resolve to 92px: exactly twice the original 46px mark. */
+    return Math.max(46, Math.min(116, 128 - (count * 12)));
+  }
+
+  function getCelestialArcHeight(taskCount){
+    var count = Math.max(0, Number(taskCount) || 0);
+
+    if(count <= 3){
+      return 460;
+    }
+    if(count <= 6){
+      return 420;
+    }
+    if(count <= 9){
+      return 390;
+    }
+    return 360;
+  }
+
+  window.TasksCelestial = Object.freeze({
+    timezone: CELESTIAL_TIMEZONE,
+    scheduleStart: CELESTIAL_SCHEDULE_START,
+    scheduleEnd: CELESTIAL_SCHEDULE_END,
+    ranges: CELESTIAL_TIME_RANGES,
+    parseTime: parseCelestialTime,
+    getCelestialTheme: getCelestialTheme,
+    getCurrentScene: getCurrentCelestialScene,
+    getMarkerSize: getCelestialMarkerSize,
+    getArcHeight: getCelestialArcHeight
+  });
+
   function getTaskStart(task){
     if(task.allDay){
       return combineDateTime(task.date, "06:00");
@@ -587,6 +746,23 @@
     return days;
   }
 
+  function getVisibleDays(){
+    if(state.view === "day"){
+      return [stripTime(state.selectedDate || state.anchorDate)];
+    }
+    return getWeekDays();
+  }
+
+  function getPeriodStep(direction){
+    if(state.view === "day"){
+      return addDays(state.anchorDate, direction);
+    }
+    if(state.view === "month"){
+      return new Date(state.anchorDate.getFullYear(), state.anchorDate.getMonth() + direction, 1, 12);
+    }
+    return addDays(state.anchorDate, direction * 7);
+  }
+
   function getWeekRangeLabel(days){
     var first = days[0];
     var last = days[days.length - 1];
@@ -599,6 +775,20 @@
       return WEEK_RANGE_FORMATTER.format(first) + " - " + WEEK_RANGE_FORMATTER.format(last) + " " + last.getFullYear();
     }
     return WEEK_RANGE_FORMATTER.format(first) + " " + first.getFullYear() + " - " + WEEK_RANGE_FORMATTER.format(last) + " " + last.getFullYear();
+  }
+
+  function getRepeatLabel(task){
+    var repeat = normalizeRepeat(task.repeat);
+    if(repeat === "none"){
+      return "";
+    }
+    if(repeat === "weekdays"){
+      return "Weekdays";
+    }
+    if(repeat === "custom"){
+      return "Every " + normalizeRepeatInterval(task.repeatInterval) + " " + getPluralizedUnit(normalizeRepeatInterval(task.repeatInterval), normalizeRepeatUnit(task.repeatUnit));
+    }
+    return repeat.charAt(0).toUpperCase() + repeat.slice(1);
   }
 
   function getTasksForDate(date, tasks){
@@ -676,6 +866,12 @@
 
     refs.dayTypeDateLabel.textContent = FULL_DAY_FORMATTER.format(stripTime(new Date()));
     refs.dayTypeMessage.textContent = meta ? meta.message : "Select a category for today to define the tone of the day.";
+    if(refs.summaryDayType){
+      refs.summaryDayType.textContent = meta ? meta.label : "Not Set";
+    }
+    if(refs.summaryDayTypeCopy){
+      refs.summaryDayTypeCopy.textContent = meta ? meta.message : "Choose Easy, Normal, or Tough to define today's pace.";
+    }
 
     Array.prototype.forEach.call(refs.dayTypeOptions.querySelectorAll("[data-day-type]"), function(button){
       var type = button.getAttribute("data-day-type");
@@ -688,40 +884,56 @@
   }
 
   function setRepeatFormValues(repeat, interval, unit){
-    if(!refs.taskRepeat || !refs.taskRepeatInterval || !refs.taskRepeatUnit){
+    if(!refs.taskRepeat){
       return;
     }
 
     refs.taskRepeat.value = normalizeRepeat(repeat);
-    refs.taskRepeatInterval.value = String(normalizeRepeatInterval(interval));
-    refs.taskRepeatUnit.value = normalizeRepeatUnit(unit);
+    if(refs.taskRepeatInterval){
+      refs.taskRepeatInterval.value = String(normalizeRepeatInterval(interval));
+    }
+    if(refs.taskRepeatUnit){
+      refs.taskRepeatUnit.value = normalizeRepeatUnit(unit);
+    }
     syncRepeatUI();
   }
 
   function syncRepeatUI(){
-    if(!refs.taskRepeat || !refs.taskRepeatInterval || !refs.taskRepeatUnit){
+    if(!refs.taskRepeat){
       return;
     }
 
     var repeat = normalizeRepeat(refs.taskRepeat.value);
-    var interval = normalizeRepeatInterval(refs.taskRepeatInterval.value);
-    var unit = normalizeRepeatUnit(refs.taskRepeatUnit.value);
+    var interval = normalizeRepeatInterval(refs.taskRepeatInterval ? refs.taskRepeatInterval.value : 1);
+    var unit = normalizeRepeatUnit(refs.taskRepeatUnit ? refs.taskRepeatUnit.value : "days");
     var selectedDate = parseDateKey(refs.taskDate.value) || state.selectedDate || stripTime(new Date());
     var copy = getRepeatCopy(repeat, selectedDate, interval, unit);
 
     refs.taskRepeat.value = repeat;
-    refs.taskRepeatInterval.value = String(interval);
-    refs.taskRepeatUnit.value = unit;
-    refs.taskRepeatCustom.hidden = repeat !== "custom";
-    refs.taskRepeatSummary.textContent = copy.title;
-    refs.taskRepeatHint.textContent = copy.hint;
+    if(refs.taskRepeatInterval){
+      refs.taskRepeatInterval.value = String(interval);
+    }
+    if(refs.taskRepeatUnit){
+      refs.taskRepeatUnit.value = unit;
+    }
+    if(refs.taskRepeatCustom){
+      refs.taskRepeatCustom.hidden = repeat !== "custom";
+    }
+    if(refs.taskRepeatSummary){
+      refs.taskRepeatSummary.textContent = copy.title;
+    }
+    if(refs.taskRepeatHint){
+      refs.taskRepeatHint.textContent = copy.hint;
+    }
 
-    Array.prototype.forEach.call(refs.taskRepeatOptions.querySelectorAll("[data-repeat]"), function(button){
-      var buttonRepeat = button.getAttribute("data-repeat");
-      var isActive = buttonRepeat === repeat;
-      button.classList.toggle("is-active", isActive);
-      button.setAttribute("aria-pressed", String(isActive));
-    });
+    if(refs.taskRepeatOptions){
+      Array.prototype.forEach.call(refs.taskRepeatOptions.querySelectorAll("[data-repeat]"), function(button){
+        var buttonRepeat = button.getAttribute("data-repeat");
+        var isActive = buttonRepeat === repeat;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+    }
   }
 
   function getTimeFieldMeta(field){
@@ -1086,6 +1298,73 @@
     renderTimePickerDial();
   }
 
+  function positionTimePicker(){
+    var meta;
+    var triggerRect;
+    var dialogWidth;
+    var dialogHeight;
+    var viewportWidth;
+    var viewportHeight;
+    var margin = 12;
+    var gap = 12;
+    var left;
+    var top;
+    var placement = "below";
+    var roomRight;
+    var roomLeft;
+    var roomBelow;
+    var roomAbove;
+    var maxHeight;
+
+    if(!state.timePicker.isOpen || !refs.timePickerDialog){
+      return;
+    }
+
+    meta = getTimeFieldMeta(state.timePicker.field);
+    if(!meta || !meta.trigger){
+      return;
+    }
+
+    viewportWidth = document.documentElement.clientWidth;
+    viewportHeight = window.innerHeight;
+    triggerRect = meta.trigger.getBoundingClientRect();
+    refs.timePickerDialog.style.width = Math.min(540, viewportWidth - (margin * 2)) + "px";
+    refs.timePickerDialog.style.maxHeight = (viewportHeight - (margin * 2)) + "px";
+    dialogWidth = refs.timePickerDialog.offsetWidth;
+    dialogHeight = refs.timePickerDialog.offsetHeight;
+    roomRight = viewportWidth - triggerRect.right - gap - margin;
+    roomLeft = triggerRect.left - gap - margin;
+    roomBelow = viewportHeight - triggerRect.bottom - gap - margin;
+    roomAbove = triggerRect.top - gap - margin;
+
+    if(viewportWidth >= 900 && roomRight >= dialogWidth){
+      placement = "right";
+      left = triggerRect.right + gap;
+      top = Math.max(margin, Math.min(triggerRect.top, viewportHeight - dialogHeight - margin));
+    } else if(viewportWidth >= 900 && roomLeft >= dialogWidth){
+      placement = "left";
+      left = triggerRect.left - dialogWidth - gap;
+      top = Math.max(margin, Math.min(triggerRect.top, viewportHeight - dialogHeight - margin));
+    } else {
+      left = Math.max(margin, Math.min(triggerRect.left, viewportWidth - dialogWidth - margin));
+      if(roomBelow >= Math.min(dialogHeight, 320) || roomBelow >= roomAbove){
+        placement = "below";
+        top = triggerRect.bottom + gap;
+        maxHeight = Math.max(180, roomBelow);
+      } else {
+        placement = "above";
+        maxHeight = Math.max(180, roomAbove);
+        top = Math.max(margin, triggerRect.top - gap - Math.min(dialogHeight, maxHeight));
+      }
+      refs.timePickerDialog.style.maxHeight = Math.min(viewportHeight - (margin * 2), maxHeight) + "px";
+    }
+
+    refs.timePickerDialog.style.left = Math.round(left) + "px";
+    refs.timePickerDialog.style.top = Math.round(top) + "px";
+    refs.timePickerModal.setAttribute("data-time-anchor", state.timePicker.field);
+    refs.timePickerModal.setAttribute("data-time-placement", placement);
+  }
+
   function openTimePicker(field){
     var meta = getTimeFieldMeta(field);
     var parsed = parseTimeValue(meta.input.value || "09:00");
@@ -1110,6 +1389,7 @@
     refs.timePickerModal.hidden = false;
     document.body.classList.add("tasks-time-modal-open");
     renderTimePicker();
+    positionTimePicker();
     refs.timePickerDialog.focus();
   }
 
@@ -1122,6 +1402,9 @@
     }
 
     refs.timePickerModal.hidden = true;
+    refs.timePickerModal.removeAttribute("data-time-anchor");
+    refs.timePickerModal.removeAttribute("data-time-placement");
+    refs.timePickerDialog.removeAttribute("style");
     document.body.classList.remove("tasks-time-modal-open");
     state.timePicker.isOpen = false;
     state.timePicker.field = null;
@@ -1285,18 +1568,20 @@
   }
 
   function updateSummary(){
-    var tasks = state.tasks.slice();
-    var todayTasks = getTasksForDate(stripTime(new Date()), tasks);
-    var allDayCount = getWeekDays().reduce(function(total, day){
-      return total + getTasksForDate(day, tasks).filter(function(task){
-        return task.allDay && !task.done;
-      }).length;
-    }, 0);
-    var nextReminderTask = getUpcomingTasks(tasks)[0];
+    var tasks;
+    var todayTasks;
+    var nextReminderTask;
+
+    if(!refs.summaryTotalTasks || !refs.summaryTodayTasks || !refs.summaryNextAlert || !refs.summaryNextAlertCopy){
+      return;
+    }
+
+    tasks = state.tasks.slice();
+    todayTasks = getTasksForDate(stripTime(new Date()), tasks);
+    nextReminderTask = getUpcomingTasks(tasks)[0];
 
     refs.summaryTotalTasks.textContent = tasks.length;
     refs.summaryTodayTasks.textContent = todayTasks.filter(function(task){ return !task.done; }).length;
-    refs.summaryAllDayTasks.textContent = allDayCount;
 
     if(nextReminderTask){
       var nextStart = getTaskStart(nextReminderTask);
@@ -1306,6 +1591,566 @@
       refs.summaryNextAlert.textContent = "None";
       refs.summaryNextAlertCopy.textContent = "Add a task with reminders to start the live alert loop.";
     }
+  }
+
+  function clampNumber(value, minimum, maximum){
+    return Math.min(Math.max(Number(value) || 0, minimum), maximum);
+  }
+
+  function formatMinuteClock(totalMinutes){
+    var safeMinutes = clampNumber(totalMinutes, 0, 24 * 60);
+    var hours = Math.floor(safeMinutes / 60);
+    var minutes = safeMinutes % 60;
+    var date = new Date(2026, 0, 1, hours === 24 ? 23 : hours, hours === 24 ? 59 : minutes, 0, 0);
+    if(hours === 24){
+      return "12:00 AM";
+    }
+    return TIME_FORMATTER.format(date);
+  }
+
+  function getMergedTaskIntervals(tasks, rangeStart, rangeEnd){
+    var intervals = tasks.filter(function(task){
+      return !task.allDay && !task.done;
+    }).map(function(task){
+      var start = minutesFromTime(task.startTime);
+      var end = minutesFromTime(task.endTime);
+      if(start === null || end === null || end <= start){
+        return null;
+      }
+      return {
+        start: Math.max(start, rangeStart === undefined ? 0 : rangeStart),
+        end: Math.min(end, rangeEnd === undefined ? 24 * 60 : rangeEnd)
+      };
+    }).filter(function(interval){
+      return interval && interval.end > interval.start;
+    }).sort(function(a, b){
+      return a.start - b.start;
+    });
+    var merged = [];
+
+    intervals.forEach(function(interval){
+      var previous = merged[merged.length - 1];
+      if(!previous || interval.start > previous.end){
+        merged.push({ start: interval.start, end: interval.end });
+        return;
+      }
+      previous.end = Math.max(previous.end, interval.end);
+    });
+
+    return merged;
+  }
+
+  function getTaskLifecycleState(task){
+    var now = new Date();
+    var start;
+    var end;
+
+    if(task.done){
+      return "completed";
+    }
+    if(task.allDay || !sameDay(parseDateKey(task.date), stripTime(now))){
+      return "not-started";
+    }
+
+    start = getTaskStart(task);
+    end = getTaskEnd(task);
+    if(start && end && now.getTime() >= start.getTime() && now.getTime() < end.getTime()){
+      return "in-progress";
+    }
+    return "not-started";
+  }
+
+  function applyTaskLifecycle(element, task){
+    var lifecycle = getTaskLifecycleState(task);
+    element.setAttribute("data-task-state", lifecycle);
+    element.classList.toggle("is-in-progress", lifecycle === "in-progress");
+    element.classList.toggle("is-done", lifecycle === "completed");
+  }
+
+  function getFocusStreak(baseDate){
+    var streak = 0;
+    var cursor = stripTime(baseDate || new Date());
+
+    for(var offset = 0; offset < 30; offset += 1){
+      var occurrences = getTasksForDate(addDays(cursor, -offset), state.tasks);
+      if(!occurrences.length || !occurrences.some(function(task){ return task.done; })){
+        break;
+      }
+      streak += 1;
+    }
+    return streak;
+  }
+
+  function calculateLabMetrics(selectedDate){
+    var occurrences = getTasksForDate(selectedDate, state.tasks);
+    var incomplete = occurrences.filter(function(task){ return !task.done; });
+    var completedCount = occurrences.length - incomplete.length;
+    var completion = occurrences.length ? Math.round((completedCount / occurrences.length) * 100) : 0;
+    var allDayCount = incomplete.filter(function(task){ return task.allDay; }).length;
+    var mergedAllDay = getMergedTaskIntervals(incomplete, 0, 24 * 60);
+    var occupiedMinutes = mergedAllDay.reduce(function(total, interval){
+      return total + (interval.end - interval.start);
+    }, 0);
+    var workloadMinutes = occupiedMinutes + (allDayCount * 90);
+    var focusEnergy = occurrences.length ? Math.round((completion * 0.62) + (Math.min(workloadMinutes / 360, 1) * 28) + 10) : 0;
+    var heatSegments = occurrences.length ? clampNumber(Math.ceil(workloadMinutes / 60), 1, 10) : 0;
+    var heatLabel = heatSegments <= 2 ? "Calm" : heatSegments <= 5 ? "Focused" : heatSegments <= 8 ? "Loaded" : "Intense";
+    var intensity = workloadMinutes <= 180 ? "Light" : workloadMinutes <= 360 ? "Balanced" : workloadMinutes <= 540 ? "Heavy" : "Extreme";
+    var now = new Date();
+    var isToday = sameDay(selectedDate, stripTime(now));
+    var nowMinutes = now.getHours() * 60 + now.getMinutes();
+    var objective = incomplete.find(function(task){
+      return getTaskLifecycleState(task) === "in-progress";
+    }) || incomplete.find(function(task){
+      return task.allDay || !isToday || minutesFromTime(task.startTime) >= nowMinutes;
+    }) || incomplete[0] || null;
+    var nextTask = incomplete.find(function(task){
+      return !task.allDay && (!isToday || minutesFromTime(task.startTime) >= nowMinutes);
+    }) || incomplete[0] || null;
+    var busiestStart = null;
+    var busiestCount = 0;
+    var freeStart = 8 * 60;
+    var freeEnd = 20 * 60;
+    var freeDuration = 0;
+    var dayIntervals = getMergedTaskIntervals(incomplete, 8 * 60, 20 * 60);
+    var cursor = 8 * 60;
+    var badges = [];
+    var selectedDayType = sameDay(selectedDate, stripTime(new Date())) ? state.dayTypes[getTodayDayTypeKey()] : "";
+
+    for(var slot = 8 * 60; slot < 20 * 60; slot += 30){
+      var overlapCount = incomplete.filter(function(task){
+        if(task.allDay){
+          return false;
+        }
+        var start = minutesFromTime(task.startTime);
+        var end = minutesFromTime(task.endTime);
+        return start < slot + 30 && end > slot;
+      }).length;
+      if(overlapCount > busiestCount){
+        busiestCount = overlapCount;
+        busiestStart = slot;
+      }
+    }
+
+    dayIntervals.forEach(function(interval){
+      if(interval.start - cursor > freeDuration){
+        freeDuration = interval.start - cursor;
+        freeStart = cursor;
+        freeEnd = interval.start;
+      }
+      cursor = Math.max(cursor, interval.end);
+    });
+    if((20 * 60) - cursor > freeDuration){
+      freeDuration = (20 * 60) - cursor;
+      freeStart = cursor;
+      freeEnd = 20 * 60;
+    }
+
+    if(occurrences.some(function(task){
+      return !task.allDay && (minutesFromTime(task.endTime) - minutesFromTime(task.startTime)) >= 90;
+    })){
+      badges.push({ label: "Deep Work", icon: "DW" });
+    }
+    if(occurrences.some(function(task){ return !task.allDay && minutesFromTime(task.startTime) <= 8 * 60; })){
+      badges.push({ label: "Early Start", icon: "ES" });
+    }
+    if(occurrences.length && workloadMinutes <= 360){
+      badges.push({ label: "No Overload", icon: "NO" });
+    }
+    if(occurrences.length && workloadMinutes >= 120 && workloadMinutes <= 420){
+      badges.push({ label: "Balanced Day", icon: "BD" });
+    }
+    if(occurrences.some(function(task){ return normalizeRepeat(task.repeat) !== "none"; })){
+      badges.push({ label: "Repeat Ready", icon: "RR" });
+    }
+
+    var streak = getFocusStreak(selectedDate);
+    if(streak){
+      badges.unshift({ label: streak + (streak === 1 ? " Day Focus Streak" : " Day Focus Streak"), icon: "FS" });
+    }
+    if(DAY_TYPE_META[selectedDayType]){
+      badges.unshift({ label: DAY_TYPE_META[selectedDayType].label + " Pace", icon: selectedDayType === "easy" ? "EP" : selectedDayType === "normal" ? "NP" : "TP" });
+    }
+
+    return {
+      occurrences: occurrences,
+      incomplete: incomplete,
+      completedCount: completedCount,
+      completion: completion,
+      workloadMinutes: workloadMinutes,
+      focusEnergy: clampNumber(focusEnergy, 0, 100),
+      heatSegments: heatSegments,
+      heatLabel: heatLabel,
+      intensity: intensity,
+      objective: objective,
+      nextTask: nextTask,
+      busiestWindow: busiestStart === null ? "No pressure window" : formatMinuteClock(busiestStart) + " – " + formatMinuteClock(busiestStart + 30),
+      freeWindow: freeDuration > 0 ? formatMinuteClock(freeStart) + " – " + formatMinuteClock(freeEnd) : "No open window",
+      badges: badges.slice(0, 5)
+    };
+  }
+
+  function setLabProgress(fill, value, label){
+    var safeValue = Math.round(clampNumber(value, 0, 100));
+    var track;
+    if(!fill){
+      return;
+    }
+    fill.style.width = safeValue + "%";
+    fill.style.setProperty("--lab-progress", safeValue + "%");
+    track = fill.parentElement;
+    if(track){
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-label", label);
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", "100");
+      track.setAttribute("aria-valuenow", String(safeValue));
+    }
+  }
+
+  function createForgeFlag(label, className){
+    var flag = document.createElement("span");
+    flag.className = "forge-block-flag " + className;
+    flag.textContent = label;
+    return flag;
+  }
+
+  function createCelestialElement(className){
+    var element = document.createElement("span");
+    element.className = className;
+    return element;
+  }
+
+  function createOrbitalPath(){
+    var namespace = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(namespace, "svg");
+    var orbit = document.createElementNS(namespace, "path");
+
+    svg.setAttribute("class", "celestial-orbit celestial-day-arc__orbit");
+    svg.setAttribute("viewBox", "0 0 320 170");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    orbit.setAttribute("class", "celestial-orbit__arc");
+    orbit.setAttribute("d", "M 29 133 C 74 -4, 246 -4, 291 133");
+    svg.appendChild(orbit);
+    return svg;
+  }
+
+  function createCelestialBody(theme){
+    var body = createCelestialElement("celestial-body celestial-body--" + theme.body);
+    var rays = createCelestialElement("celestial-body__rays");
+    var orb = createCelestialElement("celestial-body__orb");
+    var glint = createCelestialElement("celestial-body__glint");
+
+    body.appendChild(rays);
+    body.appendChild(orb);
+    body.appendChild(glint);
+
+    if(theme.body === "moon"){
+      ["one", "two", "three"].forEach(function(name){
+        body.appendChild(createCelestialElement("celestial-body__crater celestial-body__crater--" + name));
+      });
+    }
+
+    return body;
+  }
+
+  function createCelestialCompletionBurst(){
+    var burst = createCelestialElement("celestial-completion-burst");
+    burst.setAttribute("aria-hidden", "true");
+    for(var rayIndex = 0; rayIndex < 8; rayIndex += 1){
+      var ray = document.createElement("i");
+      ray.style.setProperty("--burst-angle", (rayIndex * 45) + "deg");
+      burst.appendChild(ray);
+    }
+    return burst;
+  }
+
+  function getArcYFromX(x){
+    var progress = Math.min(Math.max((x - 9) / 82, 0), 1);
+    return 78 - (60 * Math.sin(Math.PI * progress));
+  }
+
+  function getCelestialArcLayout(tasks){
+    var allDayTasks = tasks.filter(function(task){ return task.allDay; });
+    var allDayIndex = 0;
+    var layouts = tasks.map(function(task){
+      var theme = getCelestialTheme(task.startTime, CELESTIAL_TIMEZONE, { allDay: task.allDay });
+      var x = theme.x;
+      var y = theme.y;
+
+      if(task.allDay){
+        if(allDayTasks.length === 1){
+          x = 50;
+        } else {
+          x = 17 + ((66 * allDayIndex) / (allDayTasks.length - 1));
+        }
+        y = getArcYFromX(x);
+        allDayIndex += 1;
+      }
+
+      return { task: task, theme: theme, x: x, y: y, baseX: x, collision: 0 };
+    });
+    var ordered = layouts.slice().sort(function(a, b){ return a.baseX - b.baseX; });
+    var clusters = [];
+    var cluster = [];
+    var viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+    var minimumGap = viewportWidth < 768 ? 18 : viewportWidth < 1200 ? 10 : tasks.length <= 3 ? 7 : tasks.length <= 6 ? 5.5 : 4;
+
+    ordered.forEach(function(layout){
+      var previous = cluster[cluster.length - 1];
+      if(previous && layout.baseX - previous.baseX >= minimumGap){
+        clusters.push(cluster);
+        cluster = [];
+      }
+      cluster.push(layout);
+    });
+    if(cluster.length){
+      clusters.push(cluster);
+    }
+
+    clusters.forEach(function(group){
+      var center;
+      var span;
+      var start;
+      var groupGap;
+
+      if(group.length < 2){
+        return;
+      }
+      center = group.reduce(function(total, layout){ return total + layout.baseX; }, 0) / group.length;
+      groupGap = Math.min(minimumGap, 82 / (group.length - 1));
+      span = groupGap * (group.length - 1);
+      start = Math.min(Math.max(center - (span / 2), 9), 91 - span);
+      group.forEach(function(layout, groupIndex){
+        layout.x = start + (groupGap * groupIndex);
+        layout.y = getArcYFromX(layout.x);
+        layout.collision = groupIndex;
+      });
+    });
+
+    return layouts;
+  }
+
+  function createCelestialArcMarker(layout, index){
+    var task = layout.task;
+    var theme = layout.theme;
+    var lifecycle = getTaskLifecycleState(task);
+    var marker = document.createElement("button");
+    var body = createCelestialBody(theme);
+    var number = createCelestialElement("celestial-arc-marker__number");
+    var time = createCelestialElement("celestial-arc-marker__time");
+    var detail = createCelestialElement("celestial-arc-marker__detail");
+    var detailCategory = createCelestialElement("celestial-arc-marker__category");
+    var detailTitle = document.createElement("strong");
+    var detailMeta = document.createElement("small");
+    var timeLabel = task.allDay ? "All day" : formatTimeDisplay(task.startTime);
+    var lifecycleLabel = lifecycle === "completed" ? "Completed" : lifecycle === "in-progress" ? "In progress" : "Not started";
+
+    marker.type = "button";
+    marker.className = "celestial-arc-marker celestial-theme--" + theme.name + " is-" + lifecycle;
+    marker.style.setProperty("--marker-x", layout.x + "%");
+    marker.style.setProperty("--marker-y", layout.y + "%");
+    marker.style.setProperty("--celestial-progress", String(theme.progress));
+    marker.style.setProperty("--celestial-sketch-rotation", ((theme.progress * 120) - 60).toFixed(2) + "deg");
+    marker.style.setProperty("--celestial-moon-shift", ((theme.progress * 14) - 7).toFixed(2) + "px");
+    marker.style.setProperty("--marker-stagger", Math.min(index, 12) * 70 + "ms");
+    marker.setAttribute("data-forge-task-id", task.id);
+    marker.setAttribute("data-series-id", task.seriesId || task.id);
+    marker.setAttribute("data-occurrence-date", task.date);
+    marker.setAttribute("data-celestial-theme", theme.name);
+    marker.setAttribute("data-celestial-body", theme.body);
+    marker.setAttribute("data-celestial-source", task.allDay ? "allDay" : "startTime");
+    marker.setAttribute("data-celestial-time", task.allDay ? "all-day" : String(task.startTime || ""));
+    marker.setAttribute("data-celestial-timezone", theme.timezone);
+    marker.setAttribute("data-forge-state", lifecycle);
+    marker.setAttribute("aria-label", "Task " + (index + 1) + ", " + task.title + ", " + timeLabel + ", " + lifecycle.replace("-", " ") + ". Open in day planner from the shared trajectory.");
+    if(task.allDay){
+      marker.setAttribute("data-all-day-marker", "true");
+    }
+    if(layout.collision){
+      marker.setAttribute("data-collision-lane", String(layout.collision));
+    }
+
+    body.setAttribute("aria-hidden", "true");
+    number.textContent = String(index + 1).padStart(2, "0");
+    number.setAttribute("aria-hidden", "true");
+    time.textContent = timeLabel;
+    time.setAttribute("aria-hidden", "true");
+    detail.setAttribute("aria-hidden", "true");
+    detailCategory.textContent = getTaskCategoryLabel(task) + " · " + lifecycleLabel;
+    detailTitle.textContent = task.title;
+    detailMeta.textContent = task.allDay ? "All day" : formatTimeDisplay(task.startTime) + " – " + formatTimeDisplay(task.endTime);
+    detail.appendChild(detailCategory);
+    detail.appendChild(detailTitle);
+    detail.appendChild(detailMeta);
+    marker.appendChild(body);
+    marker.appendChild(number);
+    marker.appendChild(time);
+    marker.appendChild(detail);
+    return marker;
+  }
+
+  function renderCelestialDayArc(tasks){
+    var orbit;
+    var timedCount;
+    var allDayCount;
+    var markerSize;
+    var arcHeight;
+
+    if(!refs.celestialArcCanvas || !refs.celestialArcMarkers){
+      return;
+    }
+
+    Array.prototype.forEach.call(refs.celestialArcCanvas.querySelectorAll(".celestial-day-arc__orbit"), function(existingOrbit){
+      existingOrbit.remove();
+    });
+    refs.celestialArcMarkers.innerHTML = "";
+    markerSize = getCelestialMarkerSize(tasks.length);
+    arcHeight = getCelestialArcHeight(tasks.length);
+    refs.celestialDayArc.style.setProperty("--celestial-marker-size", markerSize + "px");
+    refs.celestialDayArc.style.setProperty("--celestial-arc-height", arcHeight + "px");
+    refs.celestialDayArc.setAttribute("data-task-count", String(tasks.length));
+    refs.celestialDayArc.classList.toggle("is-empty", !tasks.length);
+    if(refs.celestialArcEmpty){
+      refs.celestialArcEmpty.hidden = Boolean(tasks.length);
+    }
+    orbit = createOrbitalPath();
+    refs.celestialArcCanvas.insertBefore(orbit, refs.celestialArcMarkers);
+
+    getCelestialArcLayout(tasks).forEach(function(layout, index){
+      refs.celestialArcMarkers.appendChild(createCelestialArcMarker(layout, index));
+    });
+
+    timedCount = tasks.filter(function(task){ return !task.allDay; }).length;
+    allDayCount = tasks.length - timedCount;
+    refs.celestialArcSummary.textContent = tasks.length ?
+      tasks.length + (tasks.length === 1 ? " task" : " tasks") + " · " + timedCount + " timed · " + allDayCount + " all-day" :
+      "No scheduled moments yet";
+  }
+
+  function renderHeroCompletion(tasks){
+    var orderedTasks;
+    var completedTasks;
+    var featuredTask;
+    var featuredLifecycle;
+    var stateName;
+    var stateLabel;
+    var eyebrow;
+    var taskTitle;
+    var taskMeta;
+
+    if(!refs.heroCompletionStudio){
+      return;
+    }
+
+    orderedTasks = tasks.slice().sort(function(a, b){
+      if(a.allDay !== b.allDay){
+        return a.allDay ? -1 : 1;
+      }
+      return minutesFromTime(a.startTime) - minutesFromTime(b.startTime);
+    });
+    completedTasks = orderedTasks.filter(function(task){ return task.done; });
+    featuredTask = completedTasks[completedTasks.length - 1] || orderedTasks.find(function(task){
+      return getTaskLifecycleState(task) === "in-progress";
+    }) || orderedTasks[0] || null;
+    featuredLifecycle = featuredTask ? getTaskLifecycleState(featuredTask) : "empty";
+
+    if(completedTasks.length){
+      stateName = "complete";
+      stateLabel = "Checked off";
+      eyebrow = "A small win, captured";
+    } else if(featuredLifecycle === "in-progress"){
+      stateName = "active";
+      stateLabel = "In progress";
+      eyebrow = "Making progress";
+    } else if(featuredTask){
+      stateName = "ready";
+      stateLabel = "Up next";
+      eyebrow = "Ready to begin";
+    } else {
+      stateName = "empty";
+      stateLabel = "Fresh page";
+      eyebrow = "A clean start";
+    }
+
+    taskTitle = featuredTask ? featuredTask.title : "Your next task will appear here";
+    taskMeta = featuredTask ? getTaskCategoryLabel(featuredTask) + " · " + (featuredTask.allDay ? "All day" : formatTimeDisplay(featuredTask.startTime) + " – " + formatTimeDisplay(featuredTask.endTime)) : "Create a task and watch the first check find its place.";
+    refs.heroCompletionStudio.setAttribute("data-completion-state", stateName);
+    renderHeroCelestialClock();
+    refs.heroCompletionDate.textContent = sameDay(state.selectedDate, stripTime(new Date())) ? "Today · " + WEEK_RANGE_FORMATTER.format(state.selectedDate) : WEEK_RANGE_FORMATTER.format(state.selectedDate);
+    refs.heroCompletionCounter.textContent = completedTasks.length + " / " + orderedTasks.length;
+    refs.heroCompletionState.textContent = stateLabel;
+    refs.heroCompletionEyebrow.textContent = eyebrow;
+    refs.heroCompletionTask.textContent = taskTitle;
+    refs.heroCompletionMeta.textContent = taskMeta;
+    refs.heroCompletionCard.setAttribute("aria-label", stateLabel + ": " + taskTitle + ". " + taskMeta);
+    if(refs.heroCompletionAnnouncement.textContent !== stateLabel + ": " + taskTitle){
+      refs.heroCompletionAnnouncement.textContent = stateLabel + ": " + taskTitle;
+    }
+  }
+
+  function renderHeroCelestialClock(currentDate){
+    var scene;
+
+    if(!refs.heroCompletionStudio){
+      return;
+    }
+
+    scene = getCurrentCelestialScene(currentDate);
+    refs.heroCompletionStudio.setAttribute("data-celestial-theme", scene.theme.name);
+    refs.heroCompletionStudio.setAttribute("data-celestial-body", scene.theme.body);
+    refs.heroCompletionStudio.setAttribute("data-celestial-source", "currentTime");
+    refs.heroCompletionStudio.setAttribute("data-celestial-time", scene.time);
+    refs.heroCompletionStudio.setAttribute("data-celestial-timezone", scene.timezone);
+    refs.heroCompletionStudio.setAttribute("data-celestial-side", scene.x < 50 ? "left" : "right");
+    refs.heroCompletionStudio.style.setProperty("--hero-celestial-x", scene.x + "%");
+    refs.heroCompletionStudio.style.setProperty("--hero-celestial-y", scene.y + "%");
+    refs.heroCompletionStudio.style.setProperty("--hero-celestial-progress", (scene.theme.progress * 100).toFixed(3));
+  }
+
+  function renderForgeBlocks(tasks){
+    if(!refs.taskForgeBlocks){
+      return;
+    }
+
+    if(state.celestialCardObserver){
+      state.celestialCardObserver.disconnect();
+    }
+    refs.taskForgeBlocks.innerHTML = "";
+    refs.forgeDateLabel.textContent = FULL_DAY_FORMATTER.format(state.selectedDate);
+    renderCelestialDayArc(tasks);
+    observeCelestialCards();
+  }
+
+  function renderProductivityLab(visibleTasks){
+    if(!refs.taskForgeBlocks){
+      return;
+    }
+
+    var metrics = calculateLabMetrics(state.selectedDate);
+    var visibleOccurrences = getTasksForDate(state.selectedDate, visibleTasks || getVisibleTasks());
+
+    renderHeroCompletion(visibleOccurrences);
+    refs.forgeFocusValue.textContent = metrics.focusEnergy + "%";
+    setLabProgress(refs.forgeFocusFill, metrics.focusEnergy, "Focus energy");
+    refs.forgeHeatValue.textContent = metrics.heatLabel;
+    refs.forgeHeatSegments.innerHTML = "";
+    for(var segmentIndex = 0; segmentIndex < 10; segmentIndex += 1){
+      var segment = document.createElement("span");
+      var heatTone = segmentIndex < 2 ? "cool" : segmentIndex < 4 ? "steady" : segmentIndex < 6 ? "warm" : segmentIndex < 8 ? "hot" : "critical";
+      segment.setAttribute("data-segment", String(segmentIndex + 1));
+      segment.setAttribute("data-heat-tone", heatTone);
+      segment.setAttribute("title", "Workload level " + (segmentIndex + 1));
+      segment.style.setProperty("--segment-index", String(segmentIndex + 1));
+      if(segmentIndex < metrics.heatSegments){
+        segment.classList.add("is-active");
+      }
+      refs.forgeHeatSegments.appendChild(segment);
+    }
+
+    renderForgeBlocks(visibleOccurrences);
   }
 
   function renderMiniMonth(){
@@ -1342,8 +2187,79 @@
     }
   }
 
+  function renderMonthView(visibleTasks){
+    if(!refs.tasksMonthGrid){
+      return;
+    }
+
+    var monthStart = new Date(state.anchorDate.getFullYear(), state.anchorDate.getMonth(), 1, 12);
+    var gridStart = startOfMonthGrid(monthStart);
+    var today = stripTime(new Date());
+    refs.tasksMonthGrid.innerHTML = "";
+
+    for(var index = 0; index < 42; index += 1){
+      var cellDate = addDays(gridStart, index);
+      var cellTasks = getTasksForDate(cellDate, visibleTasks);
+      var cell = document.createElement("article");
+      var dateButton = document.createElement("button");
+      var taskStack = document.createElement("div");
+
+      cell.className = "tasks-month-cell";
+      cell.setAttribute("data-date", dateKey(cellDate));
+      if(cellDate.getMonth() !== monthStart.getMonth()){
+        cell.classList.add("is-outside");
+      }
+      if(sameDay(cellDate, today)){
+        cell.classList.add("is-today");
+      }
+      if(sameDay(cellDate, state.selectedDate)){
+        cell.classList.add("is-selected");
+      }
+      if(cellTasks.length){
+        cell.classList.add("has-tasks");
+      }
+
+      dateButton.type = "button";
+      dateButton.className = "tasks-month-date";
+      dateButton.setAttribute("data-date", dateKey(cellDate));
+      dateButton.setAttribute("aria-label", "Select " + FULL_DAY_FORMATTER.format(cellDate));
+      dateButton.textContent = String(cellDate.getDate());
+      cell.appendChild(dateButton);
+
+      taskStack.className = "tasks-month-task-stack";
+      cellTasks.slice(0, 3).forEach(function(task){
+        var taskButton = document.createElement("button");
+        taskButton.type = "button";
+        taskButton.className = "tasks-month-task " + getTaskClass(task);
+        applyTaskLifecycle(taskButton, task);
+        taskButton.setAttribute("data-task-id", task.id);
+        taskButton.setAttribute("data-series-id", task.seriesId || task.id);
+        taskButton.setAttribute("data-occurrence-date", task.date);
+        taskButton.setAttribute("data-repeat", normalizeRepeat(task.repeat));
+        taskButton.innerHTML = "<span class=\"tasks-month-task-dot\" aria-hidden=\"true\"></span><span class=\"tasks-month-task-title\"></span>";
+        taskButton.querySelector(".tasks-month-task-title").textContent = task.title;
+        taskButton.title = task.title + (getRepeatLabel(task) ? " · Repeats " + getRepeatLabel(task).toLowerCase() : "");
+        taskStack.appendChild(taskButton);
+      });
+
+      if(cellTasks.length > 3){
+        var more = document.createElement("button");
+        more.type = "button";
+        more.className = "tasks-month-more";
+        more.setAttribute("data-date", dateKey(cellDate));
+        more.textContent = "+" + (cellTasks.length - 3) + " more";
+        more.setAttribute("aria-label", "Show " + cellTasks.length + " tasks on " + FULL_DAY_FORMATTER.format(cellDate));
+        taskStack.appendChild(more);
+      }
+
+      cell.appendChild(taskStack);
+      refs.tasksMonthGrid.appendChild(cell);
+    }
+  }
+
   function renderWeekHeader(days){
     refs.tasksWeekdays.innerHTML = "";
+    refs.tasksWeekdays.style.setProperty("--tasks-visible-days", String(days.length));
 
     var spacer = document.createElement("div");
     spacer.className = "tasks-weekday-spacer";
@@ -1354,6 +2270,7 @@
       button.type = "button";
       button.className = "tasks-day-head";
       button.setAttribute("data-date", dateKey(day));
+      button.setAttribute("aria-label", "Show " + FULL_DAY_FORMATTER.format(day));
       button.innerHTML = "<small></small><strong></strong><span></span>";
       button.querySelector("small").textContent = DAY_NAME_FORMATTER.format(day);
       button.querySelector("strong").textContent = String(day.getDate()).padStart(2, "0");
@@ -1372,6 +2289,7 @@
 
   function renderAllDayRow(days, visibleTasks){
     refs.tasksAllDayGrid.innerHTML = "";
+    refs.tasksAllDayGrid.style.setProperty("--tasks-visible-days", String(days.length));
 
     days.forEach(function(day){
       var cell = document.createElement("div");
@@ -1386,13 +2304,12 @@
         var taskButton = document.createElement("button");
         taskButton.type = "button";
         taskButton.className = "tasks-all-day-task " + getTaskClass(task);
-        if(task.done){
-          taskButton.classList.add("is-done");
-        }
+        applyTaskLifecycle(taskButton, task);
         taskButton.setAttribute("data-task-id", task.id);
         taskButton.setAttribute("data-series-id", task.seriesId || task.id);
         taskButton.setAttribute("data-occurrence-date", task.date);
-        taskButton.textContent = task.title;
+        taskButton.innerHTML = "<span class=\"tasks-event-title\"></span>";
+        taskButton.querySelector(".tasks-event-title").textContent = task.title;
         taskButton.title = task.notes || task.title;
         cell.appendChild(taskButton);
       });
@@ -1478,11 +2395,13 @@
 
   function renderTimeline(days, visibleTasks){
     var gridWidth = refs.tasksGridArea.clientWidth || 1;
-    var dayWidth = gridWidth / 7;
+    var dayWidth = gridWidth / Math.max(days.length, 1);
     var innerGap = 8;
     var totalHeight = (END_HOUR - START_HOUR) * HOUR_HEIGHT;
 
     refs.tasksGridArea.style.height = totalHeight + "px";
+    refs.tasksGridArea.style.setProperty("--tasks-visible-days", String(days.length));
+    refs.tasksGridColumns.style.setProperty("--tasks-visible-days", String(days.length));
     refs.tasksGridColumns.innerHTML = "";
     refs.tasksGridEvents.innerHTML = "";
 
@@ -1522,14 +2441,21 @@
         var event = document.createElement("button");
         event.type = "button";
         event.className = "tasks-timed-task " + getTaskClass(item.task);
-        if(item.task.done){
-          event.classList.add("is-done");
-        }
+        applyTaskLifecycle(event, item.task);
         event.setAttribute("data-task-id", item.task.id);
         event.style.left = left + "px";
         event.style.width = Math.max(columnWidth, 34) + "px";
         event.style.top = top + "px";
         event.style.height = height + "px";
+        if(height <= (HOUR_HEIGHT / 2) + 1){
+          event.classList.add("is-short-duration");
+        }
+        if(height >= HOUR_HEIGHT * 2){
+          event.classList.add("is-long-duration");
+        }
+        if(height <= 28){
+          event.classList.add("is-micro-duration");
+        }
         event.setAttribute("data-series-id", item.task.seriesId || item.task.id);
         event.setAttribute("data-occurrence-date", item.task.date);
         event.innerHTML = "<small></small><strong></strong><span></span>";
@@ -1586,6 +2512,8 @@
     var label = eventCard.querySelector("small");
     var meta = eventCard.querySelector("span");
     var titleFontSize;
+    var labelFontSize;
+    var metaFontSize;
     var attempts = 0;
     var minFontSize = 8.5;
 
@@ -1598,37 +2526,56 @@
     title.style.lineHeight = "";
     if(label){
       label.style.display = "";
+      label.style.fontSize = "";
+      label.style.lineHeight = "";
     }
     if(meta){
       meta.style.display = "";
+      meta.style.fontSize = "";
+      meta.style.lineHeight = "";
     }
 
-    if(eventCard.scrollHeight > eventCard.clientHeight){
-      if(meta){
-        meta.style.display = "none";
-      }
+    if(eventCard.classList.contains("is-short-duration")){
+      eventCard.classList.add("is-compact");
+      return;
     }
-    if(eventCard.scrollHeight > eventCard.clientHeight){
-      if(label){
-        label.style.display = "none";
-      }
-    }
+
     if(eventCard.scrollHeight > eventCard.clientHeight){
       eventCard.classList.add("is-compact");
     }
-    if(eventCard.scrollHeight > eventCard.clientHeight){
-      eventCard.classList.add("is-tight");
-    }
-    if(eventCard.scrollHeight > eventCard.clientHeight){
-      eventCard.classList.add("is-micro");
-    }
 
     titleFontSize = parseFloat(window.getComputedStyle(title).fontSize);
+    labelFontSize = label ? parseFloat(window.getComputedStyle(label).fontSize) : 0;
+    metaFontSize = meta ? parseFloat(window.getComputedStyle(meta).fontSize) : 0;
 
-    while(eventCard.scrollHeight > eventCard.clientHeight && titleFontSize > minFontSize && attempts < 10){
+    while(eventCard.scrollHeight > eventCard.clientHeight && attempts < 14){
       titleFontSize -= 0.5;
-      title.style.fontSize = titleFontSize + "px";
+      title.style.fontSize = Math.max(titleFontSize, minFontSize) + "px";
       title.style.lineHeight = "1.02";
+      if(label){
+        labelFontSize -= 0.25;
+        label.style.fontSize = Math.max(labelFontSize, 7) + "px";
+        label.style.lineHeight = "1";
+      }
+      if(meta){
+        metaFontSize -= 0.25;
+        meta.style.fontSize = Math.max(metaFontSize, 7.5) + "px";
+        meta.style.lineHeight = "1";
+      }
+      attempts += 1;
+    }
+
+    attempts = 0;
+    while(title.scrollWidth > title.clientWidth && titleFontSize > minFontSize && attempts < 12){
+      titleFontSize -= 0.5;
+      title.style.fontSize = Math.max(titleFontSize, minFontSize) + "px";
+      attempts += 1;
+    }
+
+    attempts = 0;
+    while(meta && meta.scrollWidth > meta.clientWidth && metaFontSize > 8 && attempts < 12){
+      metaFontSize -= 0.5;
+      meta.style.fontSize = Math.max(metaFontSize, 8) + "px";
       attempts += 1;
     }
   }
@@ -1639,9 +2586,7 @@
     var start = getTaskStart(task);
     var timeMeta = task.allDay ? "All day" : TIME_FORMATTER.format(start) + " - " + TIME_FORMATTER.format(getTaskEnd(task));
     item.className = "tasks-list-item " + getTaskClass(task);
-    if(task.done){
-      item.classList.add("is-done");
-    }
+    applyTaskLifecycle(item, task);
 
     item.innerHTML = [
       '<button type="button" class="tasks-list-check" data-action="toggle"></button>',
@@ -1659,6 +2604,7 @@
     item.setAttribute("data-task-id", task.id);
     item.setAttribute("data-series-id", task.seriesId || task.id);
     item.setAttribute("data-occurrence-date", task.date);
+    item.setAttribute("data-repeat", normalizeRepeat(task.repeat));
     item.querySelector("strong").textContent = task.title;
     if(task.notes){
       item.querySelector("p").textContent = task.notes;
@@ -1675,6 +2621,12 @@
     var meta = item.querySelector(".tasks-list-meta");
     meta.appendChild(createPill(timeMeta, task));
     meta.appendChild(createPill(getTaskCategoryLabel(task), task));
+    if(getRepeatLabel(task)){
+      var repeatPill = createPill(getRepeatLabel(task), task);
+      repeatPill.classList.add("tasks-repeat-badge");
+      repeatPill.setAttribute("data-repeat", normalizeRepeat(task.repeat));
+      meta.appendChild(repeatPill);
+    }
     if(options.showDate !== false){
       meta.appendChild(createPill(FULL_DAY_FORMATTER.format(parseDateKey(task.date)), task));
     }
@@ -1691,11 +2643,9 @@
 
   function renderLists(visibleTasks){
     var selectedTasks = getTasksForDate(state.selectedDate, visibleTasks);
-    var upcomingTasks = getUpcomingTasks(visibleTasks);
 
     refs.selectedDayTitle.textContent = FULL_DAY_FORMATTER.format(state.selectedDate);
     refs.selectedDayList.innerHTML = "";
-    refs.upcomingTaskList.innerHTML = "";
 
     if(!selectedTasks.length){
       refs.selectedDayList.innerHTML = '<div class="tasks-empty">No tasks are scheduled for the selected day yet. Use the form to add a timed block or an all-day task.</div>';
@@ -1704,27 +2654,94 @@
         refs.selectedDayList.appendChild(createTaskListItem(task, { showDate: false, allowEdit: true }));
       });
     }
+  }
 
-    if(!upcomingTasks.length){
-      refs.upcomingTaskList.innerHTML = '<div class="tasks-empty">No upcoming reminders are queued. Add a task with reminders enabled to populate this queue.</div>';
-    } else {
-      upcomingTasks.forEach(function(task){
-        refs.upcomingTaskList.appendChild(createTaskListItem(task));
+  function syncViewUI(){
+    var labels = {
+      day: "Day View",
+      week: "Week View",
+      month: "Month View"
+    };
+    var activeTab = null;
+
+    refs.plannerPanel.classList.toggle("is-view-day", state.view === "day");
+    refs.plannerPanel.classList.toggle("is-view-week", state.view === "week");
+    refs.plannerPanel.classList.toggle("is-view-month", state.view === "month");
+    refs.tasksScheduleView.hidden = state.view === "month";
+    refs.tasksMonthView.hidden = state.view !== "month";
+    refs.tasksViewKicker.textContent = labels[state.view];
+
+    Array.prototype.forEach.call(refs.taskViewTabs, function(tab){
+      var isActive = tab.getAttribute("data-view") === state.view;
+      tab.classList.toggle("is-active", isActive);
+      tab.setAttribute("aria-selected", String(isActive));
+      tab.setAttribute("tabindex", isActive ? "0" : "-1");
+      tab.removeAttribute("aria-current");
+      if(isActive){
+        activeTab = tab;
+      }
+    });
+
+    if(activeTab){
+      refs.tasksCalendarViewport.setAttribute("aria-labelledby", activeTab.id);
+    }
+
+    refs.prevWeekBtn.setAttribute("aria-label", "Previous " + state.view);
+    refs.nextWeekBtn.setAttribute("aria-label", "Next " + state.view);
+  }
+
+  function animateCalendarView(){
+    if(!refs.tasksCalendarViewport){
+      return;
+    }
+    refs.tasksCalendarViewport.classList.remove("is-view-entering");
+    void refs.tasksCalendarViewport.offsetWidth;
+    refs.tasksCalendarViewport.classList.add("is-view-entering");
+    window.setTimeout(function(){
+      refs.tasksCalendarViewport.classList.remove("is-view-entering");
+    }, 420);
+  }
+
+  function setCalendarView(view, options){
+    if(["day", "week", "month"].indexOf(view) === -1){
+      return;
+    }
+    options = options || {};
+    if(state.view === view && !options.force){
+      return;
+    }
+    state.view = view;
+    state.anchorDate = stripTime(state.selectedDate || state.anchorDate);
+    state.timelineScrollInitialized = false;
+    renderPlanner();
+    animateCalendarView();
+    if(state.view !== "month"){
+      window.requestAnimationFrame(function(){
+        autoScrollTimeline(true);
       });
     }
   }
 
   function renderPlanner(){
-    var days = getWeekDays();
     var visibleTasks = getVisibleTasks();
-    refs.weekRangeLabel.textContent = getWeekRangeLabel(days);
-    renderWeekHeader(days);
-    renderAllDayRow(days, visibleTasks);
-    renderTimeAxis();
-    renderTimeline(days, visibleTasks);
+    var days;
+
+    syncViewUI();
+    if(state.view === "month"){
+      refs.weekRangeLabel.textContent = MONTH_FORMATTER.format(state.anchorDate);
+      renderMonthView(visibleTasks);
+    } else {
+      days = getVisibleDays();
+      refs.weekRangeLabel.textContent = state.view === "day" ? FULL_DAY_FORMATTER.format(days[0]) : getWeekRangeLabel(days);
+      renderWeekHeader(days);
+      renderAllDayRow(days, visibleTasks);
+      renderTimeAxis();
+      renderTimeline(days, visibleTasks);
+    }
     renderMiniMonth();
     renderLists(visibleTasks);
     updateSummary();
+    renderProductivityLab(visibleTasks);
     syncNotificationUI();
   }
 
@@ -1799,6 +2816,12 @@
     renderPlanner();
     checkTaskReminders();
     showToast(isEditing ? "Task updated" : "Task saved", isEditing ? task.title + " has been updated." : task.title + " has been added to the planner.");
+    refs.taskSubmitBtn.classList.add("is-lab-saved");
+    refs.taskSubmitBtn.textContent = isEditing ? "Task Updated" : "Task Forged";
+    window.setTimeout(function(){
+      refs.taskSubmitBtn.classList.remove("is-lab-saved");
+      renderTaskFormMode();
+    }, 1000);
     scrollPlannerIntoView();
   }
 
@@ -1811,6 +2834,8 @@
   }
 
   function toggleTaskCompletion(taskId, occurrenceDateKey){
+    var completedNow = false;
+
     state.tasks = state.tasks.map(function(task){
       var completedDates;
       var isOneTime;
@@ -1830,6 +2855,7 @@
         });
       } else {
         completedDates.push(occurrenceDateKey);
+        completedNow = true;
       }
 
       return Object.assign({}, task, {
@@ -1840,6 +2866,29 @@
 
     saveTasks();
     renderPlanner();
+    if(completedNow){
+      runCompletionFeedback(taskId, occurrenceDateKey);
+    }
+  }
+
+  function runCompletionFeedback(taskId, occurrenceDateKey){
+    var matches = document.querySelectorAll('[data-series-id="' + taskId + '"][data-occurrence-date="' + occurrenceDateKey + '"]');
+    document.body.classList.remove("is-task-completing");
+    void document.body.offsetWidth;
+    document.body.classList.add("is-task-completing");
+    Array.prototype.forEach.call(matches, function(match){
+      match.classList.add("just-completed");
+    });
+
+    if(state.completionFeedbackTimer){
+      window.clearTimeout(state.completionFeedbackTimer);
+    }
+    state.completionFeedbackTimer = window.setTimeout(function(){
+      document.body.classList.remove("is-task-completing");
+      Array.prototype.forEach.call(document.querySelectorAll(".just-completed"), function(match){
+        match.classList.remove("just-completed");
+      });
+    }, 900);
   }
 
   function deleteTask(taskId){
@@ -1925,6 +2974,182 @@
     renderPlanner();
   }
 
+  function handleMonthSelection(event){
+    if(event.target.closest("[data-task-id]")){
+      handleTaskSelect(event);
+      return;
+    }
+    handleWeekdaySelection(event);
+  }
+
+  function findRenderedTaskElement(taskId, seriesId, occurrenceDateKey){
+    var candidates = document.querySelectorAll("#tasksCalendarViewport [data-task-id][data-occurrence-date]");
+    return Array.prototype.find.call(candidates, function(candidate){
+      return candidate.getAttribute("data-occurrence-date") === occurrenceDateKey &&
+        (candidate.getAttribute("data-task-id") === taskId || candidate.getAttribute("data-series-id") === seriesId);
+    }) || null;
+  }
+
+  function handleForgeTaskSelect(event){
+    var block = event.target.closest("[data-forge-task-id][data-occurrence-date]");
+    var occurrenceDate;
+    var taskId;
+    var seriesId;
+    var reduceMotion;
+
+    if(!block){
+      return;
+    }
+
+    occurrenceDate = parseDateKey(block.getAttribute("data-occurrence-date"));
+    if(!occurrenceDate){
+      return;
+    }
+    taskId = block.getAttribute("data-forge-task-id");
+    seriesId = block.getAttribute("data-series-id") || taskId.split("::")[0];
+    reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    state.selectedDate = occurrenceDate;
+    state.anchorDate = occurrenceDate;
+    state.view = "day";
+    state.timelineScrollInitialized = false;
+    renderPlanner();
+    animateCalendarView();
+
+    window.requestAnimationFrame(function(){
+      var target = findRenderedTaskElement(taskId, seriesId, dateKey(occurrenceDate));
+      var planner = document.getElementById("section-planner");
+      if(planner){
+        planner.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
+      if(!target){
+        return;
+      }
+      target.classList.add("is-forge-highlight");
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center", inline: "nearest" });
+      if(state.forgeHighlightTimer){
+        window.clearTimeout(state.forgeHighlightTimer);
+      }
+      state.forgeHighlightTimer = window.setTimeout(function(){
+        target.classList.remove("is-forge-highlight");
+      }, reduceMotion ? 80 : 1900);
+    });
+  }
+
+  function resetCelestialPointer(block){
+    if(!block){
+      return;
+    }
+    block.style.removeProperty("--celestial-tilt-x");
+    block.style.removeProperty("--celestial-tilt-y");
+    block.style.removeProperty("--celestial-shift-x");
+    block.style.removeProperty("--celestial-shift-y");
+    block.style.removeProperty("--celestial-scene-x");
+    block.style.removeProperty("--celestial-scene-y");
+    block.style.removeProperty("--celestial-body-x");
+    block.style.removeProperty("--celestial-body-y");
+    block.style.removeProperty("--celestial-glass-x");
+    block.style.removeProperty("--celestial-glass-y");
+    block.classList.remove("is-celestial-pointed");
+  }
+
+  function canUseCelestialPointer(){
+    return window.matchMedia &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      window.innerWidth >= 768;
+  }
+
+  function updateCelestialPointer(){
+    var block = state.celestialPointerTarget;
+    var pointer = state.celestialPointerEvent;
+    var rect;
+    var normalizedX;
+    var normalizedY;
+
+    state.celestialPointerFrame = null;
+    if(!block || !pointer || !document.documentElement.contains(block) || !canUseCelestialPointer()){
+      resetCelestialPointer(block);
+      return;
+    }
+
+    rect = block.getBoundingClientRect();
+    normalizedX = Math.min(Math.max((pointer.clientX - rect.left) / Math.max(rect.width, 1), 0), 1) - 0.5;
+    normalizedY = Math.min(Math.max((pointer.clientY - rect.top) / Math.max(rect.height, 1), 0), 1) - 0.5;
+    block.style.setProperty("--celestial-tilt-x", (-normalizedY * 5).toFixed(2) + "deg");
+    block.style.setProperty("--celestial-tilt-y", (normalizedX * 6).toFixed(2) + "deg");
+    block.style.setProperty("--celestial-shift-x", (normalizedX * 8).toFixed(2) + "px");
+    block.style.setProperty("--celestial-shift-y", (normalizedY * 6).toFixed(2) + "px");
+    block.style.setProperty("--celestial-scene-x", (-normalizedX * 3).toFixed(2) + "px");
+    block.style.setProperty("--celestial-scene-y", (-normalizedY * 2).toFixed(2) + "px");
+    block.style.setProperty("--celestial-body-x", (normalizedX * 5.5).toFixed(2) + "px");
+    block.style.setProperty("--celestial-body-y", (normalizedY * 4.5).toFixed(2) + "px");
+    block.style.setProperty("--celestial-glass-x", (normalizedX * 1.4).toFixed(2) + "px");
+    block.style.setProperty("--celestial-glass-y", (normalizedY * 1.1).toFixed(2) + "px");
+    block.classList.add("is-celestial-pointed");
+  }
+
+  function handleCelestialPointerMove(event){
+    var block = event.target.closest(".celestial-task-card");
+
+    if(!block || !canUseCelestialPointer()){
+      return;
+    }
+    if(state.celestialPointerTarget && state.celestialPointerTarget !== block){
+      resetCelestialPointer(state.celestialPointerTarget);
+    }
+    state.celestialPointerTarget = block;
+    state.celestialPointerEvent = { clientX: event.clientX, clientY: event.clientY };
+    if(!state.celestialPointerFrame){
+      state.celestialPointerFrame = window.requestAnimationFrame(updateCelestialPointer);
+    }
+  }
+
+  function handleCelestialPointerOut(event){
+    var block = event.target.closest(".celestial-task-card");
+
+    if(!block || (event.relatedTarget && block.contains(event.relatedTarget))){
+      return;
+    }
+    resetCelestialPointer(block);
+    if(state.celestialPointerTarget === block){
+      state.celestialPointerTarget = null;
+      state.celestialPointerEvent = null;
+    }
+  }
+
+  function observeCelestialCards(){
+    var cards;
+    var observed;
+
+    if(!refs.taskForgeBlocks){
+      return;
+    }
+    cards = refs.taskForgeBlocks.querySelectorAll(".celestial-task-card");
+    observed = Array.prototype.slice.call(cards);
+    if(refs.celestialDayArc){
+      observed.push(refs.celestialDayArc);
+    }
+    if(!("IntersectionObserver" in window)){
+      observed.forEach(function(element){
+        element.classList.add("is-celestial-visible");
+      });
+      return;
+    }
+
+    if(!state.celestialCardObserver){
+      state.celestialCardObserver = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          entry.target.classList.toggle("is-celestial-visible", entry.isIntersecting);
+        });
+      }, { rootMargin: "160px 0px", threshold: 0.04 });
+    }
+
+    observed.forEach(function(element){
+      state.celestialCardObserver.observe(element);
+    });
+  }
+
   function attachEvents(){
     refs.taskForm.addEventListener("submit", handleCreateTask);
     refs.taskForm.addEventListener("reset", function(){
@@ -1956,9 +3181,13 @@
       state.dayTypes[getTodayDayTypeKey()] = selectedType;
       saveDayTypes();
       renderDayType();
+      renderProductivityLab(getVisibleTasks());
       showToast("Day category saved", DAY_TYPE_META[selectedType].message);
     });
-    if(refs.taskRepeatOptions && refs.taskRepeatInterval && refs.taskRepeatUnit){
+    if(refs.taskRepeat){
+      refs.taskRepeat.addEventListener("change", syncRepeatUI);
+    }
+    if(refs.taskRepeatOptions){
       refs.taskRepeatOptions.addEventListener("click", function(event){
         var button = event.target.closest("[data-repeat]");
         if(!button){
@@ -1968,7 +3197,11 @@
         refs.taskRepeat.value = button.getAttribute("data-repeat");
         syncRepeatUI();
       });
+    }
+    if(refs.taskRepeatInterval){
       refs.taskRepeatInterval.addEventListener("input", syncRepeatUI);
+    }
+    if(refs.taskRepeatUnit){
       refs.taskRepeatUnit.addEventListener("change", syncRepeatUI);
     }
     refs.taskLane.addEventListener("change", function(){
@@ -1986,23 +3219,51 @@
       renderPlanner();
     });
 
+    refs.taskViewSwitch.addEventListener("click", function(event){
+      var tab = event.target.closest("[data-view]");
+      if(!tab){
+        return;
+      }
+      setCalendarView(tab.getAttribute("data-view"));
+    });
+    refs.taskViewSwitch.addEventListener("keydown", function(event){
+      if(event.key !== "ArrowLeft" && event.key !== "ArrowRight"){
+        return;
+      }
+      var tabs = Array.prototype.slice.call(refs.taskViewTabs);
+      var currentIndex = tabs.indexOf(document.activeElement);
+      if(currentIndex === -1){
+        return;
+      }
+      event.preventDefault();
+      var direction = event.key === "ArrowRight" ? 1 : -1;
+      var nextTab = tabs[(currentIndex + direction + tabs.length) % tabs.length];
+      nextTab.focus();
+      setCalendarView(nextTab.getAttribute("data-view"));
+    });
+
     refs.prevWeekBtn.addEventListener("click", function(){
-      state.anchorDate = addDays(state.anchorDate, -7);
+      state.anchorDate = getPeriodStep(-1);
       state.selectedDate = state.anchorDate;
       renderPlanner();
+      animateCalendarView();
     });
 
     refs.nextWeekBtn.addEventListener("click", function(){
-      state.anchorDate = addDays(state.anchorDate, 7);
+      state.anchorDate = getPeriodStep(1);
       state.selectedDate = state.anchorDate;
       renderPlanner();
+      animateCalendarView();
     });
 
     refs.todayWeekBtn.addEventListener("click", function(){
       state.anchorDate = stripTime(new Date());
       state.selectedDate = stripTime(new Date());
       renderPlanner();
-      autoScrollTimeline(true);
+      animateCalendarView();
+      if(state.view !== "month"){
+        autoScrollTimeline(true);
+      }
     });
 
     refs.notificationPermissionBtn.addEventListener("click", requestNotificationPermission);
@@ -2071,12 +3332,18 @@
     refs.tasksWeekdays.addEventListener("click", handleWeekdaySelection);
     refs.tasksAllDayGrid.addEventListener("click", handleTaskSelect);
     refs.tasksGridEvents.addEventListener("click", handleTaskSelect);
+    refs.tasksMonthGrid.addEventListener("click", handleMonthSelection);
     refs.selectedDayList.addEventListener("click", handleListAction);
-    refs.upcomingTaskList.addEventListener("click", handleListAction);
+    refs.taskForgeBlocks.addEventListener("click", handleForgeTaskSelect);
+    refs.celestialArcMarkers.addEventListener("click", handleForgeTaskSelect);
+    refs.taskForgeBlocks.addEventListener("pointermove", handleCelestialPointerMove);
+    refs.taskForgeBlocks.addEventListener("pointerout", handleCelestialPointerOut);
+    refs.taskForgeBlocks.addEventListener("pointercancel", handleCelestialPointerOut);
 
     window.addEventListener("resize", function(){
       renderPlanner();
       renderDatePicker();
+      positionTimePicker();
     });
     document.addEventListener("click", function(event){
       if(state.datePicker.isOpen && !refs.taskDateField.contains(event.target)){
@@ -2144,6 +3411,14 @@
     refs.taskNotes = document.getElementById("taskNotes");
     refs.taskTimeGrid = document.getElementById("taskTimeGrid");
     refs.taskSearch = document.getElementById("taskSearch");
+    refs.plannerPanel = document.querySelector(".tasks-panel--planner");
+    refs.taskViewSwitch = document.querySelector(".tasks-view-switch");
+    refs.taskViewTabs = document.querySelectorAll(".tasks-view-tab[data-view]");
+    refs.tasksViewKicker = document.getElementById("tasksViewKicker");
+    refs.tasksCalendarViewport = document.getElementById("tasksCalendarViewport");
+    refs.tasksScheduleView = document.getElementById("tasksScheduleView");
+    refs.tasksMonthView = document.getElementById("tasksMonthView");
+    refs.tasksMonthGrid = document.getElementById("tasksMonthGrid");
     refs.prevWeekBtn = document.getElementById("prevWeekBtn");
     refs.nextWeekBtn = document.getElementById("nextWeekBtn");
     refs.todayWeekBtn = document.getElementById("todayWeekBtn");
@@ -2158,7 +3433,6 @@
     refs.tasksNowLine = document.getElementById("tasksNowLine");
     refs.selectedDayTitle = document.getElementById("selectedDayTitle");
     refs.selectedDayList = document.getElementById("selectedDayList");
-    refs.upcomingTaskList = document.getElementById("upcomingTaskList");
     refs.notificationPermissionBtn = document.getElementById("notificationPermissionBtn");
     refs.notificationStatus = document.getElementById("notificationStatus");
     refs.timePickerModal = document.getElementById("timePickerModal");
@@ -2179,9 +3453,32 @@
     refs.miniMonthGrid = document.getElementById("miniMonthGrid");
     refs.summaryTotalTasks = document.getElementById("summaryTotalTasks");
     refs.summaryTodayTasks = document.getElementById("summaryTodayTasks");
-    refs.summaryAllDayTasks = document.getElementById("summaryAllDayTasks");
+    refs.summaryDayType = document.getElementById("summaryDayType");
+    refs.summaryDayTypeCopy = document.getElementById("summaryDayTypeCopy");
     refs.summaryNextAlert = document.getElementById("summaryNextAlert");
     refs.summaryNextAlertCopy = document.getElementById("summaryNextAlertCopy");
+    refs.heroCompletionStudio = document.getElementById("heroCompletionStudio");
+    refs.heroCompletionDate = document.getElementById("heroCompletionDate");
+    refs.heroCompletionCounter = document.getElementById("heroCompletionCounter");
+    refs.heroCompletionCard = document.getElementById("heroCompletionCard");
+    refs.heroCompletionState = document.getElementById("heroCompletionState");
+    refs.heroCompletionEyebrow = document.getElementById("heroCompletionEyebrow");
+    refs.heroCompletionTask = document.getElementById("heroCompletionTask");
+    refs.heroCompletionMeta = document.getElementById("heroCompletionMeta");
+    refs.heroCompletionAnnouncement = document.getElementById("heroCompletionAnnouncement");
+    refs.heroCelestialIllustration = document.getElementById("heroCelestialIllustration");
+    refs.heroCelestialBody = document.getElementById("heroCelestialBody");
+    refs.celestialDayArc = document.getElementById("celestialDayArc");
+    refs.celestialArcCanvas = document.getElementById("celestialArcCanvas");
+    refs.celestialArcMarkers = document.getElementById("celestialArcMarkers");
+    refs.celestialArcSummary = document.getElementById("celestialArcSummary");
+    refs.celestialArcEmpty = document.getElementById("celestialArcEmpty");
+    refs.taskForgeBlocks = document.getElementById("taskForgeBlocks");
+    refs.forgeDateLabel = document.getElementById("forgeDateLabel");
+    refs.forgeFocusValue = document.getElementById("forgeFocusValue");
+    refs.forgeFocusFill = document.getElementById("forgeFocusFill");
+    refs.forgeHeatValue = document.getElementById("forgeHeatValue");
+    refs.forgeHeatSegments = document.getElementById("forgeHeatSegments");
   }
 
   function init(){
@@ -2199,7 +3496,10 @@
       autoScrollTimeline(true);
     });
     checkTaskReminders();
-    state.reminderTicker = window.setInterval(checkTaskReminders, CHECK_INTERVAL_MS);
+    state.reminderTicker = window.setInterval(function(){
+      checkTaskReminders();
+      renderHeroCelestialClock();
+    }, CHECK_INTERVAL_MS);
   }
 
   document.addEventListener("DOMContentLoaded", init);

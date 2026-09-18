@@ -249,24 +249,37 @@
     var reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     var videoPools = {
       light: [
+        "videos/home/light/11904015_3840_2160_24fps.mp4",
+        "videos/home/light/11904079_3840_2160_30fps.mp4",
         "videos/home/light/12146777_3840_2160_30fps.mp4",
+        "videos/home/light/13661116-hd_1920_1080_30fps.mp4",
+        "videos/home/light/18069785-uhd_3840_2160_30fps.mp4",
+        "videos/home/light/18069804-uhd_3840_2160_24fps.mp4",
         "videos/home/light/3752416-hd_1920_1080_24fps.mp4",
         "videos/home/light/5849612-hd_1920_1080_30fps.mp4",
-        "videos/home/light/5849627-hd_1920_1080_30fps.mp4"
+        "videos/home/light/5849627-hd_1920_1080_30fps.mp4",
+        "videos/home/light/6787191-uhd_3840_2160_30fps.mp4",
+        "videos/home/light/8084494-uhd_3840_2160_25fps.mp4"
       ],
       dark: [
         "videos/home/dark/11895738-hd_1920_1080_25fps.mp4",
         "videos/home/dark/13002923-hd_1920_1080_30fps.mp4",
+        "videos/home/dark/14828551_1920_1080_30fps.mp4",
         "videos/home/dark/15292805_3840_2160_50fps.mp4",
+        "videos/home/dark/15717707_1920_1080_30fps.mp4",
+        "videos/home/dark/16638189_3840_2160_24fps.mp4",
         "videos/home/dark/2750156-uhd_3840_2160_24fps.mp4",
         "videos/home/dark/3752416-hd_1920_1080_24fps.mp4",
         "videos/home/dark/3755079-uhd_4096_2160_25fps.mp4",
         "videos/home/dark/3945446-uhd_4096_2160_25fps.mp4",
         "videos/home/dark/4409226-hd_1920_1080_18fps.mp4",
+        "videos/home/dark/8084618-uhd_3840_2160_25fps.mp4",
+        "videos/home/dark/8327795-uhd_3840_2160_25fps.mp4",
         "videos/home/dark/8428319-uhd_3840_2160_25fps.mp4"
       ]
     };
     var selectedVideos = {};
+    var failedVideos = { light: [], dark: [] };
 
     function getTheme() {
       return document.documentElement.getAttribute("data-theme") === "light"
@@ -277,27 +290,29 @@
     function chooseVideo(theme) {
       var pool = videoPools[theme];
       var storageKey = "home-background-video-" + theme;
-      var previousIndex = -1;
+      var previousVideo = "";
 
       try {
-        previousIndex = parseInt(window.sessionStorage.getItem(storageKey), 10);
+        previousVideo = window.sessionStorage.getItem(storageKey) || "";
       } catch (error) {}
 
-      var nextIndex;
-      if (pool.length > 1 && previousIndex >= 0 && previousIndex < pool.length) {
-        nextIndex = Math.floor(Math.random() * (pool.length - 1));
-        if (nextIndex >= previousIndex) {
-          nextIndex += 1;
-        }
-      } else {
-        nextIndex = Math.floor(Math.random() * pool.length);
-      }
+      var availableVideos = pool.filter(function (source) {
+        return failedVideos[theme].indexOf(source) === -1;
+      });
+      if (!availableVideos.length) return "";
+
+      var candidates = availableVideos.length > 1
+        ? availableVideos.filter(function (source) { return source !== previousVideo; })
+        : availableVideos;
+      if (!candidates.length) candidates = availableVideos;
+
+      var nextVideo = candidates[Math.floor(Math.random() * candidates.length)];
 
       try {
-        window.sessionStorage.setItem(storageKey, String(nextIndex));
+        window.sessionStorage.setItem(storageKey, nextVideo);
       } catch (error) {}
 
-      return pool[nextIndex];
+      return nextVideo;
     }
 
     function getSelectedVideo(theme) {
@@ -320,6 +335,10 @@
 
       var theme = getTheme();
       var nextSource = getSelectedVideo(theme);
+      if (!nextSource) {
+        deactivateVideo();
+        return;
+      }
 
       if (video.getAttribute("src") !== nextSource) {
         video.classList.remove("is-active");
@@ -349,6 +368,15 @@
     }
 
     video.addEventListener("canplay", activateVideo);
+    video.addEventListener("error", function () {
+      var failedTheme = video.getAttribute("data-video-theme") || getTheme();
+      var failedSource = video.getAttribute("src");
+      if (failedVideos[failedTheme] && failedSource && failedVideos[failedTheme].indexOf(failedSource) === -1) {
+        failedVideos[failedTheme].push(failedSource);
+      }
+      delete selectedVideos[failedTheme];
+      window.setTimeout(activateVideo, 0);
+    });
 
     var themeObserver = new MutationObserver(function (mutations) {
       var themeChanged = mutations.some(function (mutation) {

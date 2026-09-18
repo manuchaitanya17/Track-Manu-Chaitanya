@@ -11,13 +11,14 @@
   <link rel="stylesheet" href="fonts/icomoon/style.css">
   <link rel="stylesheet" href="css/bootstrap.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/experience-pages.css">
+  <link rel="stylesheet" href="css/experience-pages.css?v=20260918-5">
   <link rel="stylesheet" href="css/mobile-responsive.css">
   <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,700" rel="stylesheet">
   <link rel="stylesheet" href="css/home-page-system.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
 </head>
-<body class="experience-body" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
+<body class="experience-body experience-crwi-page" data-spy="scroll" data-target="#pb-navbar" data-offset="200">
   <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
     <div class="container">
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#nav-crwi-united-mining" aria-controls="nav-crwi-united-mining" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,7 +30,6 @@
           <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
           <li class="nav-item"><a class="nav-link" href="#section-project-overview">Overview</a></li>
           <li class="nav-item"><a class="nav-link" href="#section-project-deliverables">Deliverables</a></li>
-          <li class="nav-item"><a class="nav-link" href="#section-project-snapshot">Project Snapshot</a></li>
         </ul>
       </div>
     </div>
@@ -43,7 +43,7 @@
           <div class="experience-meta reveal"><div class="experience-meta-chip">CRW-I</div><div class="experience-meta-chip">11 Enhancements</div><div class="experience-meta-chip">32 Runtime Modules</div><div class="experience-meta-chip">5 PDF Templates</div></div>
           <p class="experience-lead reveal">A consolidated NetSuite portfolio spanning inventory adjustments, approvals, purchase controls, transaction classification, revision tracking, VAT handling, and PDF output. Duplicate archive snapshots are collapsed into 11 distinct capability packages.</p>
           <div class="hero-strip reveal"><div class="hero-node"><div class="hero-node-label">Operations</div><strong>Inventory + Purchasing</strong><span>Adjustment workflows, WBS fields, costing, and budget controls</span></div><div class="hero-node"><div class="hero-node-label">Governance</div><strong>Approvals + Revisions</strong><span>Comments, lists, rejection detail, and PO revision tracking</span></div><div class="hero-node"><div class="hero-node-label">Outputs</div><strong>PDF + Classification</strong><span>Transaction documents, VAT behavior, and Department-to-Activity mapping</span></div></div>
-          <div class="experience-actions reveal"><a href="experience-crwi-united-mining-documentation.html" class="btn btn-primary px-4 py-3">Open Documentation</a><a href="experience-crwi-united-mining-code.html" class="btn btn-secondary px-4 py-3">Open Code Explorer</a></div>
+          <div class="experience-actions reveal"><a href="experience-crwi-united-mining-documentation.html" class="btn btn-primary px-4 py-3">View Documentation</a><a href="experience-crwi-united-mining-code.html" class="btn btn-secondary px-4 py-3">Explore Code</a></div>
         </div>
         <div class="col-xl-5 col-lg-5">
           <div class="experience-panel reveal">
@@ -66,7 +66,7 @@
           <h3>Documentation</h3>
           <p class="experience-card-copy">A source-derived architecture record covering inventory controls, approvals, WBS and budget logic, PDF output, VAT behavior, classification mapping, and revision governance.</p>
           <div class="experience-card-meta"><span class="experience-tag">Source-Derived</span><span class="experience-tag">Architecture</span><span class="experience-tag">Workflow</span></div>
-          <div class="experience-card-footer"><span>Start here for the implementation narrative and source evidence.</span><a href="experience-crwi-united-mining-documentation.html" class="btn btn-outline-primary">Open Documentation</a></div>
+          <div class="experience-card-footer"><span>Start here for the implementation narrative and source evidence.</span><a href="experience-crwi-united-mining-documentation.html" class="btn btn-outline-primary">View Documentation</a></div>
         </article>
         <article class="experience-card reveal">
           <div class="experience-card-logo experience-card-logo--wide"><img src="images/experience/united-mining.svg" alt="United Mining Industries"></div>
@@ -74,28 +74,36 @@
           <h3>Code Explorer</h3>
           <p class="experience-card-copy">A deduplicated explorer containing one canonical project folder per United Mining capability and only one copy of byte-identical source files.</p>
           <div class="experience-card-meta"><span class="experience-tag">Read-Only</span><span class="experience-tag">Scripts + Objects</span><span class="experience-tag">SDF Source</span></div>
-          <div class="experience-card-footer"><span>Inspect the implementation file by file in its project hierarchy.</span><a href="experience-crwi-united-mining-code.html" class="btn btn-outline-primary">Open Code</a></div>
+          <div class="experience-card-footer"><span>Inspect the implementation file by file in its project hierarchy.</span><a href="experience-crwi-united-mining-code.html" class="btn btn-outline-primary">Explore Code</a></div>
         </article>
       </div>
     </div>
   </section>
-  <section class="experience-section pt-0" id="section-project-snapshot">
-    <div class="experience-shell"><div class="experience-surface reveal">
-      <div class="surface-kicker">Implementation Surface</div>
-      <h3>What the United Mining Source Contains</h3>
-      <p class="surface-copy">The cards below summarize the implementation signals found in the supplied source package.</p>
-      <div class="snapshot-grid"><div class="snapshot-card"><strong>Inventory Adjustment</strong><p>Parent, child, native transaction, inventory-detail, sourcing, and approval flows operate as one control family.</p></div><div class="snapshot-card"><strong>Approval Governance</strong><p>Comments, approval lists, rule sequencing, and rejection details span bills, journals, and purchase orders.</p></div><div class="snapshot-card"><strong>PO Cost Controls</strong><p>WBS classifications, line amounts, approved amounts, early approval, and over-budget checks shape purchasing behavior.</p></div><div class="snapshot-card"><strong>Department Mapping</strong><p>Client and server modules derive Activity values from Department configuration.</p></div><div class="snapshot-card"><strong>Document Output</strong><p>Purchase Order, Invoice, and Item Receipt assets package controlled transaction printing.</p></div><div class="snapshot-card"><strong>Finance Integrity</strong><p>Non-refundable VAT handling and Purchase Order revision tracking protect downstream accounting and audit context.</p></div></div>
-    </div></div>
-  </section>
-  <footer class="site-footer">
-    <div class="container">
-      <div class="row mb-5">
-        <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="index.html" class="text-primary">Manu Chaitanya</a>
-        </p>
-      </div>
-    </div>
-  </footer>
+<footer class="site-footer">
+		<div class="container">
+
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
+
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+
+					</p>
+				</div>
+			</div>
+
+		</div>
+	</footer>
   <script src="js/vendor/jquery.min.js"></script>
   <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
   <script src="js/vendor/popper.min.js"></script>
@@ -105,7 +113,7 @@
   <script src="js/vendor/jquery.waypoints.min.js"></script>
   <script src="js/custom.js"></script>
   <script src="js/experience-pages.js"></script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/home-page-system.js"></script>
   <script src="js/theme-toggle.js"></script>
 </body>

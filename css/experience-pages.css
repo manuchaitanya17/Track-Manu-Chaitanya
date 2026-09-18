@@ -174,6 +174,71 @@ body.experience-body {
   margin-bottom: 12px;
 }
 
+body:is(.experience-program-i-page, .experience-program-ii-page) .experience-actions .btn,
+body:is(.experience-program-i-page, .experience-program-ii-page) .experience-card-footer .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+
+body:is(.experience-program-ii-page, .experience-crwi-page) .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+body.experience-crwi-page .experience-actions .btn,
+body.experience-crwi-page .experience-card-footer .btn {
+  max-width: 100%;
+  white-space: normal;
+}
+
+body.experience-crwi-page .experience-card-footer {
+  flex-wrap: wrap;
+}
+
+body.experience-crwi-page .experience-card-footer > span {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+body.experience-crwi-page .experience-card-footer .btn {
+  flex: 0 1 auto;
+  min-width: 186px;
+  min-height: 52px;
+  padding-inline: 1.35rem;
+}
+
+body:is(.experience-program-i-page, .experience-program-ii-page) .experience-card-footer {
+  flex-wrap: wrap;
+}
+
+body:is(.experience-program-i-page, .experience-program-ii-page) .experience-card-footer > span {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+body:is(.experience-program-i-page, .experience-program-ii-page) .experience-card-footer .btn {
+  flex: 0 1 auto;
+  min-width: 186px;
+  min-height: 52px;
+  padding-inline: 1.35rem;
+}
+
+body.experience-krayden-page .experience-title {
+  font-size: clamp(2.8rem, 4vw, 3.55rem);
+}
+
+body.experience-krayden-page .krayden-delivery-title {
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
+}
+
 .experience-panel,
 .experience-card,
 .experience-surface,
@@ -462,6 +527,52 @@ body.experience-body {
   color: rgba(255,255,255,0.62);
   font-size: 0.9rem;
   line-height: 1.5;
+}
+
+.experience-program-footer {
+  padding-block: 2rem !important;
+}
+
+.experience-program-footer__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.experience-program-footer__brand {
+  width: max-content;
+  color: var(--tahoe-text, #fff);
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.experience-program-footer p {
+  margin: 0;
+  color: var(--tahoe-text-muted, var(--exp-muted));
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.experience-program-footer__links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.experience-program-footer__links a {
+  color: var(--tahoe-text-muted, var(--exp-muted));
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.experience-program-footer__brand:hover,
+.experience-program-footer__brand:focus-visible,
+.experience-program-footer__links a:hover,
+.experience-program-footer__links a:focus-visible {
+  color: var(--tahoe-blue-strong, var(--exp-blue));
 }
 
 .inline-surface-grid {
@@ -1214,6 +1325,44 @@ body.experience-body {
   .experience-actions .btn {
     width: 100%;
     margin-right: 0;
+  }
+
+  body:is(.experience-program-i-page, .experience-program-ii-page) .experience-card-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  body:is(.experience-program-i-page, .experience-program-ii-page) .experience-card-footer .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body.experience-crwi-page .experience-card-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  body.experience-crwi-page .experience-card-footer .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body.experience-krayden-page .krayden-delivery-title {
+    white-space: normal;
+  }
+
+  .experience-program-footer__inner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.7rem;
+  }
+
+  .experience-program-footer__brand {
+    width: auto;
+  }
+
+  .experience-program-footer__links {
+    justify-content: center;
   }
 
   .experience-card,

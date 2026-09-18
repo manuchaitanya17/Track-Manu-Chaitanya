@@ -9,10 +9,15 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="fonts/icomoon/style.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
-  <link rel="stylesheet" href="css/tasks-page.css">
+  <link rel="stylesheet" href="css/tasks-page.css?v=20260916-3">
   <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,700" rel="stylesheet">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
+  <link rel="stylesheet" href="css/tasks-lab.css?v=20260918-33">
 </head>
 <body class="tasks-page">
+  <canvas class="tasks-lab-canvas" id="tasksLabCanvas" aria-hidden="true"></canvas>
+  <div class="tasks-lab-noise" aria-hidden="true"></div>
+
   <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
     <div class="container">
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarsTasks" aria-controls="navbarsTasks" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,10 +27,12 @@
       <div class="collapse navbar-collapse justify-content-md-center" id="navbarsTasks">
         <ul class="navbar-nav">
           <li class="nav-item"><a class="nav-link" href="index.html">Back</a></li>
-          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-          <li class="nav-item active"><a class="nav-link" href="#section-overview">Overview</a></li>
-          <li class="nav-item"><a class="nav-link" href="#section-planner">Planner</a></li>
-          <li class="nav-item"><a class="nav-link" href="#section-upcoming">Queue</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#section-home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="academic.html">Bennett University</a></li>
+          <li class="nav-item"><a class="nav-link" href="experince.html">Crowe Horwath</a></li>
+          <li class="nav-item active"><a class="nav-link active" href="tasks.html" aria-current="page">Task</a></li>
+          <li class="nav-item"><a class="nav-link" href="trackmanu.html#overview">Track</a></li>
+          <li class="nav-item"><a class="nav-link" href="calendar.html">Calendar</a></li>
         </ul>
       </div>
     </div>
@@ -34,48 +41,122 @@
   <section class="tasks-hero" id="section-overview">
     <div class="tasks-shell">
       <div class="tasks-hero-grid">
-        <div class="tasks-hero-copy">
-          <span class="tasks-kicker">Today's Tasks</span>
+        <div class="tasks-hero-copy" data-lab-reveal>
+          <span class="tasks-kicker">The Daily Taskbook</span>
           <h1>Plan the whole day with a dedicated <strong>Tasks Board</strong></h1>
           <p class="tasks-lead">
-            Create all-day tasks, timed blocks, and reminder-driven entries in one weekly planner.
+            Shape every task into a focused block, route it into your schedule, and carry the day from intention to done.
           </p>
           <div class="tasks-hero-actions">
             <a href="#section-planner" class="btn btn-primary px-4 py-3">Open Planner</a>
-            <a href="#section-upcoming" class="btn btn-secondary px-4 py-3">Upcoming Queue</a>
-          </div>
-          <div class="tasks-hero-tags">
-            <span>All-day tasks</span>
-            <span>Timed schedule</span>
-            <span>Browser reminders</span>
+            <a href="#section-selected" class="btn btn-secondary px-4 py-3">Selected Tasks</a>
           </div>
         </div>
 
-        <div class="tasks-hero-panel">
-          <div class="tasks-stat-grid">
-            <article class="tasks-stat-card">
-              <span class="tasks-stat-label">Total Tasks</span>
-              <strong class="tasks-stat-value" id="summaryTotalTasks">0</strong>
-              <span class="tasks-stat-copy">Everything saved inside your local planner.</span>
-            </article>
-            <article class="tasks-stat-card">
-              <span class="tasks-stat-label">Today</span>
-              <strong class="tasks-stat-value" id="summaryTodayTasks">0</strong>
-              <span class="tasks-stat-copy">Tasks mapped directly onto the current date.</span>
-            </article>
-            <article class="tasks-stat-card">
-              <span class="tasks-stat-label">All Day</span>
-              <strong class="tasks-stat-value" id="summaryAllDayTasks">0</strong>
-              <span class="tasks-stat-copy">Entries pinned into the all-day row.</span>
-            </article>
-            <article class="tasks-stat-card">
-              <span class="tasks-stat-label">Next Alert</span>
-              <strong class="tasks-stat-value" id="summaryNextAlert">None</strong>
-              <span class="tasks-stat-copy" id="summaryNextAlertCopy">Add a task with reminders to start the live alert loop.</span>
-            </article>
+        <div class="tasks-hero-panel" data-lab-reveal>
+          <div class="tasks-command-visual" role="group" aria-label="Selected-day task completion visualization">
+            <div class="tasks-command-stage completion-studio" id="heroCompletionStudio" data-completion-state="ready">
+              <span class="sr-only" id="heroCompletionAnnouncement" role="status" aria-live="polite" aria-atomic="true"></span>
+              <span class="sr-only" id="heroCompletionDate">Today</span>
+              <span class="sr-only" id="heroCompletionCounter">0 / 0</span>
+
+              <div class="completion-studio__scene">
+                <article class="completion-card" id="heroCompletionCard">
+                  <div class="hero-celestial-illustration" id="heroCelestialIllustration" aria-hidden="true">
+                    <span class="hero-celestial-aurora"></span>
+                    <span class="hero-celestial-cloud hero-celestial-cloud--one"></span>
+                    <span class="hero-celestial-cloud hero-celestial-cloud--two"></span>
+                    <span class="hero-celestial-stars"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    <span class="hero-celestial-streaks"><i></i><i></i><i></i></span>
+                    <svg class="hero-celestial-path" viewBox="0 0 460 300" preserveAspectRatio="none" focusable="false">
+                      <path class="hero-celestial-path__echo" pathLength="100" d="M55 174 C126 6 334 6 405 174"></path>
+                      <path class="hero-celestial-path__main" pathLength="100" d="M55 174 C126 6 334 6 405 174"></path>
+                      <path class="hero-celestial-path__horizon" d="M38 250 C142 239 318 239 422 250"></path>
+                    </svg>
+                    <span class="hero-celestial-endpoint hero-celestial-endpoint--sunrise"><i></i><small>5 AM</small></span>
+                    <span class="hero-celestial-endpoint hero-celestial-endpoint--moon"><i></i><small>9 PM</small></span>
+                    <span class="hero-celestial-body" id="heroCelestialBody">
+                      <i class="hero-celestial-body__rays"></i>
+                      <i class="hero-celestial-body__orb"></i>
+                      <i class="hero-celestial-body__crater hero-celestial-body__crater--one"></i>
+                      <i class="hero-celestial-body__crater hero-celestial-body__crater--two"></i>
+                      <i class="hero-celestial-body__crater hero-celestial-body__crater--three"></i>
+                    </span>
+                  </div>
+                  <div class="completion-card__body">
+                    <strong class="sr-only" id="heroCompletionState">Ready</strong>
+                    <div class="completion-card__copy">
+                      <span id="heroCompletionEyebrow">Fresh page</span>
+                      <strong id="heroCompletionTask">Ready for the first win</strong>
+                      <small id="heroCompletionMeta">Create a task and watch the first check find its place.</small>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="site-section task-forge-section" id="section-task-forge">
+    <div class="tasks-shell">
+      <div class="task-forge-heading" data-lab-reveal>
+        <div>
+          <span class="tasks-section-kicker">Task Workshop</span>
+          <h2>Turn raw tasks into an executable day.</h2>
+        </div>
+      </div>
+
+      <div class="task-forge-shell forge-execution-deck" data-lab-reveal>
+        <div class="forge-deck__light" aria-hidden="true"></div>
+        <header class="forge-deck__top">
+          <div class="forge-date-module">
+            <h3 id="forgeDateLabel">Selected day</h3>
           </div>
 
+          <div class="forge-live-metrics" aria-label="Task Workshop overview">
+            <article class="forge-meter forge-meter--focus">
+              <div class="forge-meter__head"><span>Focus Energy</span><strong id="forgeFocusValue">0%</strong></div>
+              <div class="forge-energy-track"><span id="forgeFocusFill"></span></div>
+            </article>
+            <article class="forge-meter forge-meter--heat">
+              <div class="forge-meter__head"><span>Workload Heat</span><strong id="forgeHeatValue">Calm</strong></div>
+              <div class="forge-heat-segments" id="forgeHeatSegments" aria-hidden="true"></div>
+            </article>
+          </div>
+        </header>
+
+        <div class="forge-flow-stage">
+          <div class="forge-scanner" aria-hidden="true"></div>
+          <div class="celestial-day-arc" id="celestialDayArc" role="group" aria-label="Selected-day celestial task trajectory">
+            <div class="celestial-day-arc__head">
+              <span>One day · one path</span>
+              <small class="sr-only" id="celestialArcSummary">No scheduled moments yet</small>
+            </div>
+            <div class="celestial-day-arc__canvas" id="celestialArcCanvas">
+              <div class="celestial-arc-markers" id="celestialArcMarkers" aria-live="polite"></div>
+              <p class="celestial-day-arc__empty" id="celestialArcEmpty" hidden>Create a task to place its moment on today’s path.</p>
+              <div class="celestial-day-arc__range" aria-hidden="true"><span>5 AM</span><span>1 PM</span><span>9 PM</span></div>
+            </div>
+          </div>
+          <div class="forge-task-blocks" id="taskForgeBlocks" aria-live="polite" hidden></div>
         </div>
+
+        <footer class="forge-state-strip">
+          <span class="forge-state-strip__label">Task marks</span>
+          <div class="forge-status-legend" aria-label="Task states">
+            <span data-forge-state="not-started"><i></i>Not started</span>
+            <span data-forge-state="in-progress"><i></i>In progress</span>
+            <span data-forge-state="completed"><i></i>Completed</span>
+            <span data-forge-state="repeating"><i></i>Repeating</span>
+            <span data-forge-state="all-day"><i></i>All-day</span>
+            <span data-forge-state="billable"><i></i>Billable</span>
+          </div>
+          <p>Choose a sun or moon to open its exact place in the day planner.</p>
+        </footer>
       </div>
     </div>
   </section>
@@ -195,9 +276,52 @@
                 </label>
               </div>
 
+              <div class="tasks-repeat-panel">
+                <div class="tasks-repeat-head">
+                  <span class="tasks-repeat-label">Repeat</span>
+                  <strong id="taskRepeatSummary">One-time task</strong>
+                  <small id="taskRepeatHint">Runs once on the selected date.</small>
+                </div>
+
+                <select id="taskRepeat" name="taskRepeat" class="sr-only" tabindex="-1" aria-hidden="true">
+                  <option value="none">Does not repeat</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+
+                <div class="tasks-repeat-options" id="taskRepeatOptions" role="group" aria-label="Choose how often this task repeats">
+                  <button type="button" class="tasks-repeat-btn is-active" data-repeat="none" aria-pressed="true">
+                    <small>Once</small>
+                    <strong>Does not repeat</strong>
+                  </button>
+                  <button type="button" class="tasks-repeat-btn" data-repeat="daily" aria-pressed="false">
+                    <small>Every day</small>
+                    <strong>Daily</strong>
+                  </button>
+                  <button type="button" class="tasks-repeat-btn" data-repeat="weekly" aria-pressed="false">
+                    <small>Same weekday</small>
+                    <strong>Weekly</strong>
+                  </button>
+                  <button type="button" class="tasks-repeat-btn" data-repeat="monthly" aria-pressed="false">
+                    <small>Same date</small>
+                    <strong>Monthly</strong>
+                  </button>
+                </div>
+
+                <div class="tasks-repeat-custom" id="taskRepeatCustom" hidden>
+                  <input id="taskRepeatInterval" name="taskRepeatInterval" type="number" min="1" max="30" value="1">
+                  <select id="taskRepeatUnit" name="taskRepeatUnit">
+                    <option value="days">Days</option>
+                    <option value="weeks">Weeks</option>
+                    <option value="months">Months</option>
+                  </select>
+                </div>
+              </div>
+
               <label class="tasks-switch-row" for="taskAllDay">
                 <span>
-                  <strong>All-Day TThask</strong>
+                  <strong>All-Day Task</strong>
                   <small>Pin this task to the full date without start and end times.</small>
                 </span>
                 <span class="tasks-switch">
@@ -304,21 +428,22 @@
         <div class="tasks-main">
           <div class="tasks-panel tasks-panel--planner">
             <div class="tasks-toolbar">
-              <div class="tasks-view-switch" aria-label="Task board view switch">
-                <button type="button" class="tasks-view-tab" aria-disabled="true" title="This page focuses on the planner board">Day</button>
-                <button type="button" class="tasks-view-tab is-active" aria-current="true">Week</button>
-                <button type="button" class="tasks-view-tab" aria-disabled="true" title="This page focuses on the planner board">Month</button>
+              <div class="tasks-view-switch" role="tablist" aria-label="Calendar view">
+                <button type="button" class="tasks-view-tab" id="taskViewDay" role="tab" data-view="day" aria-selected="false" aria-controls="tasksCalendarViewport" tabindex="-1">Day</button>
+                <button type="button" class="tasks-view-tab is-active" id="taskViewWeek" role="tab" data-view="week" aria-selected="true" aria-controls="tasksCalendarViewport">Week</button>
+                <button type="button" class="tasks-view-tab" id="taskViewMonth" role="tab" data-view="month" aria-selected="false" aria-controls="tasksCalendarViewport" tabindex="-1">Month</button>
               </div>
 
               <label class="tasks-search" for="taskSearch">
+                <span class="sr-only">Search tasks or notes</span>
                 <span class="icon-search2" aria-hidden="true"></span>
-                <input id="taskSearch" type="search" placeholder="Search tasks or notes">
+                <input id="taskSearch" type="search" placeholder="Search tasks or notes" aria-label="Search tasks or notes">
               </label>
             </div>
 
             <div class="tasks-board-head">
               <div>
-                <span class="tasks-section-kicker">Week View</span>
+                <span class="tasks-section-kicker" id="tasksViewKicker">Week View</span>
                 <h2 id="weekRangeLabel">17 Mar - 23 Mar 2026</h2>
               </div>
 
@@ -333,36 +458,49 @@
               </div>
             </div>
 
-            <div class="tasks-weekdays" id="tasksWeekdays"></div>
+            <div class="tasks-calendar-viewport" id="tasksCalendarViewport" role="tabpanel" aria-labelledby="taskViewWeek" tabindex="0">
+              <div class="tasks-schedule-view" id="tasksScheduleView">
+                <div class="tasks-weekdays" id="tasksWeekdays"></div>
 
-            <div class="tasks-all-day-row">
-              <div class="tasks-time-label tasks-time-label--all">All day</div>
-              <div class="tasks-all-day-grid" id="tasksAllDayGrid"></div>
-            </div>
-
-            <div class="tasks-timeline-shell">
-              <div class="tasks-time-axis" id="tasksTimeAxis"></div>
-              <div class="tasks-grid-area" id="tasksGridArea">
-                <div class="tasks-grid-columns" id="tasksGridColumns"></div>
-                <div class="tasks-now-line" id="tasksNowLine" hidden>
-                  <span class="tasks-now-dot" aria-hidden="true"></span>
+                <div class="tasks-all-day-row">
+                  <div class="tasks-time-label tasks-time-label--all">All day</div>
+                  <div class="tasks-all-day-grid" id="tasksAllDayGrid"></div>
                 </div>
-                <div class="tasks-grid-events" id="tasksGridEvents"></div>
+
+                <div class="tasks-timeline-scroll" id="tasksTimelineScroll">
+                  <div class="tasks-timeline-shell">
+                    <div class="tasks-time-axis" id="tasksTimeAxis"></div>
+                    <div class="tasks-grid-area" id="tasksGridArea">
+                      <div class="tasks-grid-columns" id="tasksGridColumns"></div>
+                      <div class="tasks-now-line" id="tasksNowLine" hidden>
+                        <span class="tasks-now-dot" aria-hidden="true"></span>
+                      </div>
+                      <div class="tasks-grid-events" id="tasksGridEvents"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tasks-month-view" id="tasksMonthView" hidden>
+                <div class="tasks-month-weekdays" aria-hidden="true">
+                  <span>Sun</span>
+                  <span>Mon</span>
+                  <span>Tue</span>
+                  <span>Wed</span>
+                  <span>Thu</span>
+                  <span>Fri</span>
+                  <span>Sat</span>
+                </div>
+                <div class="tasks-month-grid" id="tasksMonthGrid" role="grid" aria-label="Month calendar"></div>
               </div>
             </div>
           </div>
 
-          <div class="tasks-lower-grid" id="section-upcoming">
-            <div class="tasks-panel tasks-panel--queue">
-              <span class="tasks-section-kicker">Selected Day</span>
+          <div class="tasks-selected-section" id="section-selected">
+            <div class="tasks-panel tasks-panel--queue tasks-panel--selected">
+              <span class="tasks-section-kicker">Selected Tasks</span>
               <h3 id="selectedDayTitle">Today</h3>
-              <div class="tasks-list" id="selectedDayList"></div>
-            </div>
-
-            <div class="tasks-panel tasks-panel--queue">
-              <span class="tasks-section-kicker">Upcoming Queue</span>
-              <h3>Next Tasks</h3>
-              <div class="tasks-list" id="upcomingTaskList"></div>
+              <div class="tasks-list" id="selectedDayList" aria-live="polite"></div>
             </div>
           </div>
         </div>
@@ -419,33 +557,39 @@
 
   <div class="tasks-toast-stack" id="tasksToastStack" aria-live="polite" aria-atomic="true"></div>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="row mb-5">
-        <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
-        </p>
-      </div>
+<footer class="site-footer">
+		<div class="container">
 
-      <div class="row mb-5">
-        <div class="col-md-12 text-center">
-          <p>
-            <a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
-            <a href="#" class="social-item"><span class="icon-twitter"></span></a>
-            <a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
-            <a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
-          </p>
-        </div>
-      </div>
-    </div>
-  </footer>
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
+
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+
+					</p>
+				</div>
+			</div>
+
+		</div>
+	</footer>
 
   <script src="js/vendor/jquery.min.js"></script>
   <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
   <script src="js/vendor/popper.min.js"></script>
   <script src="js/vendor/bootstrap.min.js"></script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/theme-toggle.js"></script>
-  <script src="js/tasks-page.js"></script>
+  <script src="js/tasks-page.js?v=20260918-15"></script>
+  <script src="js/tasks-lab.js?v=20260917-6"></script>
 </body>
 </html>

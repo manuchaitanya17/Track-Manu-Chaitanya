@@ -1140,653 +1140,6 @@
 			}
 		}
 
-		/* Ratings + Ratings History (custom) */
-		.ratings-average-stage{
-			position: fixed;
-			inset: 0;
-			z-index: 9000;
-			display: grid;
-			place-items: center;
-			padding: 1.5rem;
-			background: rgba(13, 14, 12, 0.82);
-			backdrop-filter: blur(14px);
-			opacity: 0;
-			pointer-events: none;
-			transition: opacity 0.28s ease, background 0.42s ease, backdrop-filter 0.42s ease;
-		}
-
-		html[data-theme="light"] .ratings-average-stage{
-			background: rgba(238, 234, 225, 0.88);
-		}
-
-		.ratings-average-stage.is-visible{
-			opacity: 1;
-		}
-
-		.ratings-average-stage.is-flying{
-			background: rgba(13, 14, 12, 0);
-			backdrop-filter: blur(0);
-		}
-
-		html[data-theme="light"] .ratings-average-stage.is-flying{
-			background: rgba(238, 234, 225, 0);
-		}
-
-		.ratings-average-display{
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			justify-content: center;
-			width: min(82vw, 720px);
-			min-height: min(54vw, 430px);
-			color: #fff;
-			text-align: center;
-			opacity: 0;
-			filter: blur(12px);
-			transform: translate3d(0, 38px, 0) scale(0.62);
-			transform-origin: center;
-			will-change: transform, opacity, filter;
-			transition:
-				opacity 0.42s ease,
-				filter 0.42s ease,
-				transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
-		}
-
-		html[data-theme="light"] .ratings-average-display{
-			color: #29271f;
-		}
-
-		.ratings-average-stage.is-visible .ratings-average-display{
-			opacity: 1;
-			filter: blur(0);
-			transform: translate3d(0, 0, 0) scale(1);
-		}
-
-		.ratings-average-stage.is-flying .ratings-average-display{
-			opacity: 0.08;
-			filter: blur(5px);
-			transform: translate3d(var(--average-flight-x, 0), var(--average-flight-y, 55vh), 0) scale(0.12);
-			transition:
-				opacity 0.88s ease-in,
-				filter 0.88s ease-in,
-				transform 0.92s cubic-bezier(0.55, 0.04, 0.85, 0.28);
-		}
-
-		.ratings-average-label{
-			margin-bottom: 0.7rem;
-			color: #bac964;
-			font-size: clamp(0.75rem, 1.3vw, 1rem);
-			font-weight: 800;
-			letter-spacing: 0.24em;
-			text-transform: uppercase;
-		}
-
-		.ratings-average-score{
-			display: inline-flex;
-			align-items: flex-end;
-			font-size: clamp(7rem, 22vw, 18rem);
-			font-weight: 800;
-			line-height: 0.76;
-			letter-spacing: -0.09em;
-			font-variant-numeric: tabular-nums;
-		}
-
-		.ratings-average-score small{
-			margin: 0 0 0.12em 0.16em;
-			color: #bac964;
-			font-size: 0.2em;
-			font-weight: 800;
-			letter-spacing: 0;
-		}
-
-		#section-ratings-history .ratings-history-summary.is-average-target{
-			animation: ratingsAverageTarget 1.05s cubic-bezier(0.16, 1, 0.3, 1);
-		}
-
-		@keyframes ratingsAverageTarget{
-			0%, 100%{
-				border-color: rgba(255,255,255,0.08);
-				box-shadow: 0 26px 70px rgba(0,0,0,0.16);
-				transform: scale(1);
-			}
-			42%{
-				border-color: rgba(186,201,100,0.7);
-				box-shadow: 0 28px 88px rgba(186,201,100,0.26);
-				transform: scale(1.018);
-			}
-		}
-
-		@media (prefers-reduced-motion: reduce){
-			.ratings-average-stage,
-			.ratings-average-display,
-			#section-ratings-history .ratings-history-summary.is-average-target{
-				animation: none !important;
-				transition: none !important;
-			}
-		}
-
-		#section-ratings,
-		#section-ratings-history{
-			--rating-accent: #bac964;
-			position: relative;
-			overflow: hidden;
-		}
-
-		#section-ratings:before,
-		#section-ratings:after,
-		#section-ratings-history:before,
-		#section-ratings-history:after{
-			content: "";
-			position: absolute;
-			border-radius: 50%;
-			pointer-events: none;
-			filter: blur(6px);
-		}
-
-		#section-ratings:before{
-			left: -140px;
-			top: 8%;
-			width: 320px;
-			height: 320px;
-			background: radial-gradient(circle, rgba(186, 201, 100, 0.12), transparent 72%);
-		}
-
-		#section-ratings:after{
-			right: -120px;
-			bottom: 4%;
-			width: 340px;
-			height: 340px;
-			background: radial-gradient(circle, rgba(127, 184, 255, 0.08), transparent 72%);
-		}
-
-		#section-ratings-history:before{
-			left: -100px;
-			bottom: 2%;
-			width: 280px;
-			height: 280px;
-			background: radial-gradient(circle, rgba(127, 184, 255, 0.08), transparent 72%);
-		}
-
-		#section-ratings-history:after{
-			right: -130px;
-			top: 10%;
-			width: 320px;
-			height: 320px;
-			background: radial-gradient(circle, rgba(186, 201, 100, 0.11), transparent 72%);
-		}
-
-		#section-ratings .container,
-		#section-ratings-history .container{
-			position: relative;
-			z-index: 1;
-		}
-
-		#section-ratings .section-heading h2,
-		#section-ratings-history .section-heading h2{
-			margin-bottom: 0;
-			font-size: clamp(2.25rem, 4vw, 3.8rem);
-			letter-spacing: -0.05em;
-		}
-
-		#section-ratings .ratings-day-title{
-			perspective: 700px;
-		}
-
-		#section-ratings .ratings-day-title-prefix,
-		#section-ratings .ratings-day-title-word{
-			display: inline-block;
-			will-change: transform, opacity, filter;
-		}
-
-		#section-ratings .ratings-day-title-word{
-			transform-origin: 50% 70%;
-		}
-
-		#section-ratings .ratings-day-title.is-playing .ratings-day-title-prefix{
-			animation: ratingsDayPrefixReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
-		}
-
-		#section-ratings .ratings-day-title-word.is-best{
-			animation: ratingsBestReveal 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
-		}
-
-		#section-ratings .ratings-day-title-word.is-leaving{
-			animation: ratingsWordLeave 0.32s cubic-bezier(0.55, 0.05, 0.9, 0.4) both;
-		}
-
-		#section-ratings .ratings-day-title-word.is-day{
-			animation: ratingsDayArrive 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
-		}
-
-		@keyframes ratingsDayPrefixReveal{
-			0%{
-				opacity: 0;
-				filter: blur(8px);
-				transform: translate3d(-32px, 0, 0);
-			}
-			100%{
-				opacity: 1;
-				filter: blur(0);
-				transform: translate3d(0, 0, 0);
-			}
-		}
-
-		@keyframes ratingsBestReveal{
-			0%{
-				opacity: 0;
-				filter: blur(10px);
-				letter-spacing: 0.08em;
-				transform: translate3d(0, 46px, 0) rotateX(-58deg) scale(0.9);
-			}
-			100%{
-				opacity: 1;
-				filter: blur(0);
-				letter-spacing: inherit;
-				transform: translate3d(0, 0, 0) rotateX(0) scale(1);
-			}
-		}
-
-		@keyframes ratingsWordLeave{
-			0%{
-				opacity: 1;
-				filter: blur(0);
-				transform: translate3d(0, 0, 0) rotateX(0) scale(1);
-			}
-			100%{
-				opacity: 0;
-				filter: blur(8px);
-				transform: translate3d(0, -48px, 0) rotateX(52deg) scale(0.9);
-			}
-		}
-
-		@keyframes ratingsDayArrive{
-			0%{
-				opacity: 0;
-				filter: blur(9px);
-				transform: translate3d(0, 54px, 0) rotateX(-62deg) scale(0.86);
-			}
-			64%{
-				opacity: 1;
-				filter: blur(0);
-				transform: translate3d(0, -5px, 0) rotateX(4deg) scale(1.035);
-			}
-			100%{
-				opacity: 1;
-				filter: blur(0);
-				transform: translate3d(0, 0, 0) rotateX(0) scale(1);
-			}
-		}
-
-		@media (prefers-reduced-motion: reduce){
-			#section-ratings .ratings-day-title-prefix,
-			#section-ratings .ratings-day-title-word{
-				animation: none !important;
-				filter: none !important;
-				transform: none !important;
-			}
-		}
-
-		#section-ratings .ratings-form{
-			position: relative;
-		}
-
-		#section-ratings .ratings-date-bar{
-			padding: 1.2rem 1.25rem 1.3rem;
-			border-radius: 26px;
-			background:
-				linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)),
-				radial-gradient(circle at top right, rgba(255,255,255,0.05), transparent 44%);
-			border: 1px solid rgba(255,255,255,0.08);
-			box-shadow: 0 22px 56px rgba(0,0,0,0.14);
-			text-align: left;
-		}
-
-		#section-ratings .ratings-date-label{
-			display: block;
-			margin-bottom: 0.5rem;
-			color: rgba(255,255,255,0.58);
-			font-size: 0.76rem;
-			font-weight: 800;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-		}
-
-		#section-ratings .ratings-date-input{
-			height: 50px;
-			border-radius: 16px;
-			border: 1px solid rgba(255,255,255,0.1);
-			background: rgba(255,255,255,0.04);
-			color: #fff;
-			box-shadow: none;
-			color-scheme: dark;
-		}
-
-		#section-ratings .ratings-date-input:focus{
-			background: rgba(255,255,255,0.06);
-			border-color: rgba(186, 201, 100, 0.4);
-			box-shadow: 0 0 0 0.2rem rgba(186, 201, 100, 0.14);
-			color: #fff;
-		}
-
-		#section-ratings .ratings-date-help{
-			display: block;
-			margin-top: 0.75rem;
-			color: rgba(255,255,255,0.5);
-			font-size: 0.88rem;
-			line-height: 1.5;
-		}
-
-		#section-ratings .rating-card{
-			position: relative;
-			padding: 1.45rem 1.45rem 1.5rem;
-			border-radius: 30px;
-			background:
-				linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)),
-				radial-gradient(circle at top right, rgba(255,255,255,0.05), transparent 44%);
-			border: 1px solid rgba(255,255,255,0.08);
-			box-shadow: 0 26px 70px rgba(0,0,0,0.16);
-			overflow: hidden;
-		}
-
-		#section-ratings .rating-card:before{
-			content: "";
-			position: absolute;
-			inset: auto auto -34% -18%;
-			width: 220px;
-			height: 220px;
-			border-radius: 50%;
-			background: radial-gradient(circle, rgba(186, 201, 100, 0.15), transparent 72%);
-			opacity: 0.8;
-			transform: scale(0.92);
-			transition: transform 0.35s ease, opacity 0.35s ease;
-			pointer-events: none;
-		}
-
-		#section-ratings .rating-card > *{
-			position: relative;
-			z-index: 1;
-		}
-
-		#section-ratings .rating-card-head{
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: 1rem;
-			margin-bottom: 1.2rem;
-		}
-
-		#section-ratings .rating-card-index{
-			display: inline-flex;
-			align-items: center;
-			padding: 0.42rem 0.82rem;
-			border-radius: 999px;
-			background: rgba(255,255,255,0.05);
-			border: 1px solid rgba(255,255,255,0.08);
-			color: rgba(255,255,255,0.55);
-			font-size: 0.72rem;
-			font-weight: 800;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-		}
-
-		#section-ratings .rating-card-range{
-			color: rgba(255,255,255,0.42);
-			font-size: 0.78rem;
-			font-weight: 700;
-			letter-spacing: 0.14em;
-			text-transform: uppercase;
-		}
-
-		#section-ratings .rating-card h3{
-			margin: 0 0 1.25rem;
-			font-size: clamp(1.7rem, 2vw, 2.1rem);
-			font-weight: 300;
-			letter-spacing: -0.04em;
-			color: #fff;
-		}
-
-		#section-ratings .rating-scale{
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: 0.8rem;
-		}
-
-		#section-ratings .rating-label{
-			position: relative;
-			width: 56px;
-			height: 56px;
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			margin: 0;
-			border-radius: 18px;
-			border: 1px solid rgba(255, 255, 255, 0.12);
-			background: rgba(255,255,255,0.04);
-			cursor: pointer;
-			user-select: none;
-			font-size: 1rem;
-			font-weight: 700;
-			color: rgba(255, 255, 255, 0.62);
-			transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
-			backdrop-filter: blur(8px);
-		}
-
-		#section-ratings .rating-label:before{
-			content: "";
-			position: absolute;
-			inset: 8px;
-			border-radius: 12px;
-			border: 1px solid rgba(255,255,255,0.05);
-			opacity: 0.5;
-		}
-
-		#section-ratings .rating-scale input[type="radio"]:focus + .rating-label{
-			box-shadow: 0 0 0 0.22rem rgba(186, 201, 100, 0.18);
-		}
-
-		#section-ratings .rating-label:hover{
-			border-color: rgba(186, 201, 100, 0.38);
-			background: rgba(186, 201, 100, 0.08);
-			color: var(--rating-accent);
-			transform: translateY(-3px);
-		}
-
-		#section-ratings .rating-scale input[type="radio"]:checked + .rating-label{
-			background: var(--rating-accent);
-			border-color: var(--rating-accent);
-			color: #141414;
-			box-shadow: 0 14px 28px rgba(186, 201, 100, 0.22);
-			transform: translateY(-3px) scale(1.03);
-		}
-
-		#section-ratings .rating-scale input[type="radio"]:checked + .rating-label:before{
-			border-color: rgba(17,17,17,0.08);
-		}
-
-		#section-ratings .rating-card:hover:before{
-			transform: scale(1.02);
-			opacity: 1;
-		}
-
-		#section-ratings .ratings-submit-bar{
-			display: inline-flex;
-			flex-wrap: wrap;
-			align-items: center;
-			justify-content: center;
-			gap: 1rem;
-			padding: 0;
-			border-radius: 0;
-			background: transparent;
-			border: 0;
-			box-shadow: none;
-		}
-
-		#section-ratings .ratings-submit-bar .btn{
-			border-radius: 999px;
-			padding-left: 1.7rem;
-			padding-right: 1.7rem;
-			font-weight: 800;
-			letter-spacing: 0.08em;
-			text-transform: uppercase;
-			box-shadow: 0 18px 36px rgba(0,0,0,0.18);
-		}
-
-		#section-ratings #ratingsStatus{
-			min-height: 24px;
-			margin: 0;
-			color: rgba(255,255,255,0.58);
-			font-size: 0.92rem;
-		}
-
-		#section-ratings-history .ratings-history-summary,
-		#section-ratings-history .ratings-history-shell{
-			padding: 1.45rem 1.45rem 1.5rem;
-			border-radius: 30px;
-			background:
-				linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)),
-				radial-gradient(circle at top right, rgba(255,255,255,0.05), transparent 44%);
-			border: 1px solid rgba(255,255,255,0.08);
-			box-shadow: 0 26px 70px rgba(0,0,0,0.16);
-			backdrop-filter: blur(10px);
-		}
-
-		#section-ratings-history .ratings-history-summary h3{
-			margin-bottom: 0.4rem;
-			font-size: 1.65rem;
-			font-weight: 300;
-			letter-spacing: -0.04em;
-		}
-
-		#section-ratings-history #ratingsSummaryText{
-			color: rgba(255,255,255,0.56) !important;
-			line-height: 1.7;
-		}
-
-		#section-ratings-history .ratings-range-control{
-			display: inline-flex;
-			align-items: center;
-			gap: 0.8rem;
-			padding: 0.78rem 0.95rem;
-			border-radius: 999px;
-			background: rgba(255,255,255,0.04);
-			border: 1px solid rgba(255,255,255,0.08);
-		}
-
-		#section-ratings-history .ratings-range-control label{
-			margin: 0;
-			color: rgba(255,255,255,0.58);
-			font-size: 0.78rem;
-			font-weight: 800;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-		}
-
-			#section-ratings-history .ratings-range-control .form-control{
-				height: 44px;
-				padding: 0 1.15rem;
-				min-width: 12rem;
-				width: auto;
-				border-radius: 999px;
-				border: 1px solid rgba(255,255,255,0.08);
-				background: rgba(12,12,12,0.28);
-				color: #fff;
-				box-shadow: none;
-		}
-
-		#section-ratings-history .table-responsive{
-			border-radius: 24px;
-			border: 1px solid rgba(255,255,255,0.06);
-			background: rgba(0,0,0,0.12);
-			overflow: hidden;
-		}
-
-		#section-ratings-history .table{
-			margin-bottom: 0;
-		}
-
-		#section-ratings-history .table thead th{
-			padding: 1rem 1.15rem;
-			background: rgba(255,255,255,0.03);
-			color: rgba(255, 255, 255, 0.58);
-			font-size: 0.76rem;
-			font-weight: 800;
-			letter-spacing: 0.15em;
-			text-transform: uppercase;
-			border: 0;
-		}
-
-		#section-ratings-history .table tbody tr{
-			border-top: 1px solid rgba(255, 255, 255, 0.08);
-			transition: background 0.22s ease;
-		}
-
-		#section-ratings-history .table tbody tr:hover{
-			background: rgba(255,255,255,0.03);
-		}
-
-		#section-ratings-history .table td{
-			padding: 1rem 1.15rem;
-			color: rgba(255, 255, 255, 0.82);
-			font-size: 0.96rem;
-			border: 0;
-		}
-
-		#section-ratings-history .table tbody tr.is-today td{
-			color: var(--rating-accent);
-			font-weight: 700;
-		}
-
-		#section-ratings-history .ratings-history-actions{
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.75rem;
-		}
-
-		#section-ratings-history .ratings-history-actions .btn{
-			border-radius: 999px;
-			padding: 0.72rem 1.15rem;
-			font-size: 0.76rem;
-			font-weight: 800;
-			letter-spacing: 0.14em;
-			text-transform: uppercase;
-		}
-
-		#section-ratings-history .ratings-history-note{
-			color: rgba(255,255,255,0.42) !important;
-			line-height: 1.7;
-		}
-
-		@media (max-width: 767.98px){
-			#section-ratings .rating-card,
-			#section-ratings-history .ratings-history-summary,
-			#section-ratings-history .ratings-history-shell{
-				padding: 1.2rem;
-				border-radius: 24px;
-			}
-
-			#section-ratings .rating-label{
-				width: 52px;
-				height: 52px;
-				border-radius: 16px;
-			}
-
-			#section-ratings .ratings-submit-bar{
-				width: 100%;
-				border-radius: 0;
-			}
-
-			#section-ratings-history .ratings-range-control{
-				width: 100%;
-				justify-content: space-between;
-				border-radius: 22px;
-			}
-
-			#section-ratings-history .ratings-range-control .form-control{
-				min-width: 0;
-				flex: 1 1 auto;
-			}
-		}
 		#section-routine .resume-item .date{
 			font-size:0.9rem;
 			font-weight: 700;
@@ -1804,528 +1157,6 @@
 		#section-routine .resume-item .date{ font-size: 1.15rem; }
 		}
 
-		/* Year Timeline (custom) */
-		#section-services{
-			position: relative;
-			overflow: hidden;
-			padding-top: 5.6rem;
-			padding-bottom: 6.2rem !important;
-		}
-
-		#section-services:before,
-		#section-services:after{
-			content: "";
-			position: absolute;
-			border-radius: 50%;
-			pointer-events: none;
-			filter: blur(6px);
-		}
-
-		#section-services:before{
-			left: -140px;
-			top: 10%;
-			width: 340px;
-			height: 340px;
-			background: radial-gradient(circle, rgba(186, 201, 100, 0.12), transparent 70%);
-		}
-
-		#section-services:after{
-			right: -110px;
-			bottom: 4%;
-			width: 360px;
-			height: 360px;
-			background: radial-gradient(circle, rgba(127, 184, 255, 0.08), transparent 70%);
-		}
-
-		#section-services .container{
-			position: relative;
-			z-index: 1;
-		}
-
-		#section-services .section-heading h2{
-			margin-bottom: 0;
-			font-size: clamp(2.3rem, 4.2vw, 3.9rem);
-			letter-spacing: -0.05em;
-		}
-
-		#section-services .year-phase-grid{
-			--year-pullback-color: #d7f45f;
-			--year-pullback-glow: rgba(215, 244, 95, 0.62);
-			position: relative;
-			display: grid;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: clamp(20px, 2vw, 30px);
-			margin-top: 0.75rem;
-		}
-
-		#section-services .year-phase-grid:before,
-		#section-services .year-phase-grid:after{
-			content: "";
-			position: absolute;
-			top: -2rem;
-			z-index: 4;
-			opacity: 0;
-			pointer-events: none;
-		}
-
-		#section-services .year-phase-grid:before{
-			left: -32vw;
-			width: 164vw;
-			height: 3px;
-			border-radius: 999px;
-			background:
-				repeating-linear-gradient(90deg, transparent 0 11px, rgba(255, 255, 255, 0.2) 11px 15px),
-				linear-gradient(90deg, transparent, var(--year-pullback-color) 18%, var(--year-pullback-color) 84%, transparent);
-			box-shadow: 0 0 9px var(--year-pullback-glow), 0 0 24px rgba(215, 244, 95, 0.24);
-			transform: translateY(-50%) scaleX(0.02);
-			transform-origin: left center;
-		}
-
-		#section-services .year-phase-grid:after{
-			left: -7vw;
-			width: 68px;
-			height: 68px;
-			border: 4px solid var(--year-pullback-color);
-			border-right-color: transparent;
-			border-radius: 50%;
-			background: radial-gradient(circle, rgba(215, 244, 95, 0.2), transparent 63%);
-			box-shadow:
-				0 0 0 8px rgba(215, 244, 95, 0.08),
-				0 0 30px var(--year-pullback-glow);
-			transform: translate3d(-10vw, -50%, 0) rotate(-110deg) scale(0.68);
-		}
-
-		#section-services.is-year-pullback-playing .year-phase-grid:before{
-			animation: yearPullbackCord 3.2s linear both;
-		}
-
-		#section-services.is-year-pullback-playing .year-phase-grid:after{
-			animation: yearPullbackHook 3.2s linear both;
-		}
-
-		#section-services .year-phase-card{
-			--phase-accent: rgba(186, 201, 100, 0.18);
-			--phase-accent-solid: #bac964;
-			position: relative;
-			z-index: 1;
-			height: 100%;
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			padding: 1.55rem 1.55rem 1.6rem;
-			border-radius: 34px;
-			background:
-				linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.035)),
-				radial-gradient(circle at top right, rgba(255, 255, 255, 0.05), transparent 45%);
-			border: 1px solid rgba(255, 255, 255, 0.08);
-			box-shadow: 0 28px 72px rgba(0, 0, 0, 0.18);
-			overflow: hidden;
-			backdrop-filter: blur(10px);
-		}
-
-		#section-services.is-year-pullback-playing .year-phase-card{
-			pointer-events: none;
-			will-change: transform, opacity, filter;
-			animation: yearPhaseLaunchAndRecall 3.2s both;
-			animation-delay: calc(var(--year-card-index, 0) * 85ms);
-		}
-
-		#section-services .year-phase-card:before,
-		#section-services .year-phase-card:after{
-			content: "";
-			position: absolute;
-			pointer-events: none;
-			transition: opacity 0.45s ease, transform 0.45s ease;
-		}
-
-		#section-services .year-phase-card:before{
-			inset: auto auto -34% -18%;
-			width: 260px;
-			height: 260px;
-			border-radius: 50%;
-			background: radial-gradient(circle, var(--phase-accent), transparent 72%);
-			opacity: 0.86;
-			transform: scale(0.9);
-			animation: yearPhaseGlow 7s ease-in-out infinite;
-		}
-
-		#section-services .year-phase-card:after{
-			inset: 0;
-			background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.09) 48%, transparent 100%);
-			opacity: 0;
-			transform: translateX(-120%);
-		}
-
-		#section-services .year-phase-card > *{
-			position: relative;
-			z-index: 1;
-		}
-
-		#section-services .year-phase-card--intensity{
-			--phase-accent: rgba(127, 184, 255, 0.16);
-		}
-
-		#section-services .year-phase-card--identity{
-			--phase-accent: rgba(255, 255, 255, 0.1);
-		}
-
-		#section-services .year-phase-meta{
-			width: 100%;
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: 0.75rem;
-			margin-bottom: 1.35rem;
-		}
-
-		#section-services .year-phase-index{
-			display: inline-flex;
-			align-items: center;
-			padding: 0.45rem 0.88rem;
-			border-radius: 999px;
-			border: 1px solid rgba(255, 255, 255, 0.08);
-			background: rgba(255, 255, 255, 0.04);
-			color: rgba(255, 255, 255, 0.55);
-			font-size: 0.72rem;
-			font-weight: 700;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-		}
-
-		#section-services .year-phase-status{
-			color: rgba(255, 255, 255, 0.4);
-			font-size: 0.78rem;
-			font-weight: 700;
-			letter-spacing: 0.14em;
-			text-transform: uppercase;
-			white-space: nowrap;
-		}
-
-		#section-services .year-phase-icon{
-			position: relative;
-			width: 112px;
-			height: 112px;
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			margin: 0 0 1.45rem;
-			border-radius: 50%;
-			background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.22), rgba(186, 201, 100, 0.92));
-			box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
-			animation: yearPhaseIconFloat 6.6s ease-in-out infinite;
-		}
-
-		#section-services .year-phase-card--intensity .year-phase-icon{
-			background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.22), rgba(186, 201, 100, 0.9), rgba(127, 184, 255, 0.7));
-		}
-
-		#section-services .year-phase-card--identity .year-phase-icon{
-			background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.22), rgba(186, 201, 100, 0.88));
-		}
-
-		#section-services .year-phase-icon:before{
-			content: "";
-			position: absolute;
-			inset: -12px;
-			border-radius: inherit;
-			border: 1px solid rgba(186, 201, 100, 0.12);
-			opacity: 0.9;
-			transform: scale(0.95);
-			animation: yearPhasePulse 4.8s ease-in-out infinite;
-		}
-
-		#section-services .year-phase-icon span{
-			position: static;
-			transform: none;
-			font-size: 2.6rem;
-			color: #111;
-		}
-
-		#section-services .year-phase-card h3{
-			margin: 0 0 0.95rem;
-			font-size: clamp(2rem, 3vw, 2.6rem);
-			line-height: 0.96;
-			font-weight: 300;
-			letter-spacing: -0.05em;
-			color: #fff;
-			text-align: left;
-		}
-
-		#section-services .year-phase-card p{
-			margin: 0;
-			color: rgba(255, 255, 255, 0.62);
-			font-size: 1rem;
-			line-height: 1.9;
-			text-align: left;
-		}
-
-		#section-services .year-phase-copy{
-			display: flex;
-			flex-direction: column;
-			gap: 0.9rem;
-			flex: 1 1 auto;
-		}
-
-		#section-services .year-phase-link{
-			display: inline-flex;
-			align-items: center;
-			gap: 0.75rem;
-			margin-top: 1.6rem;
-			padding: 0.9rem 1.12rem;
-			border-radius: 999px;
-			border: 1px solid rgba(255, 255, 255, 0.1);
-			background: rgba(255, 255, 255, 0.04);
-			color: #fff;
-			font-size: 0.76rem;
-			font-weight: 800;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-			transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
-		}
-
-		#section-services .year-phase-link i{
-			position: static;
-			top: auto;
-			margin-left: 0;
-			font-size: 0.94rem;
-			transition: transform 0.3s ease;
-		}
-
-		#section-services .site-service-item.year-phase-card:hover{
-			transform: translateY(-12px) scale(1.01);
-			border-color: rgba(186, 201, 100, 0.16);
-			box-shadow: 0 38px 86px rgba(0, 0, 0, 0.24);
-		}
-
-		#section-services .site-service-item.year-phase-card:hover:before{
-			opacity: 1;
-			transform: scale(1);
-		}
-
-		#section-services .site-service-item.year-phase-card:hover:after{
-			opacity: 1;
-			transform: translateX(120%);
-			transition-duration: 0.9s;
-		}
-
-		#section-services .site-service-item.year-phase-card:hover .year-phase-link{
-			background: rgba(186, 201, 100, 0.08);
-			border-color: rgba(186, 201, 100, 0.22);
-			color: #bac964;
-		}
-
-		#section-services .site-service-item.year-phase-card:hover .year-phase-link i{
-			transform: translateX(6px);
-		}
-
-		#section-services .site-service-item.year-phase-card:hover .year-phase-icon{
-			transform: translateY(-4px) scale(1.04);
-		}
-
-		#section-services .site-service-item.year-phase-card:hover p{
-			color: rgba(255, 255, 255, 0.72);
-		}
-
-		#section-services .site-link.year-phase-link:hover i{
-			position: static;
-			margin-left: 0;
-		}
-
-		#section-services .year-phase-card:nth-child(2) .year-phase-icon{
-			animation-delay: 0.9s;
-		}
-
-		#section-services .year-phase-card:nth-child(3) .year-phase-icon{
-			animation-delay: 1.6s;
-		}
-
-		@keyframes yearPhaseGlow{
-			0%, 100%{ transform: scale(0.9) translate3d(0, 0, 0); opacity: 0.78; }
-			50%{ transform: scale(1.03) translate3d(8px, -8px, 0); opacity: 1; }
-		}
-
-		@keyframes yearPhasePulse{
-			0%, 100%{ transform: scale(0.95); opacity: 0.9; }
-			50%{ transform: scale(1.05); opacity: 0.35; }
-		}
-
-		@keyframes yearPhaseIconFloat{
-			0%, 100%{ transform: translateY(0); }
-			50%{ transform: translateY(-6px); }
-		}
-
-		@keyframes yearPhaseLaunchAndRecall{
-			0%{
-				opacity: 0;
-				filter: blur(8px);
-				transform: translate3d(-112vw, 0, 0) rotate(-2deg) scale(0.93);
-				animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-			}
-			19%{
-				opacity: 1;
-				filter: blur(0);
-				transform: translate3d(-4vw, 0, 0) rotate(0) scale(0.985);
-			}
-			28%{
-				opacity: 1;
-				transform: translate3d(0, 0, 0) scale(1);
-				animation-timing-function: cubic-bezier(0.52, 0.02, 0.88, 0.48);
-			}
-			47%{
-				opacity: 0.96;
-				filter: blur(0);
-				transform: translate3d(25vw, 0, 0) rotate(0.6deg) scale(0.995);
-			}
-			58%{
-				opacity: 0;
-				filter: blur(7px);
-				transform: translate3d(112vw, 0, 0) rotate(2deg) scale(0.94);
-				animation-timing-function: cubic-bezier(0.08, 0.82, 0.16, 1);
-			}
-			70%{
-				opacity: 1;
-				filter: blur(0);
-				transform: translate3d(-7vw, 0, 0) rotate(-0.45deg) scale(1.012);
-				animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-			}
-			79%{
-				transform: translate3d(3.2vw, 0, 0) rotate(0.2deg) scale(0.997);
-			}
-			87%{
-				transform: translate3d(-1.35vw, 0, 0) rotate(-0.08deg) scale(1.003);
-			}
-			94%{
-				transform: translate3d(0.48vw, 0, 0) rotate(0) scale(0.999);
-			}
-			100%{
-				opacity: 1;
-				filter: blur(0);
-				transform: translate3d(0, 0, 0) rotate(0) scale(1);
-			}
-		}
-
-		@keyframes yearPullbackCord{
-			0%, 49%{
-				opacity: 0;
-				transform: translateY(-50%) scaleX(0.02);
-			}
-			54%{
-				opacity: 0.9;
-				transform: translateY(-50%) scaleX(0.18);
-			}
-			61%{
-				opacity: 1;
-				transform: translateY(-50%) scaleX(1);
-			}
-			70%{
-				opacity: 0.9;
-				transform: translateY(-50%) scaleX(0.56);
-			}
-			82%{
-				opacity: 0.48;
-				transform: translateY(-50%) scaleX(0.25);
-			}
-			94%, 100%{
-				opacity: 0;
-				transform: translateY(-50%) scaleX(0.04);
-			}
-		}
-
-		@keyframes yearPullbackHook{
-			0%, 50%{
-				opacity: 0;
-				transform: translate3d(-10vw, -50%, 0) rotate(-110deg) scale(0.68);
-			}
-			54%{
-				opacity: 1;
-				transform: translate3d(8vw, -50%, 0) rotate(-35deg) scale(0.9);
-			}
-			61%{
-				opacity: 1;
-				transform: translate3d(116vw, -50%, 0) rotate(100deg) scale(1);
-			}
-			70%{
-				opacity: 1;
-				transform: translate3d(58vw, -50%, 0) rotate(-70deg) scale(0.94);
-			}
-			82%{
-				opacity: 0.72;
-				transform: translate3d(23vw, -50%, 0) rotate(-180deg) scale(0.82);
-			}
-			94%, 100%{
-				opacity: 0;
-				transform: translate3d(-3vw, -50%, 0) rotate(-260deg) scale(0.66);
-			}
-		}
-
-		@media (prefers-reduced-motion: reduce){
-			#section-services.is-year-pullback-playing .year-phase-card{
-				animation: none !important;
-				opacity: 1 !important;
-				filter: none !important;
-				transform: none !important;
-			}
-
-			#section-services .year-phase-grid:before,
-			#section-services .year-phase-grid:after{
-				display: none !important;
-			}
-		}
-
-		@media (max-width: 991.98px){
-			#section-services .year-phase-grid{
-				grid-template-columns: 1fr;
-			}
-
-			#section-services .year-phase-card{
-				padding: 1.45rem;
-			}
-
-			#section-services .year-phase-card h3{
-				font-size: clamp(1.9rem, 7vw, 2.45rem);
-			}
-		}
-
-		@media (max-width: 575.98px){
-			#section-services{
-				padding-top: 4.8rem;
-				padding-bottom: 5.2rem !important;
-			}
-
-			#section-services .year-phase-meta{
-				flex-wrap: wrap;
-			}
-
-			#section-services .year-phase-grid:before,
-			#section-services .year-phase-grid:after{
-				top: -1.3rem;
-			}
-
-			#section-services .year-phase-grid:after{
-				width: 54px;
-				height: 54px;
-				border-width: 3px;
-			}
-
-			#section-services .year-phase-icon{
-				width: 96px;
-				height: 96px;
-			}
-
-			#section-services .year-phase-icon span{
-				font-size: 2.2rem;
-			}
-
-			#section-services .year-phase-card p{
-				font-size: 0.98rem;
-				line-height: 1.78;
-			}
-
-			#section-services .year-phase-link{
-				width: 100%;
-				justify-content: center;
-			}
-		}
 
         /* Blog on Medium (center-weighted carousel) */
 		#section-blog{
@@ -3820,21 +2651,15 @@
 }
 
 #section-resume .resume-item,
-#section-services .site-service-item,
 #section-bravo .block-47,
 #section-blog .blog-entry,
-#section-ratings .rating-card,
-#section-ratings-history .resume-item,
 #section-contact .resume-item{
 	transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
 #section-resume .resume-item:hover,
-#section-services .site-service-item:hover,
 #section-bravo .block-47:hover,
 #section-blog .blog-entry:hover,
-#section-ratings .rating-card:hover,
-#section-ratings-history .resume-item:hover,
 #section-contact .resume-item:hover{
 	transform: translateY(-8px);
 	box-shadow: 0 28px 60px rgba(0, 0, 0, 0.24);
@@ -5221,30 +4046,27 @@
 }
 
 #section-routine .routine-timeline{
-	--routine-stack-top: clamp(84px, 8vw, 112px);
 	display: flex;
 	flex-direction: column;
-	gap: 0;
+	gap: clamp(18px, 2vw, 26px);
 	position: relative;
 }
 
 #section-routine .routine-timeline:after{
-	content: "";
-	display: block;
-	flex: 0 0 clamp(260px, 48vh, 520px);
+	display: none;
 }
 
 #section-routine .routine-entry{
-	position: sticky;
-	top: calc(var(--routine-stack-top) + var(--routine-stack-offset, 0px));
-	z-index: var(--routine-stack-order, 1);
+	position: relative;
+	top: auto;
+	z-index: 1;
 	display: grid;
 	grid-template-columns: 224px 1fr;
 	gap: clamp(22px, 2.4vw, 34px);
 	width: 100%;
-	height: var(--routine-card-height);
-	min-height: var(--routine-card-height);
-	margin-bottom: clamp(18px, 3vh, 30px);
+	height: auto;
+	min-height: 280px;
+	margin-bottom: 0;
 	padding: 1.15rem;
 	border-radius: 34px;
 	isolation: isolate;
@@ -5260,6 +4082,10 @@
 	backdrop-filter: blur(22px) saturate(125%);
 	transform-origin: top center;
 	transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+#section-routine .routine-entry--has-flow{
+	min-height: 380px;
 }
 
 #section-routine .routine-entry:before{
@@ -5567,10 +4393,6 @@
 		grid-template-columns: 1fr;
 	}
 
-	#section-routine .routine-timeline{
-		--routine-stack-top: 82px;
-	}
-
 	#section-routine .routine-entry{
 		grid-template-columns: 180px 1fr;
 	}
@@ -5597,10 +4419,9 @@
 	#section-routine .routine-entry{
 		grid-template-columns: 1fr;
 		height: auto;
-		min-height: var(--routine-card-height);
+		min-height: 0;
 		padding: 1rem;
 		border-radius: 28px;
-		top: calc(var(--routine-stack-top) + var(--routine-stack-offset-mobile, 0px));
 	}
 
 	#section-routine .routine-time-block{
@@ -5630,15 +4451,6 @@
 }
 
 @media (prefers-reduced-motion: reduce){
-	#section-routine .routine-entry{
-		position: relative;
-		top: auto;
-	}
-
-	#section-routine .routine-timeline:after{
-		display: none;
-	}
-
 	#section-routine .routine-flow-path{
 		animation: none;
 	}
@@ -5648,7 +4460,7 @@
 
   <link rel="stylesheet" href="css/mobile-responsive.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
-  <link rel="stylesheet" href="css/record-date-picker.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-4" data-tahoe-styles>
 </head>
 <body class="is-page-loading" data-spy="scroll" data-target="#pb-navbar" data-offset="200" aria-busy="true">
 	<div class="page-loader" id="pageLoader" role="progressbar" aria-label="Loading website" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -5657,15 +4469,6 @@
 		</div>
 	</div>
 	<script src="js/page-loader.js?v=20260831-3"></script>
-
-	<div class="ratings-average-stage" id="ratingsAverageStage" role="status" aria-live="assertive" aria-atomic="true" hidden>
-		<div class="ratings-average-display" id="ratingsAverageDisplay">
-			<span class="ratings-average-label">Daily Average</span>
-			<strong class="ratings-average-score"><span id="ratingsAverageValue">0.00</span><small>/5</small></strong>
-		</div>
-	</div>
-
-
 
 	<nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
 
@@ -5677,12 +4480,12 @@
 
 			<div class="collapse navbar-collapse justify-content-md-center" id="navbarsExample09">
 				<ul class="navbar-nav">
-					<li class="nav-item"><a class="nav-link" href="#section-home">Home</a></li>
-					<li class="nav-item"><a class="nav-link" href="#section-home">2026</a></li>
-						<li class="nav-item"><a class="nav-link" href="#section-bravo">Bravo Badges</a></li>
-					<li class="nav-item"><a class="nav-link" href="#section-services">Year Timeline</a></li>
-					<li class="nav-item"><a class="nav-link" href="#section-routine">Daily Routine</a></li>
-					<li class="nav-item"><a class="nav-link" href="#section-ratings">My Day</a></li>
+					<li class="nav-item active"><a class="nav-link active" href="index.html#section-home" aria-current="page">Home</a></li>
+					<li class="nav-item"><a class="nav-link" href="academic.html">Bennett University</a></li>
+					<li class="nav-item"><a class="nav-link" href="experince.html">Crowe Horwath</a></li>
+					<li class="nav-item"><a class="nav-link" href="tasks.html">Task</a></li>
+					<li class="nav-item"><a class="nav-link" href="trackmanu.html#overview">Track</a></li>
+					<li class="nav-item"><a class="nav-link" href="calendar.html">Calendar</a></li>
 				  </ul>
 			</div>
 		</div>
@@ -5710,8 +4513,8 @@
 								<span>Crowe Horwath</span>
 							</div>
 
-							<div class="hero-actions hero-stagger" style="--hero-delay: 400ms;">
-									<a href="#section-services" class="btn btn-primary hero-btn hero-btn--primary">Explore 2026</a>
+							<div class="hero-actions hero-stagger" style="--hero-delay: 400ms;" role="group" aria-label="Quick links">
+									<a href="trackmanu.html#overview" class="btn btn-primary hero-btn hero-btn--primary">Open Track Manu</a>
 									<a href="tasks.html" class="hero-btn hero-btn--ghost">Tasks</a>
 									<a href="calendar.html" class="hero-btn hero-btn--ghost">Office Calendar</a>
 									<a href="#section-resume" class="hero-btn hero-btn--ghost">View Career</a>
@@ -5722,23 +4525,6 @@
 								<p id="heroDayTypeMessage">Set today’s category from Tasks to define how the day should be treated.</p>
 							</div>
 
-							<div class="hero-phase-strip hero-stagger" style="--hero-delay: 480ms;">
-								<a href="intent.html" class="hero-phase-pill">
-									<small>Phase 01</small>
-									<strong>Intent</strong>
-									<span>Foundation</span>
-								</a>
-								<a href="intensity.html" class="hero-phase-pill">
-									<small>Phase 02</small>
-									<strong>Intensity</strong>
-									<span>Execution</span>
-								</a>
-								<a href="identity.html" class="hero-phase-pill">
-									<small>Phase 03</small>
-									<strong>Identity</strong>
-									<span>Ownership</span>
-								</a>
-							</div>
 						</div>
 
 						<div class="hero-control-wrap hero-panel-motion">
@@ -5846,7 +4632,7 @@
 								<div class="overlay overlay-bg"></div>
 								<img class="image img-fluid" src="images/p1.jpg" alt="">
 							</div>
-							<a href="images/p1.jpg" class="img-pop-up">  
+							<a href="images/p1.jpg" class="img-pop-up" aria-label="Open 743 and CRW-I project image">  
 								<div class="middle">
 									<div class="text align-self-center d-flex"><span class="icon-eye" aria-hidden="true"></span></div>
 								</div>
@@ -5863,7 +4649,7 @@
 								<div class="overlay overlay-bg"></div>
 								<img class="image img-fluid" src="images/p2.jpg" alt="">
 							</div>
-							<a href="images/p2.jpg" class="img-pop-up">  
+							<a href="images/p2.jpg" class="img-pop-up" aria-label="Open Workout project image">  
 								<div class="middle">
 									<div class="text align-self-center d-flex"><span class="icon-eye" aria-hidden="true"></span></div>
 								</div>
@@ -5880,7 +4666,7 @@
 								<div class="overlay overlay-bg"></div>
 								<img class="image img-fluid" src="images/p3.jpg" alt="">
 							</div>
-							<a href="images/p3.jpg" class="img-pop-up">  
+							<a href="images/p3.jpg" class="img-pop-up" aria-label="Open Quit Smoking project image">  
 								<div class="middle">
 									<div class="text align-self-center d-flex"><span class="icon-eye" aria-hidden="true"></span></div>
 								</div>
@@ -5898,7 +4684,7 @@
 								<div class="overlay overlay-bg"></div>
 								<img class="image img-fluid" src="images/p4.jpg" alt="">
 							</div>
-							<a href="images/p4.jpg" class="img-pop-up">  
+							<a href="images/p4.jpg" class="img-pop-up" aria-label="Open 743 and IP-II project image">  
 								<div class="middle">
 									<div class="text align-self-center d-flex"><span class="icon-eye" aria-hidden="true"></span></div>
 								</div>
@@ -5915,7 +4701,7 @@
 								<div class="overlay overlay-bg"></div>
 								<img class="image img-fluid" src="images/p5.jpg" alt="">
 							</div>
-							<a href="images/p5.jpg" class="img-pop-up">  
+							<a href="images/p5.jpg" class="img-pop-up" aria-label="Open 743 and CRW-II project image">  
 								<div class="middle">
 									<div class="text align-self-center d-flex"><span class="icon-eye" aria-hidden="true"></span></div>
 								</div>
@@ -5932,7 +4718,7 @@
 								<div class="overlay overlay-bg"></div>
 								<img class="image img-fluid" src="images/p6.jpg" alt="">
 							</div>
-							<a href="images/p6.jpg" class="img-pop-up">  
+							<a href="images/p6.jpg" class="img-pop-up" aria-label="Open Investments and Savings project image">  
 								<div class="middle">
 									<div class="text align-self-center d-flex"><span class="icon-eye" aria-hidden="true"></span></div>
 								</div>
@@ -5995,7 +4781,7 @@
 						<h2>Experience</h2>
 					</div>
 
-					<a href="experience.html" class="resume-card-link">
+					<a href="experince.html" class="resume-card-link">
 						<div class="resume-item mb-4 career-panel">
 							<span class="date career-date"><span class="icon-calendar"></span> Feb 2025 – Present</span>
 							<h3>Crowe Horwath</h3>
@@ -6177,65 +4963,6 @@
 	</section>
 
 
-	<section class="site-section pb-0"  id="section-services">
-		<div class="container">
-
-			<div class="row mb-4">
-				<div class="col-md-12">
-					<div class="section-heading text-center">
-						<h2>Year <strong>Timeline</strong></h2>
-					</div>
-				</div>
-			</div>
-			<div class="year-phase-grid">
-				<article class="site-service-item year-phase-card year-phase-card--intent">
-					<div class="year-phase-meta">
-						<span class="year-phase-index">Phase 01</span>
-						<span class="year-phase-status">Foundation</span>
-					</div>
-					<span class="icon year-phase-icon">
-						<span class="icon-browser2"></span>
-					</span>
-					<div class="year-phase-copy">
-						<h3>Intent</h3>
-						<p>This phase marks the beginning of focused intention and disciplined foundation-building. I strengthened problem-solving capability through advanced algorithms and core data-structure work, while building personal discipline through smoking control and better physical habits.</p>
-					</div>
-					<a href="intent.html" class="site-link year-phase-link">See More <i class="icon-chevron-right"></i></a>
-				</article>
-
-				<article class="site-service-item year-phase-card year-phase-card--intensity">
-					<div class="year-phase-meta">
-						<span class="year-phase-index">Phase 02</span>
-						<span class="year-phase-status">Execution</span>
-					</div>
-					<span class="icon year-phase-icon">
-						<span class="icon-presentation"></span>
-					</span>
-					<div class="year-phase-copy">
-						<h3>Intensity</h3>
-						<p>This phase is about deliberate execution and consistency under pressure. The focus is Crowe NetSuite delivery, practical functional development, and maintaining structured fitness so physical strength and technical output stay aligned.</p>
-					</div>
-					<a href="intensity.html" class="site-link year-phase-link">See More <i class="icon-chevron-right"></i></a>
-				</article>
-
-				<article class="site-service-item year-phase-card year-phase-card--identity">
-					<div class="year-phase-meta">
-						<span class="year-phase-index">Phase 03</span>
-						<span class="year-phase-status">Ownership</span>
-					</div>
-					<span class="icon year-phase-icon">
-						<span class="icon-video2"></span>
-					</span>
-					<div class="year-phase-copy">
-						<h3>Identity</h3>
-						<p>This phase moves toward long-term ownership. The direction is system design, software architecture, and stronger financial discipline so technical maturity grows together with long-term stability and independence.</p>
-					</div>
-					<a href="identity.html" class="site-link year-phase-link">See More <i class="icon-chevron-right"></i></a>
-				</article>
-			</div>
-		</div>
-	</section>
-
 
 	<!-- Daily Routine Section -->
 <section class="site-section" id="section-routine">
@@ -6254,273 +4981,7 @@
 	  </div>
 	</div>
   </section>
-  
 
-
-		<!-- Ratings Section -->
-	<!-- Ratings Section -->
-	<section class="site-section" id="section-ratings">
-		<div class="container">
-			<div class="row">
-				<div class="col-md-12 mb-5">
-					<div class="section-heading text-center">
-						<h2 class="ratings-day-title" data-ratings-day-title aria-label="My Day">
-							<span class="ratings-day-title-prefix" aria-hidden="true">My</span>
-							<strong class="ratings-day-title-word" data-ratings-day-word aria-hidden="true">Day</strong>
-						</h2>
-					</div>
-				</div>
-			</div>
-
-			<form id="dailyRatingsForm" class="ratings-form">
-				<div class="row">
-					<div class="col-md-12 mb-4">
-						<div class="ratings-date-bar">
-							<label for="ratingsDate" class="ratings-date-label">Record Date</label>
-							<div class="record-date-field" data-record-date-picker>
-								<input type="hidden" id="ratingsDate" name="ratingsDate">
-								<button type="button" class="record-date-trigger" aria-haspopup="dialog" aria-expanded="false">
-									<span class="record-date-trigger-copy">
-										<strong class="record-date-value">30 Mar 2026</strong>
-										<small>Pick the day you want to fill or correct.</small>
-									</span>
-									<span class="record-date-trigger-glyph" aria-hidden="true">
-										<span class="icon-calendar3"></span>
-									</span>
-								</button>
-
-								<div class="record-date-popover" hidden role="dialog" aria-modal="false">
-									<div class="record-date-popover-head">
-										<div>
-											<span class="record-date-popover-kicker">Record Date</span>
-											<h3 class="record-date-month-label">March 2026</h3>
-										</div>
-										<div class="record-date-nav">
-											<button type="button" class="record-date-nav-btn record-date-prev" aria-label="Previous month">
-												<span class="icon-chevron-left" aria-hidden="true"></span>
-											</button>
-											<button type="button" class="record-date-nav-btn record-date-next" aria-label="Next month">
-												<span class="icon-chevron-right" aria-hidden="true"></span>
-											</button>
-										</div>
-									</div>
-
-									<div class="record-date-weekdays" aria-hidden="true">
-										<span>Sun</span>
-										<span>Mon</span>
-										<span>Tue</span>
-										<span>Wed</span>
-										<span>Thu</span>
-										<span>Fri</span>
-										<span>Sat</span>
-									</div>
-
-									<div class="record-date-grid record-date-calendar"></div>
-
-									<div class="record-date-actions">
-										<button type="button" class="record-date-inline-btn record-date-today">Today</button>
-										<button type="button" class="record-date-inline-btn record-date-close">Close</button>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div class="row">
-					<div class="col-md-6 mb-5 d-flex">
-						<div class="resume-item rating-card w-100">
-							<div class="rating-card-head">
-								<span class="rating-card-index">01</span>
-								<span class="rating-card-range">1-5 scale</span>
-							</div>
-							<h3>Consistency</h3>
-
-							<div class="rating-scale" role="radiogroup" aria-label="Consistency rating">
-								<input class="sr-only" type="radio" id="rating-consistency-1" name="rating_consistency" value="1">
-								<label class="rating-label" for="rating-consistency-1">1</label>
-
-								<input class="sr-only" type="radio" id="rating-consistency-2" name="rating_consistency" value="2">
-								<label class="rating-label" for="rating-consistency-2">2</label>
-
-								<input class="sr-only" type="radio" id="rating-consistency-3" name="rating_consistency" value="3">
-								<label class="rating-label" for="rating-consistency-3">3</label>
-
-								<input class="sr-only" type="radio" id="rating-consistency-4" name="rating_consistency" value="4">
-								<label class="rating-label" for="rating-consistency-4">4</label>
-
-								<input class="sr-only" type="radio" id="rating-consistency-5" name="rating_consistency" value="5">
-								<label class="rating-label" for="rating-consistency-5">5</label>
-							</div>
-						</div>
-					</div>
-
-					<div class="col-md-6 mb-5 d-flex">
-						<div class="resume-item rating-card w-100">
-							<div class="rating-card-head">
-								<span class="rating-card-index">02</span>
-								<span class="rating-card-range">1-5 scale</span>
-							</div>
-							<h3>Discipline</h3>
-
-							<div class="rating-scale" role="radiogroup" aria-label="Discipline rating">
-								<input class="sr-only" type="radio" id="rating-discipline-1" name="rating_discipline" value="1">
-								<label class="rating-label" for="rating-discipline-1">1</label>
-
-								<input class="sr-only" type="radio" id="rating-discipline-2" name="rating_discipline" value="2">
-								<label class="rating-label" for="rating-discipline-2">2</label>
-
-								<input class="sr-only" type="radio" id="rating-discipline-3" name="rating_discipline" value="3">
-								<label class="rating-label" for="rating-discipline-3">3</label>
-
-								<input class="sr-only" type="radio" id="rating-discipline-4" name="rating_discipline" value="4">
-								<label class="rating-label" for="rating-discipline-4">4</label>
-
-								<input class="sr-only" type="radio" id="rating-discipline-5" name="rating_discipline" value="5">
-								<label class="rating-label" for="rating-discipline-5">5</label>
-							</div>
-						</div>
-					</div>
-
-					<div class="col-md-6 mb-5 d-flex">
-						<div class="resume-item rating-card w-100">
-							<div class="rating-card-head">
-								<span class="rating-card-index">03</span>
-								<span class="rating-card-range">1-5 scale</span>
-							</div>
-							<h3>Determination</h3>
-
-							<div class="rating-scale" role="radiogroup" aria-label="Determination rating">
-								<input class="sr-only" type="radio" id="rating-determination-1" name="rating_determination" value="1">
-								<label class="rating-label" for="rating-determination-1">1</label>
-
-								<input class="sr-only" type="radio" id="rating-determination-2" name="rating_determination" value="2">
-								<label class="rating-label" for="rating-determination-2">2</label>
-
-								<input class="sr-only" type="radio" id="rating-determination-3" name="rating_determination" value="3">
-								<label class="rating-label" for="rating-determination-3">3</label>
-
-								<input class="sr-only" type="radio" id="rating-determination-4" name="rating_determination" value="4">
-								<label class="rating-label" for="rating-determination-4">4</label>
-
-								<input class="sr-only" type="radio" id="rating-determination-5" name="rating_determination" value="5">
-								<label class="rating-label" for="rating-determination-5">5</label>
-							</div>
-						</div>
-					</div>
-
-					<div class="col-md-6 mb-5 d-flex">
-						<div class="resume-item rating-card w-100">
-							<div class="rating-card-head">
-								<span class="rating-card-index">04</span>
-								<span class="rating-card-range">1-5 scale</span>
-							</div>
-							<h3>Interest</h3>
-
-							<div class="rating-scale" role="radiogroup" aria-label="Interest rating">
-								<input class="sr-only" type="radio" id="rating-interest-1" name="rating_interest" value="1">
-								<label class="rating-label" for="rating-interest-1">1</label>
-
-								<input class="sr-only" type="radio" id="rating-interest-2" name="rating_interest" value="2">
-								<label class="rating-label" for="rating-interest-2">2</label>
-
-								<input class="sr-only" type="radio" id="rating-interest-3" name="rating_interest" value="3">
-								<label class="rating-label" for="rating-interest-3">3</label>
-
-								<input class="sr-only" type="radio" id="rating-interest-4" name="rating_interest" value="4">
-								<label class="rating-label" for="rating-interest-4">4</label>
-
-								<input class="sr-only" type="radio" id="rating-interest-5" name="rating_interest" value="5">
-								<label class="rating-label" for="rating-interest-5">5</label>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div class="row">
-					<div class="col-md-12 text-center">
-						<div class="ratings-submit-bar">
-							<button type="submit" class="btn btn-primary px-4 py-3">Save Ratings</button>
-							<p id="ratingsStatus" class="mb-0"></p>
-						</div>
-					</div>
-				</div>
-			</form>
-
-		</div>
-	</section>
-
-
-	<!-- Ratings History Section -->
-	<section class="site-section" id="section-ratings-history">
-		<div class="container">
-			<div class="row">
-				<div class="col-md-12 mb-5">
-					<div class="section-heading text-center">
-						<h2>Ratings <strong>History</strong></h2>
-					</div>
-				</div>
-			</div>
-
-			<div class="row mb-4">
-				<div class="col-md-12">
-					<div class="resume-item ratings-history-summary">
-						<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-md-between">
-							<div class="mb-3 mb-md-0">
-								<h3 class="mb-1">Summary</h3>
-								<p id="ratingsSummaryText" class="mb-0 text-muted">No ratings yet. Save a ratings record to start tracking.</p>
-							</div>
-
-								<div class="ratings-range-control">
-									<label for="ratingsRange">Show</label>
-									<select id="ratingsRange" class="form-control form-control-sm">
-										<option value="7" selected>Last 7 days</option>
-										<option value="30">Last 30 days</option>
-										<option value="365">Last 365 days</option>
-										<option value="all">All</option>
-									</select>
-								</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<div class="row">
-				<div class="col-md-12">
-					<div class="resume-item ratings-history-shell">
-						<div class="table-responsive">
-							<table class="table table-borderless table-sm mb-0" id="ratingsTable">
-								<thead>
-									<tr>
-										<th>Date</th>
-										<th>Consistency</th>
-										<th>Discipline</th>
-										<th>Determination</th>
-										<th>Interest</th>
-										<th>Avg</th>
-									</tr>
-								</thead>
-								<tbody id="ratingsTableBody">
-									<tr>
-										<td colspan="6" class="text-muted">No ratings yet. Save a ratings record to start tracking.</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-
-						<div class="mt-4 ratings-history-actions">
-							<button type="button" class="btn btn-secondary btn-sm mr-2 mb-2" id="ratingsExportBtn">Export CSV</button>
-							<button type="button" class="btn btn-secondary btn-sm mr-2 mb-2" id="ratingsExportJsonBtn">Export JSON</button>
-							<button type="button" class="btn btn-outline-light btn-sm mb-2" id="ratingsClearBtn">Clear All</button>
-						</div>
-
-						<small class="d-block mt-3 text-muted ratings-history-note">Note: Data is stored in your browser (LocalStorage). If you clear browser data or switch devices, the history won’t carry over.</small>
-					</div>
-				</div>
-			</div>
-
-		</div>
-	</section>
 
 
     <section class="site-section" id="section-blog">
@@ -6647,19 +5108,19 @@
 			<div class="row">
 				<div class="col-md-12">
 					<div class="resume-item p-4 working-with-shell">
-						<div class="working-with-marquee">
+						<div class="working-with-marquee" role="region" aria-label="Organizations I have worked with" tabindex="0">
 							<div class="working-with-track">
 								<div class="working-with-logo">
-									<img src="images/p1.jpeg" alt="Working With logo 1">
+									<img src="images/p1.jpeg" alt="M CTO DMCC">
 								</div>
 								<div class="working-with-logo">
-									<img src="images/p2.jpeg" alt="Working With logo 2">
+									<img src="images/p2.jpeg" alt="Bennett University">
 								</div>
 								<div class="working-with-logo">
-									<img src="images/p4.jpeg" alt="Working With logo 4">
+									<img src="images/p4.jpeg" alt="Crowe">
 								</div>
 								<div class="working-with-logo">
-									<img src="images/p5.jpeg" alt="Working With logo 5">
+									<img src="images/p5.jpeg" alt="Oracle NetSuite">
 								</div>
 								<div class="working-with-logo" aria-hidden="true">
 									<img src="images/p1.jpeg" alt="">
@@ -6682,7 +5143,7 @@
 	</section>
 
 
-	<footer class="site-footer">
+<footer class="site-footer">
 		<div class="container">
 
 			<div class="row mb-5">
@@ -6692,7 +5153,7 @@
 					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
 				</p>
 			</div>
-			
+
 			<div class="row mb-5">
 				<div class="col-md-12 text-center">
 					<p>
@@ -6700,11 +5161,11 @@
 						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
 						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
 						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
-						
+
 					</p>
 				</div>
 			</div>
-			
+
 		</div>
 	</footer>
 
@@ -6724,10 +5185,8 @@
 	<script src="https://unpkg.com/isotope-layout@3/dist/isotope.pkgd.min.js"></script>
 	<script src="https://unpkg.com/imagesloaded@4/imagesloaded.pkgd.min.js"></script>
 	<script src="js/custom.js"></script>
-	<script src="js/record-date-picker.js"></script>
-		<script src="js/ratings.js?v=20260831-3"></script>
 		<script src="js/greeting.js?v=20260831-3"></script>
-		<script src="js/hero-main.js?v=20260831-3"></script>
+		<script src="js/hero-main.js?v=20260916-1"></script>
 	<script src="js/routine.js"></script>
 	<script src="js/home-effects.js"></script>
 	<script src="js/blog-carousel.js?v=20260831-1"></script>
@@ -6786,6 +5245,7 @@
     <!-- <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
     	<script src="js/google-map.js"></script> -->
 
-      <script src="js/theme-toggle.js"></script>
+      <script src="js/back-nav.js?v=20260918-4"></script>
+      <script src="js/theme-toggle.js?v=20260915-2"></script>
 </body>
     </html>

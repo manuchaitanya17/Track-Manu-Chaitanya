@@ -1,8 +1,9 @@
 (function () {
   "use strict";
 
-  var DURATION = 3000;
-  var EXIT_DURATION = 620;
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DURATION = reducedMotion ? 120 : 1150;
+  var EXIT_DURATION = reducedMotion ? 80 : 460;
   var loader = document.getElementById("pageLoader");
   var valueEl = document.getElementById("pageLoaderValue");
 

@@ -32,38 +32,7 @@
   // =========================
   var STORAGE_KEY = 'dailyWorkRatings.v1';
   var DRAFT_KEY = 'dailyWorkRatings.draft.v1';
-  var HARDCODED_RATING_RANGES = [
-    {
-      start: [2026, 1, 1],
-      end: [2026, 1, 15],
-      ratings: { consistency: 2, discipline: 2, determination: 2, interest: 2 }
-    },
-    {
-      start: [2026, 1, 16],
-      end: [2026, 1, 31],
-      ratings: { consistency: 3, discipline: 3, determination: 3, interest: 4 }
-    },
-    {
-      start: [2026, 2, 1],
-      end: [2026, 2, 15],
-      ratings: { consistency: 4, discipline: 4, determination: 4, interest: 4 }
-    },
-    {
-      start: [2026, 2, 16],
-      end: [2026, 2, 28],
-      ratings: { consistency: 2, discipline: 3, determination: 5, interest: 4 }
-    },
-    {
-      start: [2026, 3, 1],
-      end: [2026, 3, 22],
-      ratings: { consistency: 2, discipline: 3, determination: 2, interest: 3 }
-    },
-    {
-      start: [2026, 3, 23],
-      end: [2026, 8, 30],
-      ratings: { consistency: 3, discipline: 3, determination: 3, interest: 3 }
-    }
-  ];
+  var TRACKER_DATA = window.TrackManuData || null;
 
   var CATEGORIES = [
     { key: 'consistency',  label: 'Consistency',  inputName: 'rating_consistency' },
@@ -81,28 +50,6 @@
     // Local date => YYYY-MM-DD
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
-
-  function buildHardcodedEntries() {
-    var seeded = {};
-    for (var i = 0; i < HARDCODED_RATING_RANGES.length; i++) {
-      var range = HARDCODED_RATING_RANGES[i];
-      var current = new Date(range.start[0], range.start[1] - 1, range.start[2]);
-      var end = new Date(range.end[0], range.end[1] - 1, range.end[2]);
-      while (current.getTime() <= end.getTime()) {
-        var key = toISODate(current);
-        seeded[key] = {
-          consistency: range.ratings.consistency,
-          discipline: range.ratings.discipline,
-          determination: range.ratings.determination,
-          interest: range.ratings.interest
-        };
-        current.setDate(current.getDate() + 1);
-      }
-    }
-    return seeded;
-  }
-
-  var HARDCODED_ENTRIES = buildHardcodedEntries();
 
   function fromISODate(iso) {
     // Force local midnight to avoid timezone shifting
@@ -122,19 +69,21 @@
   }
 
   function loadStore() {
+    if (TRACKER_DATA) return TRACKER_DATA.ratings.load();
     var raw = localStorage.getItem(STORAGE_KEY);
     var store = safeParseJSON(raw, null);
     if (!store || typeof store !== 'object') store = {};
     if (!store.entries || typeof store.entries !== 'object') store.entries = {};
-    store.entries = Object.assign({}, HARDCODED_ENTRIES, store.entries);
     return store;
   }
 
   function saveStore(store) {
+    if (TRACKER_DATA) return TRACKER_DATA.ratings.save(store);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   }
 
   function loadDraft() {
+    if (TRACKER_DATA) return TRACKER_DATA.ratings.loadDraft();
     var raw = localStorage.getItem(DRAFT_KEY);
     var draft = safeParseJSON(raw, null);
     if (!draft || typeof draft !== 'object') return null;
@@ -142,10 +91,12 @@
   }
 
   function saveDraft(draft) {
+    if (TRACKER_DATA) return TRACKER_DATA.ratings.saveDraft(draft);
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
   }
 
   function clearDraft() {
+    if (TRACKER_DATA) return TRACKER_DATA.ratings.clearDraft();
     localStorage.removeItem(DRAFT_KEY);
   }
 
@@ -688,8 +639,11 @@
 
   function clearAll() {
     if (!confirm('Clear all saved ratings from this browser?')) return;
-    localStorage.removeItem(STORAGE_KEY);
-    clearDraft();
+    if (TRACKER_DATA) TRACKER_DATA.ratings.clear();
+    else {
+      localStorage.removeItem(STORAGE_KEY);
+      clearDraft();
+    }
     buildHistoryTable();
     setStatus('Cleared all saved ratings.', 'warn');
   }

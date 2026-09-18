@@ -5,12 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <script src="js/theme-init.js"></script>
-  <link rel="stylesheet" href="css/animate.css">
-  <link rel="stylesheet" href="css/flexslider.css">
   <link rel="stylesheet" href="fonts/icomoon/style.css">
   <link rel="stylesheet" href="css/bootstrap.css">
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,700" rel="stylesheet">
   <style>
     :root{
       --academic-accent: #bac964;
@@ -237,7 +234,7 @@
       margin-bottom: 0.8rem;
     }
 
-    .journey-panel h3{
+    .journey-panel h2{
       font-size: 1.8rem;
       margin-bottom: 0.7rem;
     }
@@ -1176,8 +1173,10 @@
   <link rel="stylesheet" href="css/mobile-responsive.css">
   <link rel="stylesheet" href="css/home-page-system.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
+  <link rel="stylesheet" href="css/academic-journey.css?v=20260918-8">
 </head>
-<body data-spy="scroll" data-target="#pb-navbar" data-offset="200">
+<body class="academic-journey-page">
   <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
     <div class="container">
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarsAcademic" aria-controls="navbarsAcademic" aria-expanded="false" aria-label="Toggle navigation">
@@ -1189,42 +1188,75 @@
           <li class="nav-item"><a class="nav-link" href="index.html">Back</a></li>
           <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
           <li class="nav-item"><a class="nav-link" href="#section-academic">Overview</a></li>
-          <li class="nav-item"><a class="nav-link" href="#section-timeline">Timeline</a></li>
-          <li class="nav-item"><a class="nav-link" href="#section-semesters">Semesters</a></li>
+          <li class="nav-item"><a class="nav-link" href="#section-timeline">Progress</a></li>
         </ul>
       </div>
     </div>
   </nav>
 
   <section class="academic-hero" id="section-academic">
+    <div class="academic-hero-orb academic-hero-orb--one" aria-hidden="true"></div>
+    <div class="academic-hero-orb academic-hero-orb--two" aria-hidden="true"></div>
     <div class="academic-wide-shell">
-      <div class="academic-brand-mark academic-brand-mark--times" aria-hidden="true">
-        <img src="images/timesGroupLogo.jpeg" alt="">
-      </div>
       <div class="row align-items-center">
         <div class="col-xl-7 col-lg-7 mb-5 mb-lg-0">
-          <span class="academic-pill reveal">Academic Journey</span>
-          <h1 class="reveal">My Journey <strong>Bennett University</strong></h1>
-          <div class="academic-meta reveal">
+          <span class="academic-pill"><span aria-hidden="true"></span> Academic Journey · 2022—2026</span>
+          <h1><span>My Journey at</span> <strong>Bennett University</strong></h1>
+          <div class="academic-meta">
             <div class="academic-meta-chip">Feb 2022 - Feb 2026</div>
             <div class="academic-meta-chip">Bachelor of Technology, Computer Science</div>
             <div class="academic-meta-chip">CGPA 9.12</div>
           </div>
-          <p class="lead reveal">
-            This page provides a structured overview of the subjects, projects, and key learnings from each semester of my academic journey.
+          <p class="lead">
+            Overview of the Subjects, Projects, and Learnings from each semester of my academic journey.
           </p>
-          <div class="academic-actions reveal">
-            <a href="#section-timeline" class="btn btn-primary px-4 py-3">Open Timeline</a>
-            <a href="#section-semesters" class="btn btn-secondary px-4 py-3">See Semesters</a>
+          <div class="academic-actions">
+            <a href="#section-timeline" class="btn btn-primary px-4 py-3">
+              <span>Begin the Journey</span>
+              <span class="academic-action-arrow" aria-hidden="true">↓</span>
+            </a>
           </div>
         </div>
 
         <div class="col-xl-5 col-lg-5">
-          <div class="journey-panel reveal">
-            <div class="panel-kicker">Degree Snapshot</div>
-            <h3>Foundation to Industry Transition</h3>
-            <p class="journey-panel-copy">Eight semesters moving from Programming Basics to Capstones and Internship Delivery, with the timeline below arranged to match the PDF spacing instead of compressing everything into a small panel.</p>
-            <div class="hero-strip" id="heroStrip"></div>
+          <div class="journey-panel journey-campus-panel" id="campusStage">
+            <div class="journey-campus-toolbar">
+              <div class="panel-kicker">Degree Snapshot</div>
+              <span class="journey-campus-status"><span aria-hidden="true"></span> Journey Ready</span>
+            </div>
+            <div class="journey-campus-scene" aria-hidden="true">
+              <div class="journey-campus-sky">
+                <span class="campus-star campus-star--one"></span>
+                <span class="campus-star campus-star--two"></span>
+                <span class="campus-star campus-star--three"></span>
+              </div>
+              <div class="campus-horizon campus-horizon--left"></div>
+              <div class="campus-horizon campus-horizon--right"></div>
+              <div class="campus-building">
+                <div class="campus-building-wing campus-building-wing--left"><i></i><i></i><i></i></div>
+                <div class="campus-building-gate">
+                  <span class="campus-building-label">BENNETT UNIVERSITY</span>
+                  <span class="campus-gate-opening"></span>
+                </div>
+                <div class="campus-building-wing campus-building-wing--right"><i></i><i></i><i></i></div>
+              </div>
+              <div class="campus-road">
+                <span class="campus-road-line"></span>
+              </div>
+              <div class="campus-student">
+                <span class="campus-student-head"></span>
+                <span class="campus-student-body"></span>
+                <span class="campus-student-bag"></span>
+              </div>
+              <div class="campus-light campus-light--left"></div>
+              <div class="campus-light campus-light--right"></div>
+            </div>
+            <div class="campus-scene-caption">
+              <span>Arrival</span>
+              <strong>Foundation → Industry</strong>
+              <span>Launch</span>
+            </div>
+            <div class="hero-strip" id="heroStrip" aria-label="Eight-semester route preview"></div>
             <div class="journey-stats">
               <div class="journey-stat">
                 <div class="journey-stat-label">Semesters</div>
@@ -1255,41 +1287,72 @@
 
   <section class="site-section academic-section" id="section-timeline">
     <div class="academic-wide-shell">
-      <div class="row">
-        <div class="col-12 mb-5">
-          <div class="section-heading text-center reveal">
-            <h2>Eight Semester <strong>Timeline</strong></h2>
+      <div class="academic-journey" id="academicJourney" data-active-semester="1">
+        <div class="journey-intro">
+          <div>
+            <div class="journey-intro-kicker"><span aria-hidden="true"></span> The academic adventure</div>
+            <h2 class="journey-intro-title">Eight Semesters<br><strong>The Best of Four Years</strong></h2>
+            <p class="journey-intro-copy">Follow the route from a first line of Java to capstones, internships, and an industry-ready launch. Select any stop to explore its course manifest.</p>
           </div>
-        </div>
-      </div>
-
-      <div class="timeline-artboard reveal">
-        <div class="timeline-artboard-header">
-          <h3 class="timeline-artboard-title"><span>Eight Semester's</span>Timeline</h3>
-        </div>
-
-        <div class="timeline-viewport" id="timelineViewport">
-          <div class="timeline-scale-wrap" id="timelineScaleWrap">
-            <div class="timeline-track" id="timelineTrack"></div>
+          <div class="journey-intro-stats" aria-label="Academic journey summary">
+            <span><strong>8</strong><small>semesters</small></span>
+            <span><strong>17</strong><small>subjects</small></span>
+            <span><strong>4</strong><small>milestones</small></span>
+            <span><strong>9.12</strong><small>CGPA</small></span>
           </div>
         </div>
 
-        <div class="timeline-legend">
-          <div class="timeline-legend-item"><span class="timeline-legend-dot completed"></span> Completed</div>
-          <div class="timeline-legend-item"><span class="timeline-legend-dot incomplete"></span> Incomplete</div>
+        <nav class="semester-jumpbar journey-route-nav" aria-label="Jump to a semester">
+          <span class="semester-jumpbar-label">Route map</span>
+          <div class="semester-jumpbar-links" id="semesterJumpLinks"></div>
+          <div class="timeline-legend" aria-label="Course status key">
+            <span class="timeline-legend-item"><span class="timeline-legend-dot completed"></span> Completed</span>
+            <span class="timeline-legend-item"><span class="timeline-legend-dot incomplete"></span> In progress</span>
+          </div>
+        </nav>
+
+        <div class="journey-progress-a11y" id="journeyProgress" role="progressbar" aria-label="Academic journey progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1">
+          <span class="sr-only">Semester 1 of 8</span>
         </div>
 
-        <div class="timeline-detail" id="timelineDetail">
-          <div class="row align-items-start">
-            <div class="col-lg-7">
-              <div class="detail-phase core" id="detailPhase">Foundation</div>
-              <h3 class="detail-title" id="detailTitle">First Semester</h3>
-              <p class="detail-copy" id="detailCopy">Loading semester details.</p>
+        <div class="journey-map" id="journeyMap" role="region" aria-label="Interactive eight-semester academic journey">
+          <div class="journey-origin">
+            <span class="journey-origin-pulse" aria-hidden="true"></span>
+            <span class="journey-origin-eyebrow">February 2022 · Arrival</span>
+            <strong>Day-1</strong>
+            <span>Computer Science Journey Begins Here</span>
+          </div>
+
+          <div class="journey-road-scene" aria-hidden="true">
+            <svg class="journey-road" id="journeyRoad" focusable="false">
+              <path class="journey-road-shadow" id="journeyRoadShadow"></path>
+              <path class="journey-road-base" id="journeyRoadBase"></path>
+              <path class="journey-road-edge" id="journeyRoadEdge"></path>
+              <path class="journey-road-progress journey-progress-fill" id="journeyRoadProgress" pathLength="1"></path>
+              <path class="journey-road-dashes" id="journeyRoadDashes"></path>
+            </svg>
+            <div class="journey-traveler" id="journeyTraveler">
+              <span class="journey-traveler-glow"></span>
+              <span class="journey-traveler-head"></span>
+              <span class="journey-traveler-body"></span>
+              <span class="journey-traveler-bag"></span>
             </div>
-            <div class="col-lg-5">
-              <div class="detail-kicker">Key Subjects</div>
-              <div class="detail-subjects" id="detailSubjects"></div>
-              <div class="detail-action" id="detailAction"></div>
+          </div>
+
+          <ol class="journey-track" id="timelineTrack"></ol>
+
+          <div class="journey-destination" id="journeyDestination">
+            <div class="journey-destination-light" aria-hidden="true"></div>
+            <div class="journey-destination-art" aria-hidden="true">
+              <span class="graduation-cap-top"></span>
+              <span class="graduation-cap-base"></span>
+              <span class="graduation-cap-tassel"></span>
+              <span class="destination-horizon"></span>
+            </div>
+            <div class="journey-destination-copy">
+              <span class="journey-destination-kicker">February 2026 · Destination reached</span>
+              <h2>Ready for what comes next.</h2>
+              <p>Eight semesters connect programming foundations, systems thinking, advanced backend work, capstones, and real industry delivery into one complete academic arc.</p>
             </div>
           </div>
         </div>
@@ -1297,63 +1360,51 @@
     </div>
   </section>
 
-  <section class="site-section pt-0 academic-section" id="section-semesters">
-    <div class="academic-wide-shell">
-      <div class="row">
-        <div class="col-12 mb-5">
-          <div class="section-heading text-center reveal">
-            <h2>Semester <strong>Breakdown</strong></h2>
-          </div>
-        </div>
-      </div>
+<footer class="site-footer">
+		<div class="container">
 
-      <div class="semester-carousel-shell reveal">
-        <button class="semester-nav semester-nav--prev" id="semesterPrev" type="button" aria-label="Previous semester">
-          <span class="icon-chevron-left"></span>
-        </button>
-        <div class="semester-carousel-viewport" id="semesterViewport">
-          <div class="semester-grid" id="semesterGrid"></div>
-        </div>
-        <button class="semester-nav semester-nav--next" id="semesterNext" type="button" aria-label="Next semester">
-          <span class="icon-chevron-right"></span>
-        </button>
-        <div class="semester-controls">
-          <div id="semesterIndicators"></div>
-          <div class="semester-status" id="semesterStatus">Semester 01</div>
-        </div>
-      </div>
-    </div>
-  </section>
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="row mb-5">
-        <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
-        </p>
-      </div>
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
 
-      <div class="row mb-5">
-        <div class="col-md-12 text-center">
-          <p>
-            <a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
-            <a href="#" class="social-item"><span class="icon-twitter"></span></a>
-            <a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
-            <a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
-          </p>
-        </div>
-      </div>
-    </div>
-  </footer>
+					</p>
+				</div>
+			</div>
 
-  <script src="js/vendor/jquery.min.js"></script>
-  <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/vendor/popper.min.js"></script>
-  <script src="js/vendor/bootstrap.min.js"></script>
-  <script src="js/vendor/jquery.easing.1.3.js"></script>
-  <script src="js/vendor/jquery.stellar.min.js"></script>
-  <script src="js/vendor/jquery.waypoints.min.js"></script>
-  <script src="js/custom.js"></script>
+		</div>
+	</footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var toggle = document.querySelector("#pb-navbar .navbar-toggler");
+      var menu = document.getElementById("navbarsAcademic");
+      if (!toggle || !menu) return;
+
+      toggle.addEventListener("click", function () {
+        var expanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
+        menu.classList.toggle("show", !expanded);
+      });
+
+      menu.addEventListener("click", function (event) {
+        if (!event.target.closest("a.nav-link") || !menu.classList.contains("show")) return;
+        menu.classList.remove("show");
+        toggle.setAttribute("aria-expanded", "false");
+      });
+    });
+  </script>
   <script>
     (function () {
       "use strict";
@@ -1367,9 +1418,10 @@
           phaseLabel: "Foundation",
           theme: "Programming Baseline",
           copy: "The First Semester established the starting layer: learning syntax, logic, and the discipline required to think through code clearly.",
+          copyHtml: "We will completing the <strong>Theory of Introduction to Programming</strong>. We will be discovering the world of programming for the first time using <strong>Java</strong>. We will be doing some <strong>Basics and Advanced Questions of Programming</strong>. We would be doing <strong>240 Easy, Medium and Hard Leetcode and GFG’s Questions.</strong>",
           page: "firstSemester.html",
           subjects: [
-            { label: "1.1 Introduction To Programming", tone: "completed" }
+            { label: "1.1 Introduction To Programming", tone: "completed", href: "firstSemester-introduction-to-programming.html" }
           ]
         },
         {
@@ -1382,10 +1434,10 @@
           copy: "This phase widened the foundation through Object-Oriented Programming, Frontend Development, Database Management, and Computer Networks.",
           page: "secondSemester.html",
           subjects: [
-            { label: "2.1 Object-Oriented Programming", tone: "completed" },
-            { label: "2.2 Basic Frontend Development", tone: "completed" },
-            { label: "2.3 Database Management System", tone: "completed" },
-            { label: "2.4 Computer Networks", tone: "completed" }
+            { label: "2.1 Object-Oriented Programming", tone: "completed", href: "secondSemester.html#subject-21" },
+            { label: "2.2 Basic Frontend Development", tone: "completed", href: "secondSemester.html#subject-22" },
+            { label: "2.3 Database Management System", tone: "completed", href: "secondSemester.html#subject-23" },
+            { label: "2.4 Computer Networks", tone: "completed", href: "secondSemester.html#subject-24" }
           ]
         },
         {
@@ -1439,7 +1491,7 @@
           page: "sixthSemester-l1-capstone.html",
           pageLabel: "Open L1 Capstone",
           subjects: [
-            { label: "6.1 L1 Capstone", tone: "incomplete" }
+            { label: "6.1 L1 Capstone", tone: "incomplete", href: "sixthSemester-l1-capstone.html" }
           ]
         },
         {
@@ -1448,11 +1500,12 @@
           title: "Seventh Semester",
           phase: "milestone",
           phaseLabel: "Industry Transition",
-          theme: "Internship Program-I",
-          copy: "Academic work moved directly into industry delivery through Internship Program-I, connecting the semester with live business problem solving.",
+          theme: "Internship Program-I + L2 Capstone",
+          copy: "Academic work moved into industry delivery through Internship Program-I while L2 Capstone extended the semester’s applied project work.",
           page: "seventhSemester.html",
           subjects: [
-            { label: "7.1 Internship Program-I", tone: "completed" }
+            { label: "7.1 Internship Program-I", tone: "completed", href: "experience-capstone-i.html" },
+            { label: "7.2 L2 Capstone", tone: "incomplete" }
           ]
         },
         {
@@ -1461,16 +1514,24 @@
           title: "Eighth Semester",
           phase: "launch",
           phaseLabel: "Launch",
-          theme: "Final Internship Cycle",
-          copy: "The Final Semester completed the transition into industry immersion through Internship Program-II.",
+          dotTone: "incomplete",
+          theme: "Internship Capstone-II",
+          copy: "The Final Semester combined Internship Program-II with L3 Capstone to complete the transition into industry immersion.",
           subjects: [
-            { label: "8.1 Internship Program-II", tone: "completed" }
+            { label: "8.1 Internship Program-II", tone: "completed", href: "experience-internship-program-ii.html" },
+            { label: "8.2 L3 Capstone", tone: "incomplete" }
           ]
         }
       ];
 
       function $(id) {
         return document.getElementById(id);
+      }
+
+      var reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function resolveScrollBehavior(behavior) {
+        return reducedMotionQuery.matches ? "auto" : (behavior || "smooth");
       }
 
       function escapeHtml(text) {
@@ -1488,6 +1549,11 @@
 
         var next = Number(target);
         if (!Number.isFinite(next)) return;
+
+        if (reducedMotionQuery.matches) {
+          el.textContent = digits ? next.toFixed(digits).replace(/\.0+$/, "") : String(next);
+          return;
+        }
 
         var start = null;
         var duration = 750;
@@ -1513,43 +1579,96 @@
         var root = $("heroStrip");
         if (!root) return;
 
-        root.innerHTML = SEMESTERS.map(function (semester) {
+        root.innerHTML = SEMESTERS.map(function (semester, semesterIndex) {
+          var snapshotTone = semesterIndex < 4 ? "completed" : "incomplete";
           return [
-            '<div class="hero-strip-node">',
+            '<a class="hero-strip-node" href="#', escapeHtml(semester.id), '" aria-label="Jump to ', escapeHtml(semester.title), '">',
               '<div class="hero-strip-label">S', escapeHtml(semester.number), '</div>',
-              '<div class="hero-strip-dot ', escapeHtml(semester.phase), '"></div>',
+              '<div class="hero-strip-dot ', snapshotTone, '"></div>',
               '<div class="hero-strip-title">', escapeHtml(semester.title.replace(' Semester', '')), '</div>',
-            '</div>'
+            '</a>'
           ].join("");
         }).join("");
       }
+
+      var SEMESTER_SYMBOLS = ["</>", "{ }", "101", "∑", "API", "◇", "↗", "✦"];
 
       function buildTimeline() {
         var root = $("timelineTrack");
         if (!root) return;
 
-        root.innerHTML = SEMESTERS.map(function (semester) {
+        root.innerHTML = SEMESTERS.map(function (semester, semesterIndex) {
+          var isExpanded = semesterIndex === 0;
+          var detailId = semester.id + "-details";
+          var hasIncomplete = semester.subjects.some(function (subject) {
+            return subject.tone === "incomplete";
+          });
           var subjects = semester.subjects.map(function (subject) {
+            var match = subject.label.match(/^(\S+)\s+(.+)$/);
+            var code = match ? match[1] : subject.label;
+            var title = match ? match[2] : subject.label;
+            var content = [
+              '<span class="journey-course-status timeline-subject-status" aria-hidden="true"></span>',
+              '<span class="journey-course-code timeline-subject-code">', escapeHtml(code), '</span>',
+              '<span class="journey-course-copy">',
+                '<span class="journey-course-title timeline-subject-label">', escapeHtml(title), '</span>',
+                '<span class="journey-course-status-label">', subject.tone === 'incomplete' ? 'In progress' : 'Completed', '</span>',
+              '</span>',
+              '<span class="journey-course-state timeline-subject-state">', subject.href ? 'Open ↗' : 'Listed', '</span>'
+            ].join("");
+
             return [
-              '<div class="timeline-subject ', escapeHtml(subject.tone), '">',
-                '<div class="timeline-subject-label">', escapeHtml(subject.label), '</div>',
-              '</div>'
+              '<li>',
+                subject.href
+                  ? '<a class="journey-course journey-course-route timeline-subject timeline-subject-route ' + escapeHtml(subject.tone) + '" href="' + escapeHtml(subject.href) + '" aria-label="Open ' + escapeHtml(subject.label) + '">' + content + '</a>'
+                  : '<div class="journey-course timeline-subject ' + escapeHtml(subject.tone) + '">' + content + '</div>',
+              '</li>'
             ].join("");
           }).join("");
 
           return [
-            '<div class="timeline-semester-unit" data-semester-id="', escapeHtml(semester.id), '">',
-              '<div class="timeline-semester ', escapeHtml(semester.phase), '">',
-                '<button class="timeline-semester-button" type="button" data-semester-id="', escapeHtml(semester.id), '" aria-label="Open ', escapeHtml(semester.title), '">',
-                  '<span class="timeline-semester-ring"></span>',
-                  '<span class="timeline-semester-core"></span>',
-                  '<span class="timeline-semester-title">', escapeHtml(semester.title), '</span>',
-                  '<span class="timeline-semester-index">Semester ', escapeHtml(semester.number), '</span>',
-                '</button>',
+            '<li class="journey-stop journey-milestone timeline-semester-unit ', escapeHtml(semester.phase), ' ', semesterIndex % 2 === 0 ? 'is-left' : 'is-right', isExpanded ? ' is-expanded' : '', '" id="', escapeHtml(semester.id), '" data-semester-id="', escapeHtml(semester.id), '" data-semester-index="', escapeHtml(semesterIndex + 1), '">',
+              '<div class="journey-landmark" aria-hidden="true"><span>', escapeHtml(SEMESTER_SYMBOLS[semesterIndex]), '</span></div>',
+              '<div class="journey-pin" aria-hidden="true">',
+                '<span class="journey-pin-halo"></span>',
+                '<span class="journey-pin-icon">', escapeHtml(SEMESTER_SYMBOLS[semesterIndex]), '</span>',
+                '<strong>S', escapeHtml(semester.number), '</strong>',
               '</div>',
-              '<div class="timeline-subject-cluster">', subjects, '</div>',
-            '</div>'
+              '<article class="journey-stop-panel timeline-semester-card"', semesterIndex === 0 ? ' aria-current="step"' : '', '>',
+                '<div class="journey-stop-topline">',
+                  '<span class="journey-stop-index">Semester ', escapeHtml(semester.number), '</span>',
+                  '<span class="journey-stop-status ', hasIncomplete ? 'incomplete' : 'completed', '"><i aria-hidden="true"></i>', hasIncomplete ? 'In progress' : 'Completed', '</span>',
+                '</div>',
+                '<div class="journey-stop-heading">',
+                  '<div>',
+                    '<span class="journey-stop-phase ', escapeHtml(semester.phase), '">', escapeHtml(semester.phaseLabel), '</span>',
+                    '<h3 class="journey-stop-title timeline-semester-title">', escapeHtml(semester.title), '</h3>',
+                  '</div>',
+                  '<button class="journey-stop-toggle journey-milestone-trigger" type="button" aria-expanded="', isExpanded ? 'true' : 'false', '" aria-controls="', escapeHtml(detailId), '">',
+                    '<span class="journey-stop-toggle-label">', isExpanded ? 'Hide courses' : 'Explore courses', '</span>',
+                    '<span class="journey-stop-toggle-icon" aria-hidden="true"></span>',
+                  '</button>',
+                '</div>',
+                '<p class="journey-stop-theme">', escapeHtml(semester.theme), '</p>',
+                '<div class="journey-stop-details journey-milestone-panel" id="', escapeHtml(detailId), '" role="region" aria-label="', escapeHtml(semester.title), ' course details" aria-hidden="', isExpanded ? 'false' : 'true', '"', isExpanded ? '' : ' inert', '>',
+                  '<div class="journey-stop-details-inner">',
+                    '<p class="journey-stop-copy">', semester.copyHtml || escapeHtml(semester.copy), '</p>',
+                    '<div class="journey-course-heading"><span>Course manifest</span><span>', escapeHtml(semester.subjects.length), ' ', semester.subjects.length === 1 ? 'subject' : 'subjects', '</span></div>',
+                    '<ul class="journey-course-list timeline-subject-cluster">', subjects, '</ul>',
+                  '</div>',
+                '</div>',
+              '</article>',
+            '</li>'
           ].join("");
+        }).join("");
+      }
+
+      function buildSemesterJumpbar() {
+        var root = $("semesterJumpLinks");
+        if (!root) return;
+
+        root.innerHTML = SEMESTERS.map(function (semester, semesterIndex) {
+          return '<a href="#' + escapeHtml(semester.id) + '" data-semester-index="' + escapeHtml(semesterIndex + 1) + '" aria-label="Jump to ' + escapeHtml(semester.title) + '"' + (semesterIndex === 0 ? ' aria-current="step"' : '') + '><span>S' + escapeHtml(String(Number(semester.number))) + '</span></a>';
         }).join("");
       }
 
@@ -1557,16 +1676,16 @@
         var root = $("semesterGrid");
         if (!root) return;
 
-        root.innerHTML = SEMESTERS.map(function (semester) {
+        root.innerHTML = SEMESTERS.map(function (semester, semesterIndex) {
           var subjectHtml = semester.subjects.map(function (subject) {
             return '<span class="semester-subject-chip ' + escapeHtml(subject.tone) + '">' + escapeHtml(subject.label) + '</span>';
           }).join("");
           var actionHtml = semester.page
             ? '<a href="' + escapeHtml(semester.page) + '" class="semester-card-action">' + escapeHtml(semester.pageLabel || 'Open Semester Page') + '</a>'
-            : "";
+            : '<button type="button" class="semester-card-action semester-card-detail-action">View timeline details</button>';
 
           return [
-            '<article class="semester-card reveal ', escapeHtml(semester.phase), '" id="', escapeHtml(semester.id), '" data-semester-id="', escapeHtml(semester.id), '" data-semester-index="', escapeHtml(SEMESTERS.indexOf(semester)), '" data-semester-page="', escapeHtml(semester.page || ""), '">',
+            '<article class="semester-card ', escapeHtml(semester.phase), '" id="', escapeHtml(semester.id), '" data-semester-id="', escapeHtml(semester.id), '" data-semester-index="', escapeHtml(semesterIndex), '" data-semester-page="', escapeHtml(semester.page || ""), '" role="group" aria-roledescription="slide" aria-label="', escapeHtml(semester.title), ', ', escapeHtml(semesterIndex + 1), ' of ', escapeHtml(SEMESTERS.length), '">',
               '<div class="semester-card-head">',
                 '<div class="semester-number">', escapeHtml(semester.number), '</div>',
                 '<div class="semester-phase ', escapeHtml(semester.phase), '">', escapeHtml(semester.phaseLabel), '</div>',
@@ -1613,7 +1732,8 @@
           status: status,
           cards: cards,
           currentIndex: 0,
-          scrollTimer: null
+          scrollTimer: null,
+          programmaticIndex: null
         };
 
         indicators.innerHTML = cards.map(function (_, index) {
@@ -1658,10 +1778,23 @@
         function updateVisualState(index) {
           semesterCarousel.currentIndex = index;
           semesterCarousel.cards.forEach(function (card, cardIndex) {
-            card.classList.toggle("is-current", cardIndex === index);
+            var isCurrent = cardIndex === index;
+            card.classList.toggle("is-current", isCurrent);
+            card.inert = !isCurrent;
+            if (isCurrent) {
+              card.removeAttribute("aria-hidden");
+            } else {
+              card.setAttribute("aria-hidden", "true");
+            }
           });
           semesterCarousel.dots.forEach(function (dot, dotIndex) {
-            dot.classList.toggle("is-active", dotIndex === index);
+            var isCurrent = dotIndex === index;
+            dot.classList.toggle("is-active", isCurrent);
+            if (isCurrent) {
+              dot.setAttribute("aria-current", "true");
+            } else {
+              dot.removeAttribute("aria-current");
+            }
           });
           semesterCarousel.status.textContent = SEMESTERS[index].title;
           semesterCarousel.prev.disabled = index <= 0;
@@ -1673,14 +1806,19 @@
           var card = semesterCarousel.cards[boundedIndex];
           if (!card) return;
           var targetLeft = card.offsetLeft - ((viewport.clientWidth - card.offsetWidth) / 2);
+          var requestedBehavior = resolveScrollBehavior(behavior);
+          var resolvedLeft = Math.max(targetLeft, 0);
+          semesterCarousel.programmaticIndex = requestedBehavior === "smooth" && Math.abs(viewport.scrollLeft - resolvedLeft) > 1
+            ? boundedIndex
+            : null;
           viewport.scrollTo({
-            left: Math.max(targetLeft, 0),
-            behavior: behavior || "smooth"
+            left: resolvedLeft,
+            behavior: requestedBehavior
           });
           updateVisualState(boundedIndex);
           if (!skipSelectionSync) {
             setActiveSemester(SEMESTERS[boundedIndex].id, {
-              behavior: behavior || "smooth",
+              behavior: requestedBehavior,
               skipCarousel: true
             });
           }
@@ -1721,6 +1859,20 @@
         });
 
         viewport.addEventListener("scroll", function () {
+          if (semesterCarousel.programmaticIndex !== null) {
+            window.clearTimeout(semesterCarousel.scrollTimer);
+            semesterCarousel.scrollTimer = window.setTimeout(function () {
+              var pendingIndex = semesterCarousel.programmaticIndex;
+              semesterCarousel.programmaticIndex = null;
+              if (pendingIndex === null) return;
+              var pendingCard = semesterCarousel.cards[pendingIndex];
+              var pendingLeft = pendingCard.offsetLeft - ((viewport.clientWidth - pendingCard.offsetWidth) / 2);
+              viewport.scrollTo({ left: Math.max(pendingLeft, 0), behavior: "auto" });
+              updateVisualState(pendingIndex);
+            }, 180);
+            return;
+          }
+
           syncFromScroll();
           window.clearTimeout(semesterCarousel.scrollTimer);
           semesterCarousel.scrollTimer = window.setTimeout(function () {
@@ -1730,6 +1882,8 @@
 
         viewport.addEventListener("pointerdown", function (event) {
           if (event.pointerType === "mouse" && event.button !== 0) return;
+          semesterCarousel.programmaticIndex = null;
+          window.clearTimeout(semesterCarousel.scrollTimer);
           dragState.active = true;
           dragState.pointerId = event.pointerId;
           dragState.startX = event.clientX;
@@ -1738,6 +1892,11 @@
           viewport.classList.add("is-dragging");
           viewport.setPointerCapture(event.pointerId);
         });
+
+        viewport.addEventListener("wheel", function () {
+          semesterCarousel.programmaticIndex = null;
+          window.clearTimeout(semesterCarousel.scrollTimer);
+        }, { passive: true });
 
         viewport.addEventListener("pointermove", function (event) {
           if (!dragState.active || dragState.pointerId !== event.pointerId) return;
@@ -1776,15 +1935,18 @@
       }
 
       function setActiveSemester(id, options) {
-        var behavior = (options && options.behavior) || "smooth";
+        var behavior = resolveScrollBehavior(options && options.behavior);
         var skipCarousel = Boolean(options && options.skipCarousel);
+        var scrollTimeline = Boolean(options && options.scrollTimeline);
         var selected = SEMESTERS.find(function (semester) { return semester.id === id; }) || SEMESTERS[0];
 
         Array.prototype.forEach.call(document.querySelectorAll(".timeline-semester-unit"), function (unit) {
           var match = unit.getAttribute("data-semester-id") === selected.id;
           unit.classList.toggle("is-active", match);
           var semesterEl = unit.querySelector(".timeline-semester");
+          var semesterButton = unit.querySelector(".timeline-semester-button");
           if (semesterEl) semesterEl.classList.toggle("is-active", match);
+          if (semesterButton) semesterButton.setAttribute("aria-pressed", match ? "true" : "false");
         });
 
         Array.prototype.forEach.call(document.querySelectorAll(".semester-card"), function (card) {
@@ -1819,7 +1981,7 @@
         }
 
         var activeButton = document.querySelector('.timeline-semester-button[data-semester-id="' + selected.id + '"]');
-        if (activeButton && window.innerWidth > 767) {
+        if (scrollTimeline && activeButton && window.innerWidth > 767) {
           activeButton.scrollIntoView({ behavior: behavior, block: "nearest", inline: "center" });
         }
       }
@@ -1845,13 +2007,19 @@
             }
             setActiveSemester(id);
             var track = $("section-timeline");
-            if (track) track.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (track) track.scrollIntoView({ behavior: resolveScrollBehavior("smooth"), block: "start" });
           });
         });
 
         Array.prototype.forEach.call(document.querySelectorAll(".semester-card-action"), function (link) {
           link.addEventListener("click", function (event) {
             event.stopPropagation();
+            if (!link.classList.contains("semester-card-detail-action")) return;
+            var card = link.closest(".semester-card");
+            if (!card) return;
+            setActiveSemester(card.getAttribute("data-semester-id"), { behavior: resolveScrollBehavior("smooth"), skipCarousel: true });
+            var timeline = $("section-timeline");
+            if (timeline) timeline.scrollIntoView({ behavior: resolveScrollBehavior("smooth"), block: "start" });
           });
         });
       }
@@ -1884,6 +2052,238 @@
         viewport.classList.add("is-scaled");
       }
 
+      var journeyState = {
+        pathLength: 0,
+        progress: 0,
+        scrollFrame: null,
+        layoutFrame: null,
+        activeIndex: 0,
+        renderedIndex: -1,
+        mapTop: 0,
+        markerCenters: [],
+        map: null,
+        path: null,
+        traveler: null,
+        stops: []
+      };
+
+      function setJourneyPanel(stop, expanded) {
+        if (!stop) return;
+        var trigger = stop.querySelector(".journey-stop-toggle");
+        var panel = trigger ? document.getElementById(trigger.getAttribute("aria-controls")) : null;
+        if (!trigger || !panel) return;
+
+        stop.classList.toggle("is-expanded", expanded);
+        trigger.setAttribute("aria-expanded", expanded ? "true" : "false");
+        trigger.querySelector(".journey-stop-toggle-label").textContent = expanded ? "Hide courses" : "Explore courses";
+        panel.setAttribute("aria-hidden", expanded ? "false" : "true");
+        panel.inert = !expanded;
+
+        window.setTimeout(queueJourneyLayout, reducedMotionQuery.matches ? 0 : 460);
+      }
+
+      function setJourneyActive(index) {
+        var root = $("academicJourney");
+        var progress = $("journeyProgress");
+        var stops = Array.prototype.slice.call(document.querySelectorAll(".journey-stop"));
+        var links = Array.prototype.slice.call(document.querySelectorAll(".semester-jumpbar-links a"));
+        if (!root || !stops.length) return;
+
+        var nextIndex = Math.max(0, Math.min(index, stops.length - 1));
+        journeyState.activeIndex = nextIndex;
+        root.setAttribute("data-active-semester", String(nextIndex + 1));
+
+        stops.forEach(function (stop, stopIndex) {
+          var isCurrent = stopIndex === nextIndex;
+          var panel = stop.querySelector(".journey-stop-panel");
+          stop.classList.toggle("is-active", isCurrent);
+          if (panel) {
+            if (isCurrent) panel.setAttribute("aria-current", "step");
+            else panel.removeAttribute("aria-current");
+          }
+        });
+
+        links.forEach(function (link, linkIndex) {
+          if (linkIndex === nextIndex) link.setAttribute("aria-current", "step");
+          else link.removeAttribute("aria-current");
+        });
+
+        if (progress) {
+          progress.setAttribute("aria-valuenow", String(nextIndex + 1));
+          var text = progress.querySelector(".sr-only");
+          if (text) text.textContent = "Semester " + (nextIndex + 1) + " of " + stops.length;
+        }
+      }
+
+      function journeyPointFor(element, mapRect) {
+        var rect = element.getBoundingClientRect();
+        return {
+          x: rect.left - mapRect.left + rect.width / 2,
+          y: rect.top - mapRect.top + rect.height / 2
+        };
+      }
+
+      function layoutJourneyRoad() {
+        journeyState.layoutFrame = null;
+        var map = $("journeyMap");
+        var svg = $("journeyRoad");
+        var origin = document.querySelector(".journey-origin-pulse");
+        var destination = document.querySelector(".journey-destination-art");
+        var pins = Array.prototype.slice.call(document.querySelectorAll(".journey-pin"));
+        var stops = Array.prototype.slice.call(document.querySelectorAll(".journey-stop"));
+        if (!map || !svg || !origin || !destination || !pins.length) return;
+
+        var mapRect = map.getBoundingClientRect();
+        var width = Math.max(1, Math.round(map.clientWidth));
+        var height = Math.max(1, Math.round(map.scrollHeight));
+        var points = [journeyPointFor(origin, mapRect)]
+          .concat(pins.map(function (pin) { return journeyPointFor(pin, mapRect); }))
+          .concat([journeyPointFor(destination, mapRect)]);
+
+        journeyState.map = map;
+        journeyState.path = $("journeyRoadProgress");
+        journeyState.traveler = $("journeyTraveler");
+        journeyState.stops = stops;
+        journeyState.mapTop = mapRect.top + (window.scrollY || document.documentElement.scrollTop || 0);
+        journeyState.markerCenters = points.slice(1, points.length - 1).map(function (point) { return point.y; });
+
+        var pathData = "M " + points[0].x.toFixed(1) + " " + points[0].y.toFixed(1);
+        for (var pointIndex = 1; pointIndex < points.length; pointIndex += 1) {
+          var previous = points[pointIndex - 1];
+          var current = points[pointIndex];
+          var middleY = (previous.y + current.y) / 2;
+          pathData += " C " + previous.x.toFixed(1) + " " + middleY.toFixed(1) + ", " + current.x.toFixed(1) + " " + middleY.toFixed(1) + ", " + current.x.toFixed(1) + " " + current.y.toFixed(1);
+        }
+
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(height));
+        ["journeyRoadShadow", "journeyRoadBase", "journeyRoadEdge", "journeyRoadProgress", "journeyRoadDashes"].forEach(function (id) {
+          var path = $(id);
+          if (path) path.setAttribute("d", pathData);
+        });
+
+        var path = journeyState.path;
+        journeyState.pathLength = path && typeof path.getTotalLength === "function" ? path.getTotalLength() : 0;
+        journeyState.renderedIndex = -1;
+        updateJourneyMotion();
+      }
+
+      function queueJourneyLayout() {
+        if (journeyState.layoutFrame !== null) return;
+        journeyState.layoutFrame = window.requestAnimationFrame(layoutJourneyRoad);
+      }
+
+      function renderJourneyProgress(index) {
+        if (index === journeyState.renderedIndex || !journeyState.path) return;
+        var stopCount = journeyState.stops.length;
+        var progress = stopCount ? (index + 1) / (stopCount + 1) : 0;
+        journeyState.progress = progress;
+        journeyState.renderedIndex = index;
+        journeyState.path.style.strokeDashoffset = String(1 - progress);
+
+        if (journeyState.traveler && journeyState.pathLength > 0) {
+          var point = journeyState.path.getPointAtLength(journeyState.pathLength * progress);
+          journeyState.traveler.style.transform = "translate3d(" + point.x.toFixed(1) + "px," + point.y.toFixed(1) + "px,0) translate(-50%,-50%)";
+        }
+      }
+
+      function updateJourneyMotion() {
+        journeyState.scrollFrame = null;
+        if (!journeyState.map || !journeyState.path || !journeyState.markerCenters.length) return;
+
+        var viewportMarker = (window.scrollY || document.documentElement.scrollTop || 0) + window.innerHeight * 0.56;
+        var nearestIndex = 0;
+        var nearestDistance = Infinity;
+        journeyState.markerCenters.forEach(function (markerCenter, stopIndex) {
+          var distance = Math.abs(journeyState.mapTop + markerCenter - viewportMarker);
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = stopIndex;
+          }
+        });
+        if (nearestIndex !== journeyState.activeIndex) setJourneyActive(nearestIndex);
+        renderJourneyProgress(nearestIndex);
+      }
+
+      function queueJourneyMotion() {
+        if (journeyState.scrollFrame !== null) return;
+        journeyState.scrollFrame = window.requestAnimationFrame(updateJourneyMotion);
+      }
+
+      function initJourneyPanels() {
+        Array.prototype.forEach.call(document.querySelectorAll(".journey-stop"), function (stop) {
+          var trigger = stop.querySelector(".journey-stop-toggle");
+          var panel = stop.querySelector(".journey-stop-panel");
+          if (!trigger || !panel) return;
+
+          trigger.addEventListener("click", function () {
+            setJourneyPanel(stop, trigger.getAttribute("aria-expanded") !== "true");
+          });
+        });
+      }
+
+      function initJourneyNavigation() {
+        var links = Array.prototype.slice.call(document.querySelectorAll(".semester-jumpbar-links a, .hero-strip-node"));
+        links.forEach(function (link) {
+          link.addEventListener("click", function (event) {
+            var id = link.getAttribute("href").slice(1);
+            var target = document.getElementById(id);
+            if (!target) return;
+            event.preventDefault();
+            if (window.history && window.history.pushState) window.history.pushState(null, "", "#" + id);
+            else window.location.hash = id;
+            target.scrollIntoView({ behavior: resolveScrollBehavior("smooth"), block: "center" });
+            var nextIndex = Number(target.getAttribute("data-semester-index")) - 1;
+            setJourneyActive(Number.isFinite(nextIndex) ? nextIndex : 0);
+          });
+        });
+      }
+
+      function initCampusParallax() {
+        var stage = $("campusStage");
+        if (!stage || reducedMotionQuery.matches || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        var frame = null;
+        var nextX = 0;
+        var nextY = 0;
+
+        stage.addEventListener("pointermove", function (event) {
+          var rect = stage.getBoundingClientRect();
+          nextX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+          nextY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+          if (frame !== null) return;
+          frame = window.requestAnimationFrame(function () {
+            stage.style.setProperty("--scene-x", nextX.toFixed(3));
+            stage.style.setProperty("--scene-y", nextY.toFixed(3));
+            frame = null;
+          });
+        });
+        stage.addEventListener("pointerleave", function () {
+          stage.style.setProperty("--scene-x", "0");
+          stage.style.setProperty("--scene-y", "0");
+        });
+      }
+
+      function initJourneyExperience() {
+        initJourneyPanels();
+        initJourneyNavigation();
+        initCampusParallax();
+        setJourneyActive(0);
+        queueJourneyLayout();
+        queueJourneyMotion();
+
+        window.addEventListener("scroll", queueJourneyMotion, { passive: true });
+        window.addEventListener("resize", function () {
+          queueJourneyLayout();
+          queueJourneyMotion();
+        }, { passive: true });
+        window.addEventListener("load", queueJourneyLayout, { once: true });
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(queueJourneyLayout);
+        }
+      }
+
       function initStats() {
         var subjectCount = SEMESTERS.reduce(function (sum, semester) {
           return sum + semester.subjects.length;
@@ -1901,47 +2301,18 @@
         animateValue("statSubjects", subjectCount, 0);
       }
 
-      function initReveal() {
-        var observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          });
-        }, {
-          threshold: 0.14
-        });
-
-        Array.prototype.forEach.call(document.querySelectorAll(".reveal, .timeline-semester-unit"), function (el, index) {
-          el.classList.add("will-reveal");
-          el.style.transitionDelay = Math.min(index * 55, 420) + "ms";
-          observer.observe(el);
-        });
-      }
-
       function init() {
         buildHeroStrip();
+        buildSemesterJumpbar();
         buildTimeline();
-        buildSemesterCards();
-        initSemesterCarousel();
-        bindInteractions();
-        fitTimeline();
         initStats();
-        initReveal();
-        setActiveSemester(SEMESTERS[0].id, { behavior: "auto" });
-        window.addEventListener("resize", function () {
-          fitTimeline();
-          if (semesterCarousel && typeof semesterCarousel.refresh === "function") {
-            semesterCarousel.refresh();
-          }
-        });
+        initJourneyExperience();
       }
 
       document.addEventListener("DOMContentLoaded", init);
     })();
   </script>
-  <script src="js/back-nav.js"></script>
-  <script src="js/home-page-system.js"></script>
-  <script src="js/theme-toggle.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
+  <script src="js/theme-toggle.js?v=20260915-2"></script>
 </body>
 </html>

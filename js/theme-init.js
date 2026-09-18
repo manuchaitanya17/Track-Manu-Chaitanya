@@ -1,4 +1,14 @@
 (function(){
+  function preloadInterfaceStyles(){
+    if(document.querySelector('link[data-tahoe-preload]')) return;
+    var preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'style';
+    preload.href = 'css/tahoe-system.css?v=20260916-3';
+    preload.setAttribute('data-tahoe-preload', '');
+    document.head.appendChild(preload);
+  }
+
   function ensureFavicon(){
     var href = 'images/manu-mark.svg?v=2';
     var icon = document.querySelector('link[rel="icon"]') || document.createElement('link');
@@ -46,12 +56,14 @@
   }
 
   try {
+    preloadInterfaceStyles();
     ensureFavicon();
     var override = readOverride();
     var theme = override ? override.theme : getScheduledTheme();
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('site-theme', theme);
   } catch (error) {
+    preloadInterfaceStyles();
     ensureFavicon();
     document.documentElement.setAttribute('data-theme', getScheduledTheme());
   }

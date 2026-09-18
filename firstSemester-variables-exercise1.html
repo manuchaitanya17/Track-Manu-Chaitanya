@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/mobile-responsive.css">
   <link rel="stylesheet" href="css/home-page-system.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
 </head>
 <body data-spy="scroll" data-target="#pb-navbar" data-offset="200" class="quiz-page">
   <nav class="navbar navbar-expand-lg site-navbar navbar-light bg-light" id="pb-navbar">
@@ -73,15 +74,31 @@
     </div>
   </section>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="row mb-5">
-        <p class="col-12 text-center">
-          Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true"></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
-        </p>
-      </div>
-    </div>
-  </footer>
+<footer class="site-footer">
+		<div class="container">
+
+			<div class="row mb-5">
+				<p class="col-12 text-center">
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+					Copyright &copy; <script>document.write(new Date().getFullYear());</script> All rights reserved | This website is made with <i class="icon-heart text-danger" aria-hidden="true" ></i> by <a href="" target="_blank" class="text-primary">Manu Chaitanya</a>
+					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+				</p>
+			</div>
+
+			<div class="row mb-5">
+				<div class="col-md-12 text-center">
+					<p>
+						<a href="https://www.facebook.com/m14chaitanya" class="social-item"><span class="icon-facebook2"></span></a>
+						<a href="#" class="social-item"><span class="icon-twitter"></span></a>
+						<a href="https://www.instagram.com/m17chaitanya/" class="social-item"><span class="icon-instagram2"></span></a>
+						<a href="https://www.linkedin.com/in/manuchaitanya/" class="social-item"><span class="icon-linkedin2"></span></a>
+
+					</p>
+				</div>
+			</div>
+
+		</div>
+	</footer>
   <script src="js/vendor/jquery.min.js"></script>
   <script src="js/vendor/jquery-migrate-3.0.1.min.js"></script>
   <script src="js/vendor/popper.min.js"></script>
@@ -98,7 +115,7 @@
       TopicPages.renderQuiz({ questions: [{"prompt": "Which identifier is invalid in Java?", "options": ["student_count", "2marks", "avgValue", "$salary"], "answer": 1, "explanation": "A Java variable name cannot start with a digit.", "source": "Exercise-1 / theory"}, {"prompt": "Which statement about reference types is correct?", "options": ["They always store raw values directly", "They are limited to numeric data only", "They store references to objects", "They cannot be assigned to variables"], "answer": 2, "explanation": "Reference variables store a reference that points to the object rather than the full object content.", "source": "Theory"}, {"prompt": "What is the correct way to write a float literal in Java?", "options": ["12.5", "12.5f", "float(12.5)", "12.5L"], "answer": 1, "explanation": "A float literal normally uses the `f` suffix; without it, the literal is treated as a double.", "source": "Theory + Main.java"}, {"prompt": "What happens when an `int` overflows past its maximum value?", "options": ["It becomes 0 permanently", "It rolls over to the minimum int value", "It becomes Infinity", "It throws a compile-time error"], "answer": 1, "explanation": "Integer overflow wraps around to the minimum side of the type range.", "source": "Theory"}, {"prompt": "When is automatic type conversion valid?", "options": ["Only when both types are incompatible", "When the destination type is smaller", "When the types are compatible and the destination is wider", "Only when the programmer writes a cast"], "answer": 2, "explanation": "Widening conversion is automatic when compatibility and target size both support it.", "source": "Theory"}, {"prompt": "Which operator category includes `instanceof`?", "options": ["Arithmetic", "Relational", "Assignment", "Shift"], "answer": 1, "explanation": "`instanceof` is grouped with relational/comparison-style operators.", "source": "Theory + Main.java"}, {"prompt": "What does the ternary operator return?", "options": ["A loop count", "One of two values based on a boolean condition", "Only boolean values", "A new object reference"], "answer": 1, "explanation": "The ternary operator picks one of two expressions depending on the condition result.", "source": "Theory + Main.java"}, {"prompt": "Which expression is evaluated first in `2 + 3 * 4`?", "options": ["2 + 3", "3 * 4", "All parts at once", "Depends on variable names"], "answer": 1, "explanation": "Multiplication has higher precedence than addition.", "source": "Theory"}] });
     })();
   </script>
-  <script src="js/back-nav.js"></script>
+  <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/home-page-system.js"></script>
   <script src="js/theme-toggle.js"></script>
 </body>
