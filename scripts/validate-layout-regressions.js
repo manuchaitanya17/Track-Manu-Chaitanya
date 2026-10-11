@@ -202,8 +202,8 @@ async function validateHomeDesktop(failures) {
   assert(hero.buttonRadii.every((radius, index) => radius >= (hero.buttonHeights[index] / 2) - 1), `Hero controls are not full capsules (${hero.buttonRadii.join(', ')})`, failures);
   assert(hero.actionBackground === 'rgba(0, 0, 0, 0)', `Hero controls still sit inside a segmented slab (${hero.actionBackground})`, failures);
   assert(hero.videoTheme === 'light' && hero.videoSource.startsWith('videos/home/light/'), `Light homepage selected the wrong video pool (${hero.videoTheme}: ${hero.videoSource})`, failures);
-  assert(JSON.stringify(hero.navLabels) === JSON.stringify(['Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Track', 'Calendar']), `Homepage navigation is incorrect (${hero.navLabels.join(', ')})`, failures);
-  assert(JSON.stringify(hero.navHrefs) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'trackmanu.html#overview', 'calendar.html']), `Homepage navigation routes are incorrect (${hero.navHrefs.join(', ')})`, failures);
+  assert(JSON.stringify(hero.navLabels) === JSON.stringify(['Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Epics', 'Track', 'Calendar']), `Homepage navigation is incorrect (${hero.navLabels.join(', ')})`, failures);
+  assert(JSON.stringify(hero.navHrefs) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'epics.html', 'trackmanu.html#overview', 'calendar.html']), `Homepage navigation routes are incorrect (${hero.navHrefs.join(', ')})`, failures);
   assert(hero.removedSections.length === 0, `Removed home sections are still rendered (${hero.removedSections.join(', ')})`, failures);
   assert(hero.overflow <= 1, `Homepage overflows horizontally by ${hero.overflow}px`, failures);
   await client.screenshot('layout-home-hero-desktop.png');
@@ -487,8 +487,8 @@ async function validateAcademicDesktop(failures) {
   assert(JSON.stringify(timeline.statValues) === JSON.stringify(['8', '17', '4', '9.12']), `Academic hero statistics are incorrect (${timeline.statValues.join(', ')})`, failures);
   assert(timeline.removedDestinationMeta && timeline.removedScrollNote, 'Removed academic summary pills or hero scroll note returned', failures);
   assert(!timeline.hasOldDetail && !timeline.hasOldCarousel && !timeline.hasBrokenControls, 'Removed academic detail/carousel UI is still present or referenced', failures);
-  assert(JSON.stringify(timeline.navLabels) === JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Track', 'Calendar']), `Secondary-page navigation is incorrect (${timeline.navLabels.join(', ')})`, failures);
-  assert(JSON.stringify(timeline.navHrefs.slice(1)) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'trackmanu.html#overview', 'calendar.html']), `Secondary-page navigation routes are incorrect (${timeline.navHrefs.join(', ')})`, failures);
+  assert(JSON.stringify(timeline.navLabels) === JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Epics', 'Track', 'Calendar']), `Secondary-page navigation is incorrect (${timeline.navLabels.join(', ')})`, failures);
+  assert(JSON.stringify(timeline.navHrefs.slice(1)) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'epics.html', 'trackmanu.html#overview', 'calendar.html']), `Secondary-page navigation routes are incorrect (${timeline.navHrefs.join(', ')})`, failures);
   assert(timeline.jumpbarPosition === 'sticky', `Semester jump bar is not sticky (${timeline.jumpbarPosition})`, failures);
   assert(timeline.docOverflow <= 1, `Academic page overflows horizontally by ${timeline.docOverflow}px`, failures);
   await client.screenshot('layout-academic-journey-midpoint-dark.png');
@@ -624,8 +624,8 @@ async function validateCroweExpeditionControls(failures) {
   })()`);
   assert(desktopState.alignment.every((value) => value === 'center') && desktopState.buttonClip <= 0, `Crowe Horwath action text is not centered at tablet width (${JSON.stringify(desktopState)})`, failures);
   assert(['experience-capstone-i.html', 'experience-internship-program-ii.html', 'experience-crw-i.html'].every((href) => desktopState.courseHrefs.includes(href)), `Crowe Horwath expedition routes are incomplete (${desktopState.courseHrefs.join(', ')})`, failures);
-  assert(JSON.stringify(desktopState.navLabels) === JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Track', 'Calendar']), `Crowe Horwath navigation is incorrect (${desktopState.navLabels.join(', ')})`, failures);
-  assert(JSON.stringify(desktopState.navHrefs.slice(1)) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'trackmanu.html#overview', 'calendar.html']), `Crowe Horwath navigation routes are incorrect (${desktopState.navHrefs.join(', ')})`, failures);
+  assert(JSON.stringify(desktopState.navLabels) === JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Epics', 'Track', 'Calendar']), `Crowe Horwath navigation is incorrect (${desktopState.navLabels.join(', ')})`, failures);
+  assert(JSON.stringify(desktopState.navHrefs.slice(1)) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'epics.html', 'trackmanu.html#overview', 'calendar.html']), `Crowe Horwath navigation routes are incorrect (${desktopState.navHrefs.join(', ')})`, failures);
   assert(desktopState.overflow <= 1, `Crowe Horwath expedition overflows at tablet width by ${desktopState.overflow}px`, failures);
   await desktop.screenshot('layout-crowe-expedition-tablet-dark.png');
   await desktop.close();

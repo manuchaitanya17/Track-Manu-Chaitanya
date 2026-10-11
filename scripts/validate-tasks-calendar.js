@@ -66,7 +66,7 @@ function validateStaticContract() {
     );
   });
 
-  ['none', 'daily', 'weekly', 'monthly'].forEach((repeat) => {
+  ['none', 'weekdays', 'monthly', 'custom'].forEach((repeat) => {
     assert(
       new RegExp(`data-repeat=["']${repeat}["']`).test(html),
       `tasks.html is missing the ${repeat} repeat choice`
@@ -111,8 +111,14 @@ function validateStaticContract() {
   assert(!/>\s*(?:Next Tasks|Upcoming Queue)\s*</i.test(html), 'The removed Next Tasks section is still visible in tasks.html');
   assert(!/class=["'][^"']*tasks-hero-tags[^"']*["']/.test(html), 'The removed hero feature tabs are still rendered');
   assert(/taskOccursOnDate/.test(script), 'Repeat occurrence calculation is missing from tasks-page.js');
-  assert(/repeat\s*===\s*["']daily["']/.test(script), 'Daily repeat calculation is missing');
-  assert(/repeat\s*===\s*["']weekly["']/.test(script), 'Weekly repeat calculation is missing');
+  ['daily', 'weekly'].forEach((repeat) => {
+    assert(!new RegExp(`data-repeat=["']${repeat}["']|<option[^>]*value=["']${repeat}["']`).test(html), `The retired ${repeat} repeat choice is still available`);
+  });
+  ['taskRepeatCustom', 'taskRepeatInterval', 'taskRepeatUnit'].forEach((id) => {
+    assert(new RegExp(`id=["']${id}["']`).test(html), `The Custom recurrence control #${id} is missing`);
+  });
+  assert(/repeat\s*===\s*["']weekdays["']/.test(script), 'Weekdays repeat calculation is missing');
+  assert(/repeat\s*===\s*["']custom["']/.test(script), 'Custom repeat calculation is missing');
   assert(/repeat\s*===\s*["']monthly["']/.test(script), 'Monthly repeat calculation is missing');
   assert(/function\s+getCelestialTheme\s*\(/.test(script), 'The centralized celestial time mapper is missing');
   assert(/function\s+createCelestialBody\s*\(/.test(script), 'The reusable celestial body renderer is missing');
@@ -902,7 +908,7 @@ async function connectTarget(target) {
       { name: 'prefers-reduced-motion', value: 'no-preference' }
     ]
   });
-  await send('Page.addScriptToEvaluateOnNewDocument', {
+  const bootScript = await send('Page.addScriptToEvaluateOnNewDocument', {
     source: `(() => {
       try {
         localStorage.removeItem('site-tasks-v1');
@@ -917,7 +923,7 @@ async function connectTarget(target) {
     })();`
   });
 
-  return { socket, send, evaluate, navigate, screenshot, exceptions, consoleErrors };
+  return { socket, send, evaluate, navigate, screenshot, exceptions, consoleErrors, bootScriptId: bootScript.identifier };
 }
 
 async function waitFor(client, expression, timeout = 7000) {
@@ -947,8 +953,20 @@ async function selectView(client, view) {
   return ready;
 }
 
-async function createTask(client, title, dateKey, repeat) {
+async function createTask(client, title, dateKey, repeat, custom = null) {
   const result = await client.evaluate(`(() => {
+    function setCustomRecurrence(custom) {
+      const interval = document.getElementById('taskRepeatInterval');
+      const unit = document.getElementById('taskRepeatUnit');
+      const panel = document.getElementById('taskRepeatCustom');
+      if (!interval || !unit || !panel || panel.hidden || interval.disabled || unit.disabled) return false;
+      interval.value = String(custom.interval);
+      interval.dispatchEvent(new Event('input', { bubbles: true }));
+      interval.dispatchEvent(new Event('change', { bubbles: true }));
+      unit.value = custom.unit;
+      unit.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    }
     const form = document.getElementById('taskForm');
     const title = document.getElementById('taskTitle');
     const date = document.getElementById('taskDate');
@@ -967,6 +985,7 @@ async function createTask(client, title, dateKey, repeat) {
     allDay.checked = true;
     allDay.dispatchEvent(new Event('change', { bubbles: true }));
     repeatButton.click();
+    if (${JSON.stringify(custom)} && !setCustomRecurrence(${JSON.stringify(custom)})) return { ok: false, reason: 'Custom recurrence controls are missing or inactive' };
     if (repeatInput.value !== ${JSON.stringify(repeat)}) {
       return { ok: false, reason: 'repeat choice did not update hidden/select value', value: repeatInput.value };
     }
@@ -995,7 +1014,7 @@ async function createTask(client, title, dateKey, repeat) {
   })()`);
 }
 
-async function createTimedTask(client, title, dateKey, repeat, startTime, endTime, laneValue = 'crw-ii', taskTypeValue = 'billable') {
+async function createTimedTask(client, title, dateKey, repeat, startTime, endTime, laneValue = 'crw-ii', taskTypeValue = 'billable', custom = null) {
   const result = await client.evaluate(`(() => {
     const form = document.getElementById('taskForm');
     const title = document.getElementById('taskTitle');
@@ -1020,6 +1039,17 @@ async function createTimedTask(client, title, dateKey, repeat, startTime, endTim
     lane.dispatchEvent(new Event('change', { bubbles: true }));
     taskType.value = ${JSON.stringify(taskTypeValue)};
     repeatButton.click();
+    const custom = ${JSON.stringify(custom)};
+    if (custom) {
+      const interval = document.getElementById('taskRepeatInterval');
+      const unit = document.getElementById('taskRepeatUnit');
+      if (!interval || !unit || interval.disabled || unit.disabled) return { ok: false, reason: 'Custom recurrence controls are inactive' };
+      interval.value = String(custom.interval);
+      interval.dispatchEvent(new Event('input', { bubbles: true }));
+      interval.dispatchEvent(new Event('change', { bubbles: true }));
+      unit.value = custom.unit;
+      unit.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     if (typeof form.requestSubmit === 'function') form.requestSubmit();
     else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     return { ok: true };
@@ -1152,13 +1182,214 @@ async function validateAnchoredTimePicker(client, viewportLabel) {
   }
 }
 
+async function recurrenceDates(client, id) {
+  return client.evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(`#tasksMonthView [data-series-id="${id}"][data-occurrence-date]`)})).map((node) => node.getAttribute('data-occurrence-date')).sort()`);
+}
+
+async function selectRecurrenceDate(client, dateKey) {
+  const selected = await client.evaluate(`(() => {
+    const day = document.querySelector(${JSON.stringify(`.tasks-month-date[data-date="${dateKey}"]`)});
+    if (!day) return false;
+    day.click();
+    return true;
+  })()`);
+  assert(selected, `Could not select recurrence date ${dateKey} from the Month calendar`);
+  return selected;
+}
+
+async function editRecurrence(client, id) {
+  const clicked = await client.evaluate(`(() => {
+    const button = document.querySelector(${JSON.stringify(`#selectedDayList [data-series-id="${id}"] [data-action="edit"]`)});
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`);
+  assert(clicked, `Could not edit recurring series ${id}`);
+  return clicked;
+}
+
+async function recurrenceForm(client) {
+  return client.evaluate(`(() => ({
+    repeat: document.getElementById('taskRepeat').value,
+    interval: document.getElementById('taskRepeatInterval').value,
+    unit: document.getElementById('taskRepeatUnit').value,
+    customHidden: document.getElementById('taskRepeatCustom').hidden,
+    intervalDisabled: document.getElementById('taskRepeatInterval').disabled,
+    unitDisabled: document.getElementById('taskRepeatUnit').disabled,
+    summary: document.getElementById('taskRepeatSummary').textContent,
+    hint: document.getElementById('taskRepeatHint').textContent,
+    date: document.getElementById('taskDate').value
+  }))()`);
+}
+
+async function runRecurrenceValidation() {
+  const target = await createTarget();
+  const client = await connectTarget(target);
+  const stamp = Date.now().toString(36);
+  try {
+    await client.navigate(`${baseUrl}/tasks.html`);
+    assert(await waitFor(client, `Boolean(document.getElementById('taskRepeatCustom') && document.getElementById('tasksMonthGrid'))`), 'The new recurrence form did not initialize');
+    const choices = await client.evaluate(`Array.from(document.querySelectorAll('#taskRepeatOptions [data-repeat]')).map((node) => node.getAttribute('data-repeat'))`);
+    assertEqual(JSON.stringify(choices), JSON.stringify(['none', 'weekdays', 'monthly', 'custom']), 'Task recurrence choices should be One-Time, Weekdays, Monthly, and Custom');
+    const initialForm = await recurrenceForm(client);
+    assert(initialForm.customHidden && initialForm.intervalDisabled && initialForm.unitDisabled, 'Inactive Custom controls should be hidden and disabled');
+
+    for (const invalidInterval of ['', '0', '31', '1.5']) {
+      const invalid = await client.evaluate(`(() => {
+        document.getElementById('taskTitle').value = 'Invalid Custom interval';
+        document.getElementById('taskDate').value = '2026-10-11';
+        document.getElementById('taskAllDay').checked = true;
+        document.getElementById('taskAllDay').dispatchEvent(new Event('change', { bubbles: true }));
+        document.querySelector('#taskRepeatOptions [data-repeat="custom"]').click();
+        const interval = document.getElementById('taskRepeatInterval');
+        interval.value = ${JSON.stringify(invalidInterval)};
+        interval.dispatchEvent(new Event('input', { bubbles: true }));
+        interval.dispatchEvent(new Event('change', { bubbles: true }));
+        const valid = document.getElementById('taskForm').checkValidity();
+        document.getElementById('taskForm').requestSubmit();
+        return { value: interval.value, valid, taskCount: JSON.parse(localStorage.getItem('site-tasks-v1') || '[]').length };
+      })()`);
+      assert(!invalid.valid && invalid.taskCount === 0 && invalid.value === invalidInterval, `Invalid Custom interval ${JSON.stringify(invalidInterval)} should remain editable and prevent a save (${JSON.stringify(invalid)})`);
+    }
+    const weekdays = await createTask(client, `Weekend-start weekdays ${stamp}`, '2026-10-11', 'weekdays');
+    const everyTwoDays = await createTask(client, `Every two days ${stamp}`, '2026-10-11', 'custom', { interval: 2, unit: 'days' });
+    const everyTwoWeeks = await createTask(client, `Every two weeks ${stamp}`, '2026-10-11', 'custom', { interval: 2, unit: 'weeks' });
+    const oneTime = await createTask(client, `One-time recurrence baseline ${stamp}`, '2026-10-11', 'none');
+    if (!weekdays || !everyTwoDays || !everyTwoWeeks || !oneTime) return;
+    assertEqual(everyTwoDays.repeatInterval, 2, 'Custom day interval was not persisted');
+    assertEqual(everyTwoDays.repeatUnit, 'days', 'Custom day unit was not persisted');
+    assertEqual(everyTwoWeeks.repeatInterval, 2, 'Custom week interval was not persisted');
+    assertEqual(everyTwoWeeks.repeatUnit, 'weeks', 'Custom week unit was not persisted');
+    await selectView(client, 'month');
+
+    const weekdayDates = await recurrenceDates(client, weekdays.id);
+    assert(weekdayDates.includes('2026-10-12'), 'Weekdays starting on Sunday should first occur on Monday');
+    assert(!weekdayDates.includes('2026-10-11'), 'Weekdays should exclude their Sunday start date');
+    assert(weekdayDates.length >= 15 && weekdayDates.every((date) => {
+      const day = new Date(`${date}T12:00:00`).getDay();
+      return date >= '2026-10-11' && day >= 1 && day <= 5;
+    }), `Weekdays rendered before the start date or on a weekend (${JSON.stringify(weekdayDates)})`);
+    const dayDates = await recurrenceDates(client, everyTwoDays.id);
+    assert(dayDates.includes('2026-10-11') && dayDates.includes('2026-10-13') && dayDates.includes('2026-10-15') && !dayDates.includes('2026-10-12') && !dayDates.includes('2026-10-09'), `Custom every two days is not anchored to its start date (${JSON.stringify(dayDates)})`);
+    const weekDates = await recurrenceDates(client, everyTwoWeeks.id);
+    assert(weekDates.includes('2026-10-11') && weekDates.includes('2026-10-25') && !weekDates.includes('2026-10-18') && !weekDates.includes('2026-09-27'), `Custom every two weeks is not anchored to its start date (${JSON.stringify(weekDates)})`);
+    assertEqual(JSON.stringify(await recurrenceDates(client, oneTime.id)), JSON.stringify(['2026-10-11']), 'One-Time recurrence should render only its start date');
+
+    await selectRecurrenceDate(client, '2026-10-11');
+    const completed = await client.evaluate(`(() => {
+      const button = document.querySelector(${JSON.stringify(`#selectedDayList [data-series-id="${everyTwoDays.id}"] [data-action="toggle"]`)});
+      if (!button) return false;
+      button.click();
+      return true;
+    })()`);
+    assert(completed, 'The Custom occurrence completion control did not work');
+    const completedTask = await client.evaluate(`JSON.parse(localStorage.getItem('site-tasks-v1')).find((task) => task.id === ${JSON.stringify(everyTwoDays.id)})`);
+    assert(completedTask.completedDates.includes('2026-10-11') && !completedTask.completedDates.includes('2026-10-13'), 'Completing one Custom occurrence affected another date');
+    await selectRecurrenceDate(client, '2026-10-13');
+    assert(await client.evaluate(`Boolean(document.querySelector(${JSON.stringify(`#selectedDayList [data-series-id="${everyTwoDays.id}"]:not(.is-done)`)}))`), 'The next Custom occurrence should remain incomplete');
+    await editRecurrence(client, everyTwoDays.id);
+    const editedForm = await recurrenceForm(client);
+    assert(editedForm.repeat === 'custom' && editedForm.interval === '2' && editedForm.unit === 'days' && !editedForm.customHidden && !editedForm.intervalDisabled && /2.*days/i.test(editedForm.hint), `Editing a Custom series lost its form settings (${JSON.stringify(editedForm)})`);
+    await client.evaluate(`(() => {
+      const interval = document.getElementById('taskRepeatInterval');
+      interval.value = '3';
+      interval.dispatchEvent(new Event('input', { bubbles: true }));
+      interval.dispatchEvent(new Event('change', { bubbles: true }));
+      document.getElementById('taskForm').requestSubmit();
+    })()`);
+    const afterEdit = await client.evaluate(`JSON.parse(localStorage.getItem('site-tasks-v1')).find((task) => task.id === ${JSON.stringify(everyTwoDays.id)})`);
+    assert(afterEdit.repeatInterval === 3 && afterEdit.repeatUnit === 'days' && afterEdit.completedDates.includes('2026-10-11'), 'Editing a recurrence should preserve its series and completed dates');
+    const afterEditDates = await recurrenceDates(client, everyTwoDays.id);
+    assert(afterEditDates.includes('2026-10-14') && !afterEditDates.includes('2026-10-13'), `Changing Custom interval did not update the rendered occurrences (${JSON.stringify(afterEditDates)})`);
+    await editRecurrence(client, everyTwoDays.id);
+    await client.evaluate(`document.getElementById('taskResetBtn').click()`);
+    await wait(40);
+    const resetForm = await recurrenceForm(client);
+    assert(resetForm.repeat === 'none' && resetForm.interval === initialForm.interval && resetForm.unit === 'days' && resetForm.customHidden && resetForm.intervalDisabled && resetForm.unitDisabled, `Reset left stale Custom recurrence controls (${JSON.stringify(resetForm)})`);
+    const resetTask = await client.evaluate(`JSON.parse(localStorage.getItem('site-tasks-v1')).find((task) => task.id === ${JSON.stringify(everyTwoDays.id)})`);
+    assertEqual(resetTask.repeatInterval, 3, 'Resetting the form should preserve saved recurrence');
+
+    const everyTwoMonths = await createTask(client, `Every two months ${stamp}`, '2027-12-31', 'custom', { interval: 2, unit: 'months' });
+    const monthly = await createTask(client, `Monthly month-end ${stamp}`, '2027-12-31', 'monthly');
+    if (!everyTwoMonths || !monthly) return;
+    for (const [steps, expected, excluded] of [
+      [2, '2028-02-29', '2028-02-28'],
+      [2, '2028-04-30', '2028-04-29'],
+      [2, '2028-06-30', '2028-06-29'],
+      [8, '2029-02-28', '2029-02-27']
+    ]) {
+      await client.evaluate(`(() => { for (let index = 0; index < ${steps}; index += 1) document.getElementById('nextWeekBtn').click(); })()`);
+      const dates = await recurrenceDates(client, everyTwoMonths.id);
+      assert(dates.includes(expected) && !dates.includes(excluded), `Custom every two months should use the last available day while keeping the original anchor (${expected}; received ${JSON.stringify(dates)})`);
+      const monthlyDates = await recurrenceDates(client, monthly.id);
+      assert(monthlyDates.includes(expected), `Monthly month-end recurrence skipped ${expected} (${JSON.stringify(monthlyDates)})`);
+    }
+    await client.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: client.bootScriptId });
+    await client.navigate(`${baseUrl}/tasks.html`);
+    await waitFor(client, `Boolean(document.getElementById('taskForm'))`);
+    const reloaded = await client.evaluate(`JSON.parse(localStorage.getItem('site-tasks-v1')).find((task) => task.id === ${JSON.stringify(everyTwoMonths.id)})`);
+    assert(reloaded && reloaded.repeat === 'custom' && reloaded.repeatInterval === 2 && reloaded.repeatUnit === 'months', 'Custom interval and unit did not survive a reload');
+    // Creating an anchor task uses the public form to show the saved future series after reload.
+    await createTask(client, `Reload anchor ${stamp}`, '2027-12-31', 'none');
+    await selectView(client, 'month');
+    await editRecurrence(client, everyTwoMonths.id);
+    const reloadedForm = await recurrenceForm(client);
+    assert(reloadedForm.repeat === 'custom' && reloadedForm.interval === '2' && reloadedForm.unit === 'months', `Reloaded Custom series did not restore editable settings (${JSON.stringify(reloadedForm)})`);
+    await client.evaluate(`document.getElementById('taskResetBtn').click()`);
+    await wait(40);
+
+    // Seed only legacy records into this isolated Chrome profile, then test migration through the page.
+    const legacyRecords = [
+      { id: `legacy-daily-${stamp}`, title: `Legacy Daily ${stamp}`, date: '2026-10-11', repeat: 'daily', allDay: true, reminder: false, completedDates: ['2026-10-11', '2026-10-13'], done: false },
+      { id: `legacy-weekly-${stamp}`, title: `Legacy Weekly ${stamp}`, date: '2026-10-11', repeat: 'weekly', allDay: true, reminder: false, completedDates: ['2026-10-18'], done: false }
+    ];
+    await client.evaluate(`localStorage.setItem('site-tasks-v1', JSON.stringify(${JSON.stringify(legacyRecords)}))`);
+    await client.navigate(`${baseUrl}/tasks.html`);
+    await waitFor(client, `Boolean(document.getElementById('taskForm'))`);
+    await createTask(client, `Legacy calendar anchor ${stamp}`, '2026-10-11', 'none');
+    await selectView(client, 'month');
+    const migrated = await client.evaluate(`JSON.parse(localStorage.getItem('site-tasks-v1'))`);
+    for (const [legacy, unit, expectedDates] of [
+      [legacyRecords[0], 'days', ['2026-10-11', '2026-10-12', '2026-10-13']],
+      [legacyRecords[1], 'weeks', ['2026-10-11', '2026-10-18', '2026-10-25']]
+    ]) {
+      const saved = migrated.find((task) => task.id === legacy.id);
+      assert(saved && saved.repeat === 'custom' && saved.repeatInterval === 1 && saved.repeatUnit === unit && saved.date === legacy.date && JSON.stringify(saved.completedDates) === JSON.stringify(legacy.completedDates), `Legacy ${legacy.repeat} recurrence did not preserve its schedule and completion dates (${JSON.stringify(saved)})`);
+      const dates = await recurrenceDates(client, legacy.id);
+      assert(expectedDates.every((date) => dates.includes(date)) && dates.every((date) => date >= legacy.date), `Legacy ${legacy.repeat} occurrences changed after migration (${JSON.stringify(dates)})`);
+      await selectRecurrenceDate(client, '2026-10-11');
+      await editRecurrence(client, legacy.id);
+      const form = await recurrenceForm(client);
+      assert(form.repeat === 'custom' && form.interval === '1' && form.unit === unit && !form.customHidden, `Legacy ${legacy.repeat} cannot be edited as Custom (${JSON.stringify(form)})`);
+      await client.evaluate(`document.getElementById('taskForm').requestSubmit()`);
+      const updated = await client.evaluate(`JSON.parse(localStorage.getItem('site-tasks-v1')).find((task) => task.id === ${JSON.stringify(legacy.id)})`);
+      assert(updated.repeat === 'custom' && updated.repeatUnit === unit && JSON.stringify(updated.completedDates) === JSON.stringify(legacy.completedDates), `Saving a legacy ${legacy.repeat} edit lost its recurrence or completed dates`);
+    }
+    await client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await editRecurrence(client, legacyRecords[1].id);
+    await client.evaluate(`document.getElementById('taskRepeatCustom').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    await wait(160);
+    const mobile = await client.evaluate(`(() => {
+      const controls = ['taskRepeatInterval', 'taskRepeatUnit'].map((id) => document.getElementById(id).getBoundingClientRect());
+      return { width: innerWidth, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, controls: controls.map((rect) => ({ left: rect.left, right: rect.right, width: rect.width, height: rect.height })) };
+    })()`);
+    assert(mobile.overflow <= 2 && mobile.controls.every((rect) => rect.width >= 44 && rect.height >= 40 && rect.left >= -1 && rect.right <= mobile.width + 1), `Custom recurrence controls are clipped or too small on mobile (${JSON.stringify(mobile)})`);
+    await client.screenshot(`${screenshotDirectory}/tasks-recurrence-mobile.png`);
+    const exceptions = unique(client.exceptions);
+    if (exceptions.length) failures.push(`Recurrence runtime exceptions: ${exceptions.join(' | ')}`);
+  } finally {
+    client.socket.close();
+    await closeTarget(target.id);
+  }
+}
+
 async function runBrowserValidation() {
   const target = await createTarget();
   const client = await connectTarget(target);
   const stamp = Date.now().toString(36);
   const titles = {
-    daily: `Daily recurrence ${stamp}`,
-    weekly: `Weekly recurrence ${stamp}`,
+    weekdays: `Weekdays recurrence ${stamp}`,
+    customWeek: `Custom weekly interval ${stamp}`,
     monthly: `Monthly recurrence ${stamp}`,
     halfHour: `Pre-Office ${stamp}`,
     longDuration: `Introduction to Programming: Arrays DSA ${stamp}`,
@@ -1214,7 +1445,7 @@ async function runBrowserValidation() {
     assert(!initial.removedBriefNode && !initial.removedBriefText, 'The removed Mission Brief section or heading is still rendered');
     assert(!initial.legacyEngineText && !initial.legacyBatchLabel && !initial.legacyBatchCopy, 'Removed Live Day Engine or batch-loaded UI is still rendered');
     assertEqual(initial.heroFeatureTabs, 0, 'The removed All-day/Timed/Flexible hero tabs are still visible');
-    assert(['none', 'daily', 'weekly', 'monthly'].every((repeat) => initial.repeatChoices.includes(repeat)), 'Repeat choices are incomplete');
+    assert(['none', 'weekdays', 'monthly', 'custom'].every((repeat) => initial.repeatChoices.includes(repeat)) && !initial.repeatChoices.some((repeat) => repeat === 'daily' || repeat === 'weekly'), 'Repeat choices are incomplete');
     assertEqual(initial.taskCount, 0, 'Test profile did not begin with an empty task store');
     assert(initial.forgeHidden && initial.arcEmptyVisible && /no scheduled moments/i.test(initial.arcSummary) && initial.sharedArcCount === 1 && initial.sharedArcPathCount === 1 && initial.sharedMarkerCount === 0 && initial.markerAriaLive === 'polite', `The empty shared celestial trajectory is incomplete (${JSON.stringify(initial)})`);
     await validateCelestialUtility(client);
@@ -1241,14 +1472,14 @@ async function runBrowserValidation() {
       return { today: key(today), monday: key(monday) };
     })()`);
 
-    const dailyTask = await createTask(client, titles.daily, dateKeys.monday, 'daily');
-    const weeklyTask = await createTask(client, titles.weekly, dateKeys.monday, 'weekly');
+    const weekdaysTask = await createTask(client, titles.weekdays, dateKeys.monday, 'weekdays');
+    const customWeekTask = await createTask(client, titles.customWeek, dateKeys.monday, 'custom', { interval: 1, unit: 'weeks' });
     const monthlyTask = await createTask(client, titles.monthly, dateKeys.today, 'monthly');
-    const halfHourTask = await createTimedTask(client, titles.halfHour, dateKeys.today, 'weekly', '11:30', '12:00');
+    const halfHourTask = await createTimedTask(client, titles.halfHour, dateKeys.today, 'custom', '11:30', '12:00', 'crw-ii', 'billable', { interval: 1, unit: 'weeks' });
     const longDurationTask = await createTimedTask(client, titles.longDuration, dateKeys.today, 'none', '13:00', '15:30', 'l1-capstone', 'course-revision');
     const sunsetTask = await createTimedTask(client, titles.sunset, dateKeys.today, 'none', '17:00', '18:00');
     const nightTask = await createTimedTask(client, titles.night, dateKeys.today, 'none', '20:00', '20:30');
-    if (!dailyTask || !weeklyTask || !monthlyTask || !halfHourTask || !longDurationTask || !sunsetTask || !nightTask) return;
+    if (!weekdaysTask || !customWeekTask || !monthlyTask || !halfHourTask || !longDurationTask || !sunsetTask || !nightTask) return;
 
     const savedTasks = await client.evaluate(`JSON.parse(localStorage.getItem('site-tasks-v1') || '[]').map((task) => ({
       id: task.id,
@@ -1270,10 +1501,10 @@ async function runBrowserValidation() {
     assert(weekState.active && weekState.scheduleVisible && !weekState.monthVisible, 'Week view visibility state is incorrect');
     assertEqual(weekState.dayHeaders, 7, 'Week view does not render seven day columns');
     assert(weekState.documentOverflow <= 2, `Week view overflows the document by ${weekState.documentOverflow}px`);
-    const dailyWeekCount = await occurrenceCount(client, '#tasksScheduleView', dailyTask.id);
-    const weeklyWeekCount = await occurrenceCount(client, '#tasksScheduleView', weeklyTask.id);
-    assert(dailyWeekCount >= 7, `Daily repeat rendered ${dailyWeekCount} occurrences in Week view; expected at least 7`);
-    assertEqual(weeklyWeekCount, 1, 'Weekly repeat should render once in its starting week');
+    const weekdaysWeekCount = await occurrenceCount(client, '#tasksScheduleView', weekdaysTask.id);
+    const customWeekCount = await occurrenceCount(client, '#tasksScheduleView', customWeekTask.id);
+    assertEqual(weekdaysWeekCount, 5, 'Weekdays should render Monday through Friday in its starting week');
+    assertEqual(customWeekCount, 1, 'Custom every 1 week should render once in its starting week');
     const halfHourLayout = await client.evaluate(`(() => {
       const card = document.querySelector(${JSON.stringify(`#tasksScheduleView [data-series-id="${halfHourTask.id}"]`)});
       const title = card && card.querySelector('strong');
@@ -1287,14 +1518,14 @@ async function runBrowserValidation() {
         labelVisible: Boolean(label && getComputedStyle(label).display !== 'none'),
         timeVisible: Boolean(time && getComputedStyle(time).display !== 'none'),
         hasRepeatBadge: Boolean(card && card.querySelector('.tasks-repeat-badge')),
-        cardText: card ? card.textContent.replace(/\s+/g, ' ').trim() : ''
+        cardText: card ? card.textContent.replace(/\\s+/g, ' ').trim() : ''
       };
     })()`);
     assert(halfHourLayout.found && halfHourLayout.shortClass, 'The half-hour event did not receive its compact duration treatment');
     assert(halfHourLayout.titleWhiteSpace === 'nowrap' && halfHourLayout.titleLines <= 1, `The half-hour title wrapped instead of staying on one line (${JSON.stringify(halfHourLayout)})`);
     assert(halfHourLayout.labelVisible, 'The half-hour event hid its category detail');
     assert(halfHourLayout.timeVisible, 'The half-hour event hid its time range');
-    assert(!halfHourLayout.hasRepeatBadge && !/weekly/i.test(halfHourLayout.cardText), 'The half-hour calendar block still shows a repeat label');
+    assert(!halfHourLayout.hasRepeatBadge && !/every 1 week|custom/i.test(halfHourLayout.cardText), 'The half-hour calendar block still shows a repeat label');
     const longDurationLayout = await client.evaluate(`(() => {
       const card = document.querySelector(${JSON.stringify(`#tasksScheduleView [data-series-id="${longDurationTask.id}"]`)});
       const title = card && card.querySelector('strong');
@@ -1328,26 +1559,26 @@ async function runBrowserValidation() {
     })()`);
     await wait(700);
     await client.screenshot(`${screenshotDirectory}/tasks-calendar-half-hour.png`);
-    await navigatePeriodAndReturn(client, 'week', { id: weeklyTask.id, label: 'weekly', minimum: 1 });
+    await navigatePeriodAndReturn(client, 'week', { id: customWeekTask.id, label: 'Custom every 1 week', minimum: 1 });
 
     const selectedClicked = await client.evaluate(`(() => {
-      const occurrence = document.querySelector(${JSON.stringify(`#tasksScheduleView [data-series-id="${dailyTask.id}"]`)});
+      const occurrence = document.querySelector(${JSON.stringify(`#tasksScheduleView [data-series-id="${weekdaysTask.id}"]`)});
       if (!occurrence) return false;
       occurrence.click();
       return true;
     })()`);
-    const selectedReady = selectedClicked && await waitFor(client, `Boolean(document.querySelector(${JSON.stringify(`#selectedDayList [data-series-id="${dailyTask.id}"]`)}))`);
+    const selectedReady = selectedClicked && await waitFor(client, `Boolean(document.querySelector(${JSON.stringify(`#selectedDayList [data-series-id="${weekdaysTask.id}"]`)}))`);
     const selected = await client.evaluate(`(() => {
       const list = document.getElementById('selectedDayList');
-      const item = list && list.querySelector(${JSON.stringify(`[data-series-id="${dailyTask.id}"]`)});
+      const item = list && list.querySelector(${JSON.stringify(`[data-series-id="${weekdaysTask.id}"]`)});
       return {
         clicked: ${JSON.stringify(Boolean(selectedClicked))},
-        selectedText: item ? item.textContent.replace(/\s+/g, ' ').trim() : '',
+        selectedText: item ? item.textContent.replace(/\\s+/g, ' ').trim() : '',
         selectedTitle: (document.getElementById('selectedDayTitle') || {}).textContent || ''
       };
     })()`);
-    assert(selectedReady && selected.clicked && /Daily recurrence/i.test(selected.selectedText), `Selecting a Week occurrence did not populate Selected Tasks (${JSON.stringify(selected)})`);
-    assert(/daily/i.test(selected.selectedText), `Selected daily task does not show its repeat status (${selected.selectedText})`);
+    assert(selectedReady && selected.clicked && /Weekdays recurrence/i.test(selected.selectedText), `Selecting a Week occurrence did not populate Selected Tasks (${JSON.stringify(selected)})`);
+    assert(/weekdays/i.test(selected.selectedText), `Selected Weekdays task does not show its repeat status (${selected.selectedText})`);
     assert(Boolean(selected.selectedTitle.trim()), 'Selecting a task did not update the selected-day heading');
 
     await selectView(client, 'day');
@@ -1355,18 +1586,18 @@ async function runBrowserValidation() {
     assert(dayState.active && dayState.scheduleVisible && !dayState.monthVisible, 'Day view visibility state is incorrect');
     assertEqual(dayState.dayHeaders, 1, 'Day view does not render exactly one day column');
     assert(dayState.documentOverflow <= 2, `Day view overflows the document by ${dayState.documentOverflow}px`);
-    const dailyDayCount = await occurrenceCount(client, '#tasksScheduleView', dailyTask.id);
-    assertEqual(dailyDayCount, 1, 'Daily repeat should render once in Day view');
-    await navigatePeriodAndReturn(client, 'day', { id: dailyTask.id, label: 'daily', minimum: 1 });
+    const weekdaysDayCount = await occurrenceCount(client, '#tasksScheduleView', weekdaysTask.id);
+    assertEqual(weekdaysDayCount, 1, 'Weekdays should render once on a selected weekday');
+    await navigatePeriodAndReturn(client, 'day', { id: weekdaysTask.id, label: 'Weekdays', minimum: 1 });
 
     await selectView(client, 'month');
     const monthState = await inspectView(client, 'month');
     assert(monthState.active && !monthState.scheduleVisible && monthState.monthVisible, 'Month view visibility state is incorrect');
     assert(monthState.monthCells >= 35 && monthState.monthCells <= 42, `Month view rendered ${monthState.monthCells} date cells instead of a calendar grid`);
     assert(monthState.documentOverflow <= 2, `Month view overflows the document by ${monthState.documentOverflow}px`);
-    const dailyMonthCount = await occurrenceCount(client, '#tasksMonthView', dailyTask.id);
+    const weekdaysMonthCount = await occurrenceCount(client, '#tasksMonthView', weekdaysTask.id);
     const monthlyMonthCount = await occurrenceCount(client, '#tasksMonthView', monthlyTask.id);
-    assert(dailyMonthCount >= 20, `Daily repeat rendered only ${dailyMonthCount} occurrences in Month view`);
+    assert(weekdaysMonthCount >= 5, `Weekdays rendered only ${weekdaysMonthCount} occurrences in Month view`);
     assertEqual(monthlyMonthCount, 1, 'Monthly repeat should render once in its starting month');
     await navigatePeriodAndReturn(client, 'month', { id: monthlyTask.id, label: 'monthly', minimum: 1 });
 
@@ -1379,7 +1610,7 @@ async function runBrowserValidation() {
     const monthSelectedReady = monthClicked && await waitFor(client, `Boolean(document.querySelector(${JSON.stringify(`#selectedDayList [data-series-id="${monthlyTask.id}"]`)}))`);
     const monthSelection = await client.evaluate(`(() => {
       const item = document.querySelector(${JSON.stringify(`#selectedDayList [data-series-id="${monthlyTask.id}"]`)});
-      return { clicked: ${JSON.stringify(Boolean(monthClicked))}, selectedText: item ? item.textContent.replace(/\s+/g, ' ').trim() : '' };
+      return { clicked: ${JSON.stringify(Boolean(monthClicked))}, selectedText: item ? item.textContent.replace(/\\s+/g, ' ').trim() : '' };
     })()`);
     assert(monthSelectedReady && monthSelection.clicked && /Monthly recurrence/i.test(monthSelection.selectedText), `Selecting a Month occurrence did not populate Selected Tasks (${JSON.stringify(monthSelection)})`);
     assert(/monthly/i.test(monthSelection.selectedText), `Selected monthly task does not show its repeat status (${monthSelection.selectedText})`);
@@ -1541,7 +1772,8 @@ async function runBrowserValidation() {
 async function main() {
   fs.mkdirSync(screenshotDirectory, { recursive: true });
   validateStaticContract();
-  await runBrowserValidation();
+  await runRecurrenceValidation();
+  if (process.env.TASKS_RECURRENCE_ONLY !== '1') await runBrowserValidation();
 
   if (failures.length) {
     failures.forEach((failure) => console.error(`FAIL ${failure}`));
@@ -1550,16 +1782,18 @@ async function main() {
     return;
   }
 
+  console.log('PASS Weekdays and Custom day/week/month intervals, month-end leap-year dates, edit/reset/reload, occurrence completion, and legacy migration');
+  if (process.env.TASKS_RECURRENCE_ONLY === '1') return;
   console.log('PASS Day, Week, and Month view switching and period navigation');
   console.log('PASS Task creation, occurrence selection, and Selected Tasks rendering');
-  console.log('PASS Daily, weekly, and monthly recurrence across calendar views');
+  console.log('PASS Weekdays, Custom intervals, and monthly recurrence across calendar views');
   console.log('PASS celestial completion studio, shared celestial trajectory routing, search, theme, and reduced-motion behavior');
   console.log('PASS Next Tasks removal and mobile calendar interaction smoke test');
   console.log(`Screenshots: ${screenshotDirectory}/tasks-productivity-light.png, ${screenshotDirectory}/tasks-productivity-dark.png, ${screenshotDirectory}/tasks-celestial-current-time-sunset-task.png, ${screenshotDirectory}/tasks-celestial-current-time-night-task.png, ${screenshotDirectory}/tasks-celestial-current-time-sunset-task-dark.png, ${screenshotDirectory}/tasks-celestial-current-time-night-task-dark.png, ${screenshotDirectory}/tasks-forge-light.png, ${screenshotDirectory}/tasks-forge-dark.png, ${screenshotDirectory}/tasks-productivity-mobile-dark.png, ${screenshotDirectory}/tasks-celestial-hero-mobile-dark.png, ${screenshotDirectory}/tasks-forge-mobile-dark.png, ${screenshotDirectory}/tasks-shared-arc-mobile-dark.png, ${screenshotDirectory}/tasks-calendar-half-hour.png, ${screenshotDirectory}/tasks-calendar-desktop.png, ${screenshotDirectory}/tasks-calendar-mobile.png`);
 }
 
 const overallTimeout = new Promise((resolve, reject) => {
-  const timer = setTimeout(() => reject(new Error('Task calendar validation exceeded 60 seconds')), 60000);
+  const timer = setTimeout(() => reject(new Error('Task calendar validation exceeded 120 seconds')), 120000);
   timer.unref();
 });
 

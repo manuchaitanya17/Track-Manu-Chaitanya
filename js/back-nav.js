@@ -54,6 +54,7 @@ document.addEventListener("DOMContentLoaded", function () {
       { label: "Bennett University", href: "academic.html", key: "timeline" },
       { label: "Crowe Horwath", href: "experince.html", key: "crowe" },
       { label: "Task", href: "tasks.html", key: "tasks" },
+      { label: "Epics", href: "epics.html", key: "epics" },
       { label: "Track", href: trackHref, key: "track" },
       { label: "Calendar", href: "calendar.html", key: "calendar" }
     ];
@@ -65,6 +66,7 @@ document.addEventListener("DOMContentLoaded", function () {
     navList.innerHTML = items.map(function (item) {
       var isCurrent = (item.key === "home" && isHomePage && (!window.location.hash || window.location.hash === "#section-home")) ||
         (item.key === "tasks" && pageName === "tasks.html") ||
+        (item.key === "epics" && pageName === "epics.html") ||
         (item.key === "calendar" && pageName === "calendar.html") ||
         (item.key === "crowe" && (pageName === "experince.html" || pageName === "crw-ii.html" || pageName.indexOf("experience-") === 0)) ||
         (item.key === "track" && pageName === "trackmanu.html") ||

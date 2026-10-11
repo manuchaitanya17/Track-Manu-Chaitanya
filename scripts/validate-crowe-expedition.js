@@ -608,8 +608,8 @@ function validateState(state, name) {
   assert(state.decorativeHidden, `${name}: decorative expedition graphics are exposed to assistive technology`);
   assert(state.imageCount === 0, `${name}: raster image or video elements entered the code-driven expedition`);
   assert(state.themeToggle && state.croweCurrent, `${name}: the shared theme control or active Crowe Horwath navigation state is missing`);
-  assert(JSON.stringify(state.navLabels) === JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Track', 'Calendar']), `${name}: secondary navigation labels are incorrect (${state.navLabels.join(', ')})`);
-  assert(JSON.stringify(state.navHrefs.slice(1)) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'trackmanu.html#overview', 'calendar.html']), `${name}: secondary navigation routes are incorrect (${state.navHrefs.join(', ')})`);
+  assert(JSON.stringify(state.navLabels) === JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Epics', 'Track', 'Calendar']), `${name}: secondary navigation labels are incorrect (${state.navLabels.join(', ')})`);
+  assert(JSON.stringify(state.navHrefs.slice(1)) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'epics.html', 'trackmanu.html#overview', 'calendar.html']), `${name}: secondary navigation routes are incorrect (${state.navHrefs.join(', ')})`);
   assert(state.mainCount === 1 && state.h1Count === 1, `${name}: expected one main landmark and one h1`);
   assert(state.overflow <= 2, `${name}: the page overflows horizontally by ${state.overflow}px`);
 

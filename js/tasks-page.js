@@ -93,23 +93,17 @@
 
   var REPEAT_META = {
     none: {
-      title: "One-time task",
+      title: "One-Time Task",
       hint: "Runs once on the selected date."
     },
-    daily: {
-      title: "Daily repetition"
-    },
     weekdays: {
-      title: "Weekday repetition"
-    },
-    weekly: {
-      title: "Weekly repetition"
+      title: "Weekday Repetition"
     },
     monthly: {
-      title: "Monthly repetition"
+      title: "Monthly Repetition"
     },
     custom: {
-      title: "Custom repetition"
+      title: "Custom Repetition"
     }
   };
 
@@ -199,6 +193,28 @@
 
   function normalizeRepeat(value){
     return REPEAT_META[value] ? value : "none";
+  }
+
+  function getTaskRecurrence(task){
+    // Keep saved schedules equivalent when retired choices are edited.
+    if(task.repeat === "daily" || task.repeat === "weekly"){
+      return {
+        repeat: "custom",
+        interval: 1,
+        unit: task.repeat === "daily" ? "days" : "weeks"
+      };
+    }
+    return {
+      repeat: normalizeRepeat(task.repeat),
+      interval: normalizeRepeatInterval(task.repeatInterval),
+      unit: normalizeRepeatUnit(task.repeatUnit)
+    };
+  }
+
+  function isValidRepeatInterval(value){
+    var interval = Number(value);
+    return String(value).trim() !== "" && isFinite(interval) &&
+      interval >= 1 && interval <= 30 && Math.floor(interval) === interval;
   }
 
   function getLegacyTaskClassification(value){
@@ -293,41 +309,28 @@
   function getRepeatCopy(repeat, selectedDate, interval, unit){
     var normalizedRepeat = normalizeRepeat(repeat);
     var targetDate = stripTime(selectedDate || new Date());
-    var longDayName = targetDate.toLocaleDateString("en-US", { weekday: "long" });
     var meta = REPEAT_META[normalizedRepeat] || REPEAT_META.none;
-
-    if(normalizedRepeat === "daily"){
-      return {
-        title: meta.title,
-        hint: "Repeats every day from " + formatDateDisplay(targetDate) + "."
-      };
-    }
 
     if(normalizedRepeat === "weekdays"){
       return {
         title: meta.title,
-        hint: "Repeats every Monday to Friday from the selected start date."
-      };
-    }
-
-    if(normalizedRepeat === "weekly"){
-      return {
-        title: meta.title,
-        hint: "Repeats every " + longDayName + " starting on " + formatDateDisplay(targetDate) + "."
+        hint: "Repeats Monday to Friday from " + formatDateDisplay(targetDate) + ". Weekends are skipped."
       };
     }
 
     if(normalizedRepeat === "monthly"){
       return {
         title: meta.title,
-        hint: "Repeats every month on day " + targetDate.getDate() + "."
+        hint: "Repeats every month on day " + targetDate.getDate() +
+          (targetDate.getDate() > 28 ? ", or the last day of shorter months." : ".")
       };
     }
 
     if(normalizedRepeat === "custom"){
       return {
         title: meta.title,
-        hint: "Repeats every " + interval + " " + getPluralizedUnit(interval, unit) + " from " + formatDateDisplay(targetDate) + "."
+        hint: "Repeats every " + interval + " " + getPluralizedUnit(interval, unit) + " from " + formatDateDisplay(targetDate) + "." +
+          (unit === "months" && targetDate.getDate() > 28 ? " Shorter months use their last day." : "")
       };
     }
 
@@ -653,6 +656,7 @@
         }) : [];
         var lane = normalizeLane(task.lane, task.category);
         var taskType = normalizeTaskType(task.taskType, lane, task.category);
+        var recurrence = getTaskRecurrence(task);
 
         if(Boolean(task.done) && completedDates.indexOf(task.date) === -1){
           completedDates.push(task.date);
@@ -669,9 +673,9 @@
           taskType: taskType,
           reminder: task.reminder !== false,
           notes: task.notes || "",
-          repeat: normalizeRepeat(task.repeat),
-          repeatInterval: normalizeRepeatInterval(task.repeatInterval),
-          repeatUnit: normalizeRepeatUnit(task.repeatUnit),
+          repeat: recurrence.repeat,
+          repeatInterval: recurrence.interval,
+          repeatUnit: recurrence.unit,
           done: Boolean(task.done),
           completedDates: completedDates,
           createdAt: typeof task.createdAt === "number" ? task.createdAt : Date.now()
@@ -888,12 +892,13 @@
       return;
     }
 
-    refs.taskRepeat.value = normalizeRepeat(repeat);
+    var recurrence = getTaskRecurrence({repeat: repeat, repeatInterval: interval, repeatUnit: unit});
+    refs.taskRepeat.value = recurrence.repeat;
     if(refs.taskRepeatInterval){
-      refs.taskRepeatInterval.value = String(normalizeRepeatInterval(interval));
+      refs.taskRepeatInterval.value = String(recurrence.interval);
     }
     if(refs.taskRepeatUnit){
-      refs.taskRepeatUnit.value = normalizeRepeatUnit(unit);
+      refs.taskRepeatUnit.value = recurrence.unit;
     }
     syncRepeatUI();
   }
@@ -904,17 +909,22 @@
     }
 
     var repeat = normalizeRepeat(refs.taskRepeat.value);
-    var interval = normalizeRepeatInterval(refs.taskRepeatInterval ? refs.taskRepeatInterval.value : 1);
+    var intervalValue = refs.taskRepeatInterval ? refs.taskRepeatInterval.value : "1";
+    var interval = normalizeRepeatInterval(intervalValue);
+    var validInterval = isValidRepeatInterval(intervalValue);
     var unit = normalizeRepeatUnit(refs.taskRepeatUnit ? refs.taskRepeatUnit.value : "days");
     var selectedDate = parseDateKey(refs.taskDate.value) || state.selectedDate || stripTime(new Date());
     var copy = getRepeatCopy(repeat, selectedDate, interval, unit);
 
     refs.taskRepeat.value = repeat;
     if(refs.taskRepeatInterval){
-      refs.taskRepeatInterval.value = String(interval);
+      refs.taskRepeatInterval.disabled = repeat !== "custom";
+      refs.taskRepeatInterval.required = repeat === "custom";
+      refs.taskRepeatInterval.setCustomValidity(repeat === "custom" && !validInterval ? "Enter a whole number from 1 to 30." : "");
     }
     if(refs.taskRepeatUnit){
       refs.taskRepeatUnit.value = unit;
+      refs.taskRepeatUnit.disabled = repeat !== "custom";
     }
     if(refs.taskRepeatCustom){
       refs.taskRepeatCustom.hidden = repeat !== "custom";
@@ -923,7 +933,7 @@
       refs.taskRepeatSummary.textContent = copy.title;
     }
     if(refs.taskRepeatHint){
-      refs.taskRepeatHint.textContent = copy.hint;
+      refs.taskRepeatHint.textContent = repeat === "custom" && !validInterval ? "Choose a whole number from 1 to 30 to set the repeat interval." : copy.hint;
     }
 
     if(refs.taskRepeatOptions){
@@ -1151,7 +1161,8 @@
   function taskOccursOnDate(task, targetDate){
     var startDate = parseDateKey(task.date);
     var normalizedTarget = stripTime(targetDate);
-    var repeat = normalizeRepeat(task.repeat);
+    var recurrence = getTaskRecurrence(task);
+    var repeat = recurrence.repeat;
     var dayDiff;
 
     if(!startDate){
@@ -1163,16 +1174,8 @@
       return false;
     }
 
-    if(repeat === "daily"){
-      return true;
-    }
-
     if(repeat === "weekdays"){
       return normalizedTarget.getDay() >= 1 && normalizedTarget.getDay() <= 5;
-    }
-
-    if(repeat === "weekly"){
-      return dayDiff % 7 === 0;
     }
 
     if(repeat === "monthly"){
@@ -1180,13 +1183,13 @@
     }
 
     if(repeat === "custom"){
-      if(task.repeatUnit === "weeks"){
-        return dayDiff % (normalizeRepeatInterval(task.repeatInterval) * 7) === 0;
+      if(recurrence.unit === "weeks"){
+        return dayDiff % (recurrence.interval * 7) === 0;
       }
-      if(task.repeatUnit === "months"){
-        return occursMonthlyOnDate(startDate, normalizedTarget, normalizeRepeatInterval(task.repeatInterval));
+      if(recurrence.unit === "months"){
+        return occursMonthlyOnDate(startDate, normalizedTarget, recurrence.interval);
       }
-      return dayDiff % normalizeRepeatInterval(task.repeatInterval) === 0;
+      return dayDiff % recurrence.interval === 0;
     }
 
     return dayDiff === 0;
@@ -2765,6 +2768,13 @@
 
     if(!title || !date){
       showToast("Task not saved", "A task title and date are required.");
+      return;
+    }
+
+    if(repeat === "custom" && !isValidRepeatInterval(refs.taskRepeatInterval.value)){
+      syncRepeatUI();
+      refs.taskRepeatInterval.reportValidity();
+      showToast("Task not saved", "The repeat interval must be a whole number from 1 to 30.");
       return;
     }
 

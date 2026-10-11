@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="fonts/icomoon/style.css">
   <link rel="stylesheet" href="css/theme-toggle.css">
-  <link rel="stylesheet" href="css/tasks-page.css?v=20260916-3">
+  <link rel="stylesheet" href="css/tasks-page.css?v=20261011-1">
   <link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,700" rel="stylesheet">
   <link rel="stylesheet" href="css/tahoe-system.css?v=20260916-3" data-tahoe-styles>
   <link rel="stylesheet" href="css/tasks-lab.css?v=20260918-33">
@@ -279,43 +279,55 @@
               <div class="tasks-repeat-panel">
                 <div class="tasks-repeat-head">
                   <span class="tasks-repeat-label">Repeat</span>
-                  <strong id="taskRepeatSummary">One-time task</strong>
+                  <strong id="taskRepeatSummary">One-Time Task</strong>
                   <small id="taskRepeatHint">Runs once on the selected date.</small>
                 </div>
 
                 <select id="taskRepeat" name="taskRepeat" class="sr-only" tabindex="-1" aria-hidden="true">
-                  <option value="none">Does not repeat</option>
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
+                  <option value="none">Does Not Repeat</option>
+                  <option value="weekdays">Weekdays</option>
                   <option value="monthly">Monthly</option>
+                  <option value="custom">Custom</option>
                 </select>
 
                 <div class="tasks-repeat-options" id="taskRepeatOptions" role="group" aria-label="Choose how often this task repeats">
                   <button type="button" class="tasks-repeat-btn is-active" data-repeat="none" aria-pressed="true">
                     <small>Once</small>
-                    <strong>Does not repeat</strong>
+                    <strong>Does Not Repeat</strong>
                   </button>
-                  <button type="button" class="tasks-repeat-btn" data-repeat="daily" aria-pressed="false">
-                    <small>Every day</small>
-                    <strong>Daily</strong>
-                  </button>
-                  <button type="button" class="tasks-repeat-btn" data-repeat="weekly" aria-pressed="false">
-                    <small>Same weekday</small>
-                    <strong>Weekly</strong>
+                  <button type="button" class="tasks-repeat-btn" data-repeat="weekdays" aria-pressed="false">
+                    <small>Monday–Friday</small>
+                    <strong>Weekdays</strong>
                   </button>
                   <button type="button" class="tasks-repeat-btn" data-repeat="monthly" aria-pressed="false">
-                    <small>Same date</small>
+                    <small>Same Date</small>
                     <strong>Monthly</strong>
+                  </button>
+                  <button type="button" class="tasks-repeat-btn" data-repeat="custom" aria-pressed="false">
+                    <small>Your Schedule</small>
+                    <strong>Custom</strong>
                   </button>
                 </div>
 
                 <div class="tasks-repeat-custom" id="taskRepeatCustom" hidden>
-                  <input id="taskRepeatInterval" name="taskRepeatInterval" type="number" min="1" max="30" value="1">
-                  <select id="taskRepeatUnit" name="taskRepeatUnit">
-                    <option value="days">Days</option>
-                    <option value="weeks">Weeks</option>
-                    <option value="months">Months</option>
-                  </select>
+                  <div class="tasks-repeat-custom-head">
+                    <span>Custom Schedule</span>
+                    <small id="taskRepeatCustomHint">Choose an interval from 1 to 30. Repeats begin on your selected task date.</small>
+                  </div>
+                  <div class="tasks-repeat-custom-grid">
+                    <label class="tasks-field" for="taskRepeatInterval">
+                      <span>Every</span>
+                      <input id="taskRepeatInterval" name="taskRepeatInterval" type="number" min="1" max="30" step="1" value="1" inputmode="numeric" aria-describedby="taskRepeatCustomHint">
+                    </label>
+                    <label class="tasks-field" for="taskRepeatUnit">
+                      <span>Time Unit</span>
+                      <select id="taskRepeatUnit" name="taskRepeatUnit" aria-describedby="taskRepeatCustomHint">
+                        <option value="days">Days</option>
+                        <option value="weeks">Weeks</option>
+                        <option value="months">Months</option>
+                      </select>
+                    </label>
+                  </div>
                 </div>
               </div>
 
@@ -589,7 +601,7 @@
   <script src="js/vendor/bootstrap.min.js"></script>
   <script src="js/back-nav.js?v=20260918-4"></script>
   <script src="js/theme-toggle.js"></script>
-  <script src="js/tasks-page.js?v=20260918-15"></script>
+  <script src="js/tasks-page.js?v=20261011-1"></script>
   <script src="js/tasks-lab.js?v=20260917-6"></script>
 </body>
 </html>

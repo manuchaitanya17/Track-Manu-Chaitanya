@@ -352,9 +352,9 @@ function inspectState(state, scenario, tahoeBecameReady) {
   if (state.mainLandmarks !== 1 || !state.mainHasId) failures.push(`expected one identified main landmark, found ${state.mainLandmarks}`);
   if (!state.navPresent || !state.navLabel) failures.push('primary navigation or its accessible label is missing');
   const expectedNavLabels = scenario.page === 'index.html'
-    ? ['Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Track', 'Calendar']
-    : ['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Track', 'Calendar'];
-  const expectedNavHrefs = ['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'trackmanu.html#overview', 'calendar.html'];
+    ? ['Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Epics', 'Track', 'Calendar']
+    : ['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Epics', 'Track', 'Calendar'];
+  const expectedNavHrefs = ['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'epics.html', 'trackmanu.html#overview', 'calendar.html'];
   const actualNavHrefs = scenario.page === 'index.html' ? state.navHrefs : state.navHrefs.slice(1);
   if (JSON.stringify(state.navLabels) !== JSON.stringify(expectedNavLabels)) failures.push(`navigation labels are incorrect (${state.navLabels.join(', ')})`);
   if (JSON.stringify(actualNavHrefs) !== JSON.stringify(expectedNavHrefs)) failures.push(`navigation routes are incorrect (${state.navHrefs.join(', ')})`);

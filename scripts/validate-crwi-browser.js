@@ -163,10 +163,10 @@ async function validatePage(page, options = {}) {
     const isCodePage = /-code\.html$/.test(page);
     const failures = [];
     if (!state || !state.body || !state.navbar) failures.push('missing rendered page structure');
-    if (state && JSON.stringify(state.navLabels) !== JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Track', 'Calendar'])) {
+    if (state && JSON.stringify(state.navLabels) !== JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Epics', 'Track', 'Calendar'])) {
       failures.push(`secondary navigation labels are incorrect: ${state.navLabels.join(', ')}`);
     }
-    if (state && JSON.stringify(state.navHrefs.slice(1)) !== JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'trackmanu.html#overview', 'calendar.html'])) {
+    if (state && JSON.stringify(state.navHrefs.slice(1)) !== JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'epics.html', 'trackmanu.html#overview', 'calendar.html'])) {
       failures.push(`secondary navigation routes are incorrect: ${state.navHrefs.join(', ')}`);
     }
     if (state && !state.croweCurrent) failures.push('Crowe Horwath is not the active navigation item');

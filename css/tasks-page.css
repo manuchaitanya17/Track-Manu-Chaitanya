@@ -563,19 +563,9 @@ html[data-theme="light"] body.tasks-page::before{
   box-shadow:0 24px 44px rgba(0,0,0,0.22);
 }
 
-.tasks-repeat-btn[data-repeat="daily"].is-active{
-  background:linear-gradient(180deg, rgba(107,174,255,0.18), rgba(107,174,255,0.06));
-  border-color:rgba(107,174,255,0.34);
-}
-
 .tasks-repeat-btn[data-repeat="weekdays"].is-active{
   background:linear-gradient(180deg, rgba(98,152,215,0.18), rgba(98,152,215,0.06));
   border-color:rgba(98,152,215,0.34);
-}
-
-.tasks-repeat-btn[data-repeat="weekly"].is-active{
-  background:linear-gradient(180deg, rgba(181,141,255,0.18), rgba(181,141,255,0.06));
-  border-color:rgba(181,141,255,0.30);
 }
 
 .tasks-repeat-btn[data-repeat="monthly"].is-active{
@@ -596,6 +586,10 @@ html[data-theme="light"] body.tasks-page::before{
   background:linear-gradient(180deg, rgba(41,151,255,0.09), rgba(98,152,215,0.05));
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);
   animation:tasksCustomRepeatIn 0.28s cubic-bezier(0.18, 0.9, 0.22, 1);
+}
+
+.tasks-repeat-custom[hidden]{
+  display:none;
 }
 
 .tasks-repeat-custom-head{
@@ -620,9 +614,15 @@ html[data-theme="light"] body.tasks-page::before{
 
 .tasks-repeat-custom-grid{
   display:grid;
-  grid-template-columns:minmax(110px, 0.7fr) minmax(0, 1fr);
+  grid-template-columns:minmax(0, 0.7fr) minmax(0, 1fr);
   gap:0.8rem;
   margin-top:0.9rem;
+}
+
+.tasks-repeat-custom-grid .tasks-field,
+.tasks-repeat-custom-grid input,
+.tasks-repeat-custom-grid select{
+  min-width:0;
 }
 
 .tasks-field,
@@ -3645,6 +3645,10 @@ html[data-theme="light"] .tasks-page .tasks-list-item{
 }
 
 @media (max-width: 479.98px){
+  .tasks-repeat-custom-grid{
+    grid-template-columns:minmax(0, 1fr);
+  }
+
   .tasks-page .tasks-panel--planner{
     padding:0.62rem;
   }
@@ -3701,7 +3705,8 @@ html[data-theme="light"] .tasks-page .tasks-list-item{
   }
 
   .tasks-schedule-view,
-  .tasks-month-view{
+  .tasks-month-view,
+  .tasks-repeat-custom{
     animation:none !important;
   }
 }

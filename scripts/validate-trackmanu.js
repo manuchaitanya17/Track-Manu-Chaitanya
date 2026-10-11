@@ -604,8 +604,8 @@ async function validateInitialBrowserState(client) {
   assert(state.unlabeled.length === 0, `Browser: form controls are missing labels (${state.unlabeled.join(', ')})`);
   assert(state.unnamedButtons === 0, `Browser: ${state.unnamedButtons} visible button(s) have no accessible name`);
   assert(state.themeToggle && state.activeTrackNav, 'Browser: shared theme toggle or active Track navigation is missing');
-  assert(JSON.stringify(state.navLabels) === JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Track', 'Calendar']), `Browser: secondary navigation labels are incorrect (${state.navLabels.join(', ')})`);
-  assert(JSON.stringify(state.navHrefs.slice(1)) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'trackmanu.html#overview', 'calendar.html']), `Browser: secondary navigation routes are incorrect (${state.navHrefs.join(', ')})`);
+  assert(JSON.stringify(state.navLabels) === JSON.stringify(['Back', 'Home', 'Bennett University', 'Crowe Horwath', 'Task', 'Epics', 'Track', 'Calendar']), `Browser: secondary navigation labels are incorrect (${state.navLabels.join(', ')})`);
+  assert(JSON.stringify(state.navHrefs.slice(1)) === JSON.stringify(['index.html#section-home', 'academic.html', 'experince.html', 'tasks.html', 'epics.html', 'trackmanu.html#overview', 'calendar.html']), `Browser: secondary navigation routes are incorrect (${state.navHrefs.join(', ')})`);
   assert(state.footer && state.footer.rows === 2 && /copyright/i.test(state.footer.text), `Browser: shared footer structure is incomplete (${JSON.stringify(state.footer)})`);
   assert(state.footer && ['Facebook', 'Twitter', 'Instagram', 'LinkedIn'].every((label) => state.footer.socials.includes(label)), `Browser: footer social links are incomplete (${JSON.stringify(state.footer)})`);
   assert(state.mainCount === 1 && state.h1Count === 1, `Browser: expected one main and one h1, received ${state.mainCount}/${state.h1Count}`);
