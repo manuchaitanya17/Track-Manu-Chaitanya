@@ -7,10 +7,11 @@
   <meta name="description" content="Your personal project workspace. Shape Epics into Sprints, User Stories, and Enhancements, saved locally in your browser.">
   <title>Epics · Atlas Workspace</title>
   <link rel="icon" href="images/manu-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/epics-workspace.css">
+  <link rel="stylesheet" href="css/epics-workspace.css?v=20261012-1">
   <link rel="stylesheet" href="css/epics-date-picker.css">
   <script src="js/epics-store.js" defer></script>
   <script src="js/epics-workspace.js" defer></script>
+  <script src="js/epics-sidebar.js?v=20261012-1" defer></script>
   <script src="js/epics-date-picker.js" defer></script>
 </head>
 <body>
@@ -35,6 +36,8 @@
         <button class="profile-button" type="button" data-action="settings"><span class="avatar" id="profile-avatar">M</span><span class="profile-copy"><strong id="profile-name">Manu</strong><small>Personal Workspace</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
     </aside>
+    <div class="sidebar-resizer" id="sidebar-resizer" role="separator" tabindex="0" aria-label="Resize Sidebar" aria-orientation="vertical" aria-controls="sidebar" aria-valuemin="200" aria-valuemax="480" aria-valuenow="232" aria-describedby="sidebar-resize-help" title="Drag To Resize Sidebar. Double-Click To Reset."></div>
+    <span class="sr-only" id="sidebar-resize-help">Drag to change the sidebar width. Use the left and right arrow keys to adjust, Shift for larger steps, and Enter to reset.</span>
     <button class="sidebar-scrim" data-action="close-menu" aria-label="Close navigation"></button>
     <div class="main-shell">
       <header class="topbar">
