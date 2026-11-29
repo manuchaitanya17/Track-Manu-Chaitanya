@@ -663,12 +663,14 @@
 
 		#section-home .hero-semester-count{
 			display: flex;
+			flex-wrap: nowrap;
 			align-items: baseline;
 			justify-content: center;
 			width: 100%;
 			min-width: 0;
+			white-space: nowrap;
 			color: #fff;
-			font-size: clamp(6.2rem, 8vw, 8rem);
+			font-size: clamp(4.5rem, 7vw, 6.25rem);
 			font-variant-numeric: tabular-nums;
 			font-weight: 700;
 			letter-spacing: -0.075em;
@@ -676,6 +678,7 @@
 		}
 
 		#section-home .hero-semester-divider{
+			flex: 0 0 auto;
 			margin: 0 0.1em;
 			color: rgba(186,201,100,0.82);
 			font-size: 0.78em;

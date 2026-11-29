@@ -7,11 +7,11 @@
   "use strict";
 
   const DAILY_ROUTINE = [
-    { start: "04:45AM", end: "05:00AM", activity: "Wakeup -> Brush -> Green Tea & Check Tasks" },
-    { start: "05:00AM", end: "07:00AM", activity: "ECSE643L - L1 Capstone" },
-    { start: "07:00AM", end: "09:00AM", activity: "Workout -> Skin Care & Shower -> Breakfast" },
-    { start: "09:00AM", end: "11:00AM", activity: "ECSE643L - L1 Capstone" },
-    { start: "11:00AM", end: "02:00PM", activity: "CRW-II" },
+    { start: "05:00AM", end: "06:00AM", activity: "Wakeup -> Brush -> Green Tea & Check Tasks" },
+    { start: "06:00AM", end: "08:00AM", activity: "Self Study Hours" },
+    { start: "08:00AM", end: "09:00AM", activity: "Body and Readiness -> Skin Care & Shower -> Breakfast" },
+    { start: "09:00AM", end: "11:00AM", activity: "Self Study Hours" },
+    { start: "11:00AM", end: "02:00PM", activity: "Crowe Horwath" },
     { start: "02:00PM", end: "03:00PM", activity: "Lunch -> Rest" },
     { start: "03:00PM", end: "06:00PM", activity: "CRW-II" },
     { start: "06:00PM", end: "07:00PM", activity: "Friends and Gupshup" },
@@ -93,12 +93,15 @@
     const has643 = /ecse643/.test(text);
     const has848 = /ecse848/.test(text);
 
+    if (has643 && /crw-ii/.test(text)) return "Office Hours + Self Study Hours";
     if (has643 && has848) return "Dual-capstone focus block";
     if (has643) return "L1 Capstone";
     if (has848) return "Internship Program-I";
-    if (categoryKey === "sleep") return "Night recovery window";
+    if (categoryKey === "sleep") return "Night Recovery Window";
     if (categoryKey === "health") return "Body and Readiness";
     if (categoryKey === "reset") return "Break";
+    if (/self study hours/.test(text)) return "Self Study Hours";
+    if (text === "crowe horwath" || text === "crw-ii") return "Office Hours";
     return "Crowe Horwath";
   }
 
@@ -269,13 +272,14 @@
   function renderTimeline(entries) {
     return entries.map(function (entry) {
       const hasFlow = entry.steps.length > 1;
+      const isOfficeStudyBlock = entry.track === "Office Hours + Self Study Hours";
       const steps = entry.steps.map(function (step) {
         return '<span class="routine-step">' + escapeHtml(step) + '</span>';
       }).join("");
       const flow = renderRoutineFlow(entry);
 
       return [
-        '<article class="routine-entry routine-entry--', escapeHtml(entry.badgeClass), hasFlow ? ' routine-entry--has-flow' : '', '" style="--routine-stack-index:', String(entry.index - 1), ';">',
+        '<article class="routine-entry routine-entry--', escapeHtml(entry.badgeClass), hasFlow && !isOfficeStudyBlock ? ' routine-entry--has-flow' : '', '" style="--routine-stack-index:', String(entry.index - 1), ';">',
           '<div class="routine-time-block">',
             '<small>Block ', escapeHtml(pad(entry.index)), '</small>',
             '<span class="routine-window">', escapeHtml(entry.startLabel), '</span>',
@@ -288,10 +292,10 @@
                 '<span class="routine-duration">', escapeHtml(entry.durationLabel), '</span>',
               '</div>',
               '<h3 class="routine-track">', escapeHtml(entry.track), '</h3>',
-              '<span class="routine-track-note">', escapeHtml(entry.activity.replace(/\s*->\s*/g, ' -> ')), '</span>',
-              hasFlow ? '' : '<div class="routine-steps">' + steps + '</div>',
+              entry.track === entry.activity || isOfficeStudyBlock ? '' : '<span class="routine-track-note">' + escapeHtml((entry.track === 'Office Hours' ? 'Crowe Horwath' : entry.activity).replace(/\s*->\s*/g, ' -> ')) + '</span>',
+              hasFlow || entry.track === entry.activity || entry.track === 'Office Hours' ? '' : '<div class="routine-steps">' + steps + '</div>',
             '</div>',
-            flow,
+            isOfficeStudyBlock ? '' : flow,
           '</div>',
         '</article>'
       ].join("");
